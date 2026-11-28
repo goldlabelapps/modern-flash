@@ -98,5 +98,6 @@ export interface PokerDiceProps {
   onRollComplete?: (faceId: CubeFaceId, faceValue: DiceFaceValue) => void;
   onFaceChange?: (faceId: CubeFaceId) => void;
   onHomeFocusChange?: (focused: boolean) => void;
+  onPlay?: () => void;
   onComplete?: () => void;
 }

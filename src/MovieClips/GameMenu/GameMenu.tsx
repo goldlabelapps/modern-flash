@@ -12,6 +12,7 @@ import { Blackjack } from '../Blackjack';
 import { Pingpongball } from '../Pingpongball';
 import { PokerDice } from '../PokerDice';
 import { SoundFX } from '../SoundFX';
+import { Ident } from '../Ident';
 import { SpriteMC } from '../Sprite';
 import { AgentText } from '../Typography/AgentText';
 import { HomeBtn } from '../../components/HomeBtn';
@@ -124,20 +125,20 @@ export function GameMenu({
   const defaultItems: GameMenuItem[] = [
     flashLogoItem,
     {
+      id: 'ident',
+      label: 'Ident',
+      description: 'Modern Flash brand ident and call-to-action advert',
+      badge: 'IDENT',
+      icon: '⚡',
+      movie: 'ident',
+    },
+    {
       id: 'poker-dice',
       label: 'Poker Dice',
       description: 'Single die vector placeholder graphic',
       badge: 'DICE',
       icon: '🎲',
       movie: 'poker-dice',
-    },
-    {
-      id: 'sound-fx',
-      label: 'Sound FX',
-      description: 'Interactive retro sound effects laboratory',
-      badge: 'SFX',
-      icon: '🔊',
-      movie: 'sound-fx',
     },
   ];
 
@@ -341,6 +342,9 @@ export function GameMenu({
       case 'soundfx':
       case 'SoundFX':
         return <SoundFX onBack={handleBack} />;
+      case 'ident':
+      case 'Ident':
+        return <Ident />;
       case 'sprite':
         return <SpriteMC size={90} />;
       case 'agent-text':

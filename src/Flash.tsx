@@ -13,6 +13,7 @@ import { StarWars } from './MovieClips/StarWars';
 import { FlashStory } from './MovieClips/FlashStory';
 import { GameMenu } from './MovieClips/GameMenu';
 import { SoundFX } from './MovieClips/SoundFX';
+import { Ident } from './MovieClips/Ident';
 import { getActionScript, corkScrew } from './ActionScript';
 import type { FlashHandle, FlashProps, PromptSceneElement } from './types';
 
@@ -256,6 +257,16 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
       case 'game-menu':
       case 'GameMenu':
         return <GameMenu onNavigate={onNavigate} onSelectMovie={onSelectMovie} />;
+      case 'ident':
+      case 'Ident':
+        return (
+          <Ident
+            loop={loop}
+            autoPlay={autoPlay}
+            speed={speed}
+            onComplete={onComplete}
+          />
+        );
       case 'flash-story':
       case 'FlashStory':
         return (

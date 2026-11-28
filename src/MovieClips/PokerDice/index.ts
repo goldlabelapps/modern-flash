@@ -5,6 +5,12 @@ export {
   DEFAULT_POKER_FACES,
   STANDARD_PIP_FACES,
 } from './PokerDice';
+export { GameSplash } from './GameSplash';
+export type { GameSplashProps } from './GameSplash';
+export { PokerDiceGame } from './PokerDiceGame';
+export type { PokerDiceGameProps } from './PokerDiceGame';
+export { evaluatePokerDiceHand, POKER_FACE_BY_ID } from './handEvaluator';
+export type { PokerHandRank, PokerHandResult } from './handEvaluator';
 export { FaceArtwork } from './FaceArtwork';
 export {
   CUBE_FACE_DEFINITIONS,

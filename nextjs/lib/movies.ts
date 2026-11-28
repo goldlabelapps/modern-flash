@@ -29,6 +29,17 @@ export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
     speed: 1,
   },
   {
+    slug: 'ident',
+    movie: 'Ident',
+    title: 'Ident',
+    description:
+      'Modern Flash brand ident and call-to-action stage advert built with GSAP timelines.',
+    keywords: ['Modern Flash', 'Ident', 'CTA', 'Advert', 'GSAP', 'SVG'],
+    showHomeButton: true,
+    loop: true,
+    speed: 1,
+  },
+  {
     slug: 'poker-dice',
     movie: 'PokerDice',
     title: 'Poker Dice',
