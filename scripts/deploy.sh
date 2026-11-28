@@ -32,9 +32,9 @@ echo "[2/4] Setting remote directory permissions..."
 ${SSH_CMD} "${SSH_TARGET}" "sudo mkdir -p /var/www/modern-flash-nextjs && sudo chown -R ${VM_USER}:www-data /var/www/modern-flash-nextjs"
 
 echo "[3/4] Synchronising artifacts and static assets via rsync..."
-rsync -avz -e "${SSH_CMD}" "${ROOT_DIR}/nextjs/.next/standalone/" "${SSH_TARGET}:/var/www/modern-flash-nextjs/"
-rsync -avz -e "${SSH_CMD}" "${ROOT_DIR}/nextjs/.next/static/" "${SSH_TARGET}:/var/www/modern-flash-nextjs/nextjs/.next/static/"
-rsync -avz -e "${SSH_CMD}" "${ROOT_DIR}/public/" "${SSH_TARGET}:/var/www/modern-flash-nextjs/nextjs/public/"
+rsync -avz --delete -e "${SSH_CMD}" "${ROOT_DIR}/nextjs/.next/standalone/" "${SSH_TARGET}:/var/www/modern-flash-nextjs/"
+rsync -avz --delete -e "${SSH_CMD}" "${ROOT_DIR}/nextjs/.next/static/" "${SSH_TARGET}:/var/www/modern-flash-nextjs/nextjs/.next/static/"
+rsync -avz --delete -e "${SSH_CMD}" "${ROOT_DIR}/public/" "${SSH_TARGET}:/var/www/modern-flash-nextjs/nextjs/public/"
 
 echo "[4/4] Restarting systemd service and verifying health..."
 ${SSH_CMD} "${SSH_TARGET}" "sudo systemctl restart modern-flash-nextjs && sleep 2 && sudo systemctl status modern-flash-nextjs --no-pager"

@@ -72,7 +72,9 @@ export type BuiltinMovie =
   | 'soundfx'
   | 'SoundFX'
   | 'game-menu'
-  | 'GameMenu';
+  | 'GameMenu'
+  | 'ident'
+  | 'Ident';
 
 export type { StarWarsProps, StarWarsProps as MacromediaProps } from './MovieClips/StarWars';
 export type { FlashStoryProps } from './MovieClips/FlashStory';
@@ -80,6 +82,7 @@ export type { AgentTextProps } from './MovieClips/Typography';
 export type { GameMenuProps, GameMenuItem } from './MovieClips/GameMenu';
 export type { PokerDiceProps, PokerDiceFace } from './MovieClips/PokerDice';
 export type { SoundFXProps } from './MovieClips/SoundFX';
+export type { IdentProps } from './MovieClips/Ident';
 export type { HomeBtnProps } from './components/HomeBtn';
 
 /**
@@ -150,6 +153,8 @@ export interface FlashProps {
   onComplete?: () => void;
   /** Navigation callback for external routing. */
   onNavigate?: (path: string) => void;
+  /** Callback triggered when a MovieClip is selected from GameMenu. Return true to handle routing externally. */
+  onSelectMovie?: (movie: string) => boolean | void;
 }
 
 /**

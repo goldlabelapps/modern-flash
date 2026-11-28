@@ -13,6 +13,7 @@ import { StarWars } from './MovieClips/StarWars';
 import { FlashStory } from './MovieClips/FlashStory';
 import { GameMenu } from './MovieClips/GameMenu';
 import { SoundFX } from './MovieClips/SoundFX';
+import { Ident } from './MovieClips/Ident';
 import { getActionScript, corkScrew } from './ActionScript';
 import type { FlashHandle, FlashProps, PromptSceneElement } from './types';
 
@@ -32,6 +33,7 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
     style,
     onComplete,
     onNavigate,
+    onSelectMovie,
   },
   ref,
 ) {
@@ -254,7 +256,17 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
         return <SoundFX />;
       case 'game-menu':
       case 'GameMenu':
-        return <GameMenu onNavigate={onNavigate} />;
+        return <GameMenu onNavigate={onNavigate} onSelectMovie={onSelectMovie} />;
+      case 'ident':
+      case 'Ident':
+        return (
+          <Ident
+            loop={loop}
+            autoPlay={autoPlay}
+            speed={speed}
+            onComplete={onComplete}
+          />
+        );
       case 'flash-story':
       case 'FlashStory':
         return (
@@ -264,6 +276,7 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
             speed={speed}
             onComplete={onComplete}
             onNavigate={onNavigate}
+            onSelectMovie={onSelectMovie}
           />
         );
       default:
@@ -274,6 +287,7 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
             speed={speed}
             onComplete={onComplete}
             onNavigate={onNavigate}
+            onSelectMovie={onSelectMovie}
           />
         );
     }
