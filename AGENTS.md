@@ -75,6 +75,14 @@ All `AppleButton` interactions (`src/themes/apple/Button.tsx`) must drive rollov
 - **Reduced Motion Compliance**: Respect `prefers-reduced-motion: reduce` by bypassing elastic overshoot and keeping transforms at neutral scale.
 - **Documentation Reference**: Keep [docs/apple-button-sproing.md](docs/apple-button-sproing.md) aligned with `SPROING_CONFIG` whenever timings or curves change.
 
+## MovieClip & Ident Multi-Target Sync Invariant
+
+Whenever `Ident` (`src/MovieClips/Ident/`) or any MovieClip under `src/` is modified, agents must run `pnpm run sync` (which executes `scripts/sync-flash.sh`) before reporting completion:
+- Rebuilds `dist/index.js` and TypeScript declarations so Next.js (`:3830`) picks up the change immediately.
+- Rebuilds `dist/flash-bundle.min.js` for standalone and WordPress consumers.
+- Copies `dist/flash-bundle.min.js` into `../modern-wordpress/wp-content/themes/mwp_baseline/assets/js/flash-bundle.min.js` (for `:8080`) and verifies SHA-256 parity.
+- Production releases (`scripts/deploy.sh` and `../modern-wordpress/bin/deploy`) invoke `scripts/sync-flash.sh` automatically so deployed WordPress and Next.js stages never drift out of sync.
+
 ## Defensive Security & Supply Chain Baselines
 
 - Government Standard GS-AI-DATA-02: Never commit API credentials, tokens, private cryptographic keys, or database connection strings.
