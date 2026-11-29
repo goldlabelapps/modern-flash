@@ -3,14 +3,16 @@ import { gsap } from 'gsap';
 import { appleTheme, Button as AppleButton } from '../../themes/apple';
 
 export interface GameSplashProps {
-  /** Called when the player chooses to return to the 3D showcase die. */
+  /** Called when the player chooses to go back or exit. */
   onBack: () => void;
-  /** Called when the player starts the Poker Dice game from the splash screen. */
+  /** Called when the player starts or resumes the Poker Dice game from the splash screen. */
   onStart?: () => void;
   /** Notifies parent when the top HomeBtn should appear keyboard-focused. */
   onHomeFocusChange?: (focused: boolean) => void;
   /** Called when the user activates Home / exits the movie. */
   onExit?: () => void;
+  /** Whether a game is already in progress and the user opened rules. */
+  isResume?: boolean;
 }
 
 const HAND_RANKINGS: ReadonlyArray<{ rank: string; example: string }> = [
@@ -35,6 +37,7 @@ export function GameSplash({
   onStart,
   onHomeFocusChange,
   onExit,
+  isResume = false,
 }: GameSplashProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -416,7 +419,7 @@ export function GameSplash({
             <AppleButton
               variant="primary"
               size="md"
-              label="Start Game"
+              label={isResume ? 'Resume Game' : 'Start Game'}
               selected={focusTarget === 'start'}
               onMouseEnter={() => setFocusTarget('start')}
               onClick={() => handleFlipOut(() => onStart?.(), 'forward')}

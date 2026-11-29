@@ -129,12 +129,11 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
     const [isAutoSpinning, setIsAutoSpinning] = useState(autoSpin);
     const [controlsOpen, setControlsOpen] = useState(false);
     const [triggerHovered, setTriggerHovered] = useState(false);
-    const [rollHovered, setRollHovered] = useState(false);
-    const [playHovered, setPlayHovered] = useState(false);
-    const [focusTarget, setFocusTarget] = useState<'home' | 'settings' | 'roll' | 'play'>('roll');
+    const [focusTarget, setFocusTarget] = useState<'home' | 'settings'>('settings');
+    const [hasPlayed, setHasPlayed] = useState(false);
     const [stageMode, setStageMode] = useState<
-      'showcase' | 'exiting-dice' | 'entering-dice' | 'splash' | 'playing'
-    >('showcase');
+      'showcase' | 'splash' | 'playing'
+    >(showControls ? 'splash' : 'showcase');
     const floorShadowId = `pokerDiceFloorShadow-${useId().replace(/:/g, '')}`;
 
     const popoverRef = useRef<HTMLDivElement | null>(null);
@@ -307,150 +306,13 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
       [rollToFace],
     );
 
-    const enterGameMode = useCallback(() => {
-      if (stageMode !== 'showcase') {
-        return;
+    const handleSplashBack = useCallback(() => {
+      if (hasPlayed) {
+        setStageMode('playing');
+      } else {
+        onComplete?.();
       }
-
-      setControlsOpen(false);
-      stopMotion();
-      setIsAutoSpinning(false);
-      setStageMode('exiting-dice');
-      onPlay?.();
-
-      const state = engineStateRef.current;
-      const tl = gsap.timeline({
-        onUpdate: syncRender,
-        onComplete: () => {
-          activeTweenRef.current = null;
-          setStageMode('splash');
-        },
-      });
-
-      // Twist and shrink the 3D die in perspective
-      tl.to(
-        state,
-        {
-          rx: state.rx + 180,
-          ry: state.ry + 270,
-          rz: state.rz + 140,
-          scale: 0.15,
-          duration: 0.62,
-          ease: 'power3.in',
-        },
-        0,
-      );
-
-      // Zoom out, twist, and fade the die container
-      if (diceStageRef.current) {
-        tl.to(
-          diceStageRef.current,
-          {
-            scale: 0.15,
-            rotation: 36,
-            opacity: 0,
-            duration: 0.62,
-            ease: 'power3.in',
-          },
-          0,
-        );
-      }
-
-      // Fade out the bottom navigation controls cleanly
-      if (bottomNavRef.current) {
-        tl.to(
-          bottomNavRef.current,
-          {
-            opacity: 0,
-            y: 16,
-            duration: 0.3,
-            ease: 'power2.in',
-          },
-          0,
-        );
-      }
-
-      activeTweenRef.current = tl;
-    }, [onPlay, stageMode, stopMotion, syncRender]);
-
-    const returnToShowcase = useCallback(() => {
-      stopMotion();
-      setIsAutoSpinning(false);
-      engineStateRef.current.scale = 0.15;
-      engineStateRef.current.liftY = 0;
-      syncRender();
-      setFocusTarget('play');
-      setStageMode('entering-dice');
-    }, [stopMotion, syncRender]);
-
-    // Reverse exit animation when returning from GameSplash back to the 3D showcase die
-    useEffect(() => {
-      if (stageMode !== 'entering-dice') {
-        return;
-      }
-
-      const state = engineStateRef.current;
-      const tl = gsap.timeline({
-        onUpdate: syncRender,
-        onComplete: () => {
-          activeTweenRef.current = null;
-          setStageMode('showcase');
-          setIsAutoSpinning(autoSpin);
-        },
-      });
-
-      // Untwist and zoom the 3D die back into perspective
-      tl.to(
-        state,
-        {
-          rx: state.rx - 180,
-          ry: state.ry - 270,
-          rz: state.rz - 140,
-          scale: 1,
-          duration: 0.62,
-          ease: 'power3.out',
-        },
-        0,
-      );
-
-      // Zoom in, untwist, and fade in the die container
-      if (diceStageRef.current) {
-        tl.fromTo(
-          diceStageRef.current,
-          { scale: 0.15, rotation: 36, opacity: 0 },
-          {
-            scale: 1,
-            rotation: 0,
-            opacity: 1,
-            duration: 0.62,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-          },
-          0,
-        );
-      }
-
-      // Fade the bottom navigation bar back up into place
-      if (bottomNavRef.current) {
-        tl.fromTo(
-          bottomNavRef.current,
-          { opacity: 0, y: 16 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.32,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity',
-          },
-          0.22,
-        );
-      }
-
-      activeTweenRef.current = tl;
-      return () => {
-        tl.kill();
-      };
-    }, [autoSpin, stageMode, syncRender]);
+    }, [hasPlayed, onComplete]);
 
     useImperativeHandle(
       ref,
@@ -546,7 +408,7 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
       };
     }, [onHomeFocusChange]);
 
-    // Keyboard navigation: Play <- Roll die (initial) <- Macromedia settings <- Modern Flash (top)
+    // Keyboard navigation: Macromedia settings <-> Modern Flash (top)
     useEffect(() => {
       if (!showControls || stageMode !== 'showcase') {
         return;
@@ -567,15 +429,7 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
               onComplete?.();
               return;
             }
-            setFocusTarget((prev) =>
-              prev === 'play'
-                ? 'roll'
-                : prev === 'roll'
-                  ? 'settings'
-                  : prev === 'settings'
-                    ? 'home'
-                    : 'play',
-            );
+            setFocusTarget((prev) => (prev === 'settings' ? 'home' : 'settings'));
             break;
           }
           case 'ArrowRight':
@@ -584,26 +438,13 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
             if (controlsOpen) {
               setControlsOpen(false);
             }
-            setFocusTarget((prev) =>
-              prev === 'home'
-                ? 'settings'
-                : prev === 'settings'
-                  ? 'roll'
-                  : prev === 'roll'
-                    ? 'play'
-                    : 'home',
-            );
+            setFocusTarget((prev) => (prev === 'home' ? 'settings' : 'home'));
             break;
           }
           case 'Enter':
           case ' ': {
             event.preventDefault();
-            if (focusTarget === 'roll') {
-              setControlsOpen(false);
-              roll();
-            } else if (focusTarget === 'play') {
-              enterGameMode();
-            } else if (focusTarget === 'settings') {
+            if (focusTarget === 'settings') {
               setControlsOpen((prev) => !prev);
             } else if (focusTarget === 'home') {
               setControlsOpen(false);
@@ -627,7 +468,7 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
 
       window.addEventListener('keydown', handleKeyDown);
       return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [controlsOpen, enterGameMode, focusTarget, onComplete, roll, showControls, stageMode]);
+    }, [controlsOpen, focusTarget, onComplete, showControls, stageMode]);
 
     // Close popover on outside click
     useEffect(() => {
@@ -772,8 +613,13 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
       >
         {stageMode === 'splash' ? (
           <GameSplash
-            onBack={returnToShowcase}
-            onStart={() => setStageMode('playing')}
+            isResume={hasPlayed}
+            onBack={handleSplashBack}
+            onStart={() => {
+              setHasPlayed(true);
+              setStageMode('playing');
+              onPlay?.();
+            }}
             onHomeFocusChange={onHomeFocusChange}
             onExit={onComplete}
           />
@@ -1159,117 +1005,6 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
                   />
                 </svg>
               </button>
-
-              <AppleButton
-                variant="outline"
-                size="md"
-                label="Roll"
-                selected={focusTarget === 'roll'}
-                style={{
-                  background:
-                    rollHovered || focusTarget === 'roll'
-                      ? 'rgba(255, 255, 255, 0.08)'
-                      : 'transparent',
-                  border:
-                    rollHovered || focusTarget === 'roll'
-                      ? '1.5px solid rgba(255, 255, 255, 0.7)'
-                      : '1.5px solid rgba(255, 255, 255, 0.28)',
-                  color:
-                    rollHovered || focusTarget === 'roll'
-                      ? 'rgba(255, 255, 255, 0.92)'
-                      : 'rgba(255, 255, 255, 0.65)',
-                  boxShadow: 'none',
-                }}
-                leadingIcon={
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <rect
-                      x="3"
-                      y="3"
-                      width="18"
-                      height="18"
-                      rx="4"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                    />
-                    <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" />
-                    <circle cx="15.5" cy="8.5" r="1.5" fill="currentColor" />
-                    <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-                    <circle cx="8.5" cy="15.5" r="1.5" fill="currentColor" />
-                    <circle cx="15.5" cy="15.5" r="1.5" fill="currentColor" />
-                  </svg>
-                }
-                onMouseEnter={() => {
-                  setRollHovered(true);
-                  setFocusTarget('roll');
-                }}
-                onMouseLeave={() => setRollHovered(false)}
-                onClick={() => {
-                  setFocusTarget('roll');
-                  setControlsOpen(false);
-                  roll();
-                }}
-              />
-
-              <AppleButton
-                variant="outline"
-                size="md"
-                label="Play"
-                selected={focusTarget === 'play'}
-                style={{
-                  background:
-                    playHovered || focusTarget === 'play'
-                      ? 'rgba(255, 255, 255, 0.08)'
-                      : 'transparent',
-                  border:
-                    playHovered || focusTarget === 'play'
-                      ? '1.5px solid rgba(255, 255, 255, 0.7)'
-                      : '1.5px solid rgba(255, 255, 255, 0.28)',
-                  color:
-                    playHovered || focusTarget === 'play'
-                      ? 'rgba(255, 255, 255, 0.92)'
-                      : 'rgba(255, 255, 255, 0.65)',
-                  boxShadow: 'none',
-                }}
-                leadingIcon={
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M6.5 7H17.5C19.6 7 21.1 8.8 21.5 11.4L22 15.1C22.3 17 20.9 18.5 19.2 18.5C18.2 18.5 17.3 18 16.7 17.2L15.3 15.4C14.9 14.9 14.3 14.6 13.7 14.6H10.3C9.7 14.6 9.1 14.9 8.7 15.4L7.3 17.2C6.7 18 5.8 18.5 4.8 18.5C3.1 18.5 1.7 17 2 15.1L2.5 11.4C2.9 8.8 4.4 7 6.5 7Z"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinejoin="round"
-                    />
-                    <path
-                      d="M8 9.8V13.2M6.3 11.5H9.7"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-                    <circle cx="15.4" cy="10.6" r="1.15" fill="currentColor" />
-                    <circle cx="17.6" cy="12.4" r="1.15" fill="currentColor" />
-                  </svg>
-                }
-                onMouseEnter={() => {
-                  setPlayHovered(true);
-                  setFocusTarget('play');
-                }}
-                onMouseLeave={() => setPlayHovered(false)}
-                onClick={() => {
-                  setFocusTarget('play');
-                  enterGameMode();
-                }}
-              />
             </div>
           </>
         )}
