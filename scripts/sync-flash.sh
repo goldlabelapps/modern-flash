@@ -40,6 +40,12 @@ fi
 echo "-> Building standalone Flash bundle (dist/flash-bundle.min.js)..."
 pnpm run build:bundle
 
+echo "-> Building standalone Flash Player runtime (dist/flash-player.min.js)..."
+pnpm run build:player
+
+echo "-> Building standalone compiled movies (dist/movies/ident.swf.js)..."
+pnpm run build:movies
+
 SRC_BUNDLE="${FLASH_DIR}/dist/flash-bundle.min.js"
 if [ ! -f "${SRC_BUNDLE}" ]; then
   echo "[-] Error: compiled bundle not found at ${SRC_BUNDLE}" >&2
@@ -63,6 +69,10 @@ if [ -d "${PLUGIN_DIR}" ]; then
   mkdir -p "${PLUGIN_DIST_DIR}"
   PLUGIN_BUNDLE_DEST="${PLUGIN_DIST_DIR}/flash-bundle.min.js"
   cp "${SRC_BUNDLE}" "${PLUGIN_BUNDLE_DEST}"
+  cp "${FLASH_DIR}/dist/flash-player.min.js" "${PLUGIN_DIST_DIR}/flash-player.min.js"
+  cp "${FLASH_DIR}/dist/flash-player.js" "${PLUGIN_DIST_DIR}/flash-player.js"
+  mkdir -p "${PLUGIN_DIST_DIR}/movies"
+  cp -r "${FLASH_DIR}/dist/movies/"* "${PLUGIN_DIST_DIR}/movies/"
   PLUGIN_SHA="$(shasum -a 256 "${PLUGIN_BUNDLE_DEST}" | awk '{print $1}')"
   if [ "${SRC_SHA}" != "${PLUGIN_SHA}" ]; then
     echo "[-] Error: SHA-256 mismatch after copying flash-bundle.min.js to modern-flash plugin." >&2

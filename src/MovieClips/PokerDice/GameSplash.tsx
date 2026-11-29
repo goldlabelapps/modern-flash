@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { appleTheme, Button as AppleButton } from '../../themes/apple';
+import { PokerDice } from './PokerDice';
 
 export interface GameSplashProps {
   /** Called when the player chooses to go back or exit. */
-  onBack: () => void;
+  onBack?: () => void;
   /** Called when the player starts or resumes the Poker Dice game from the splash screen. */
   onStart?: () => void;
   /** Notifies parent when the top HomeBtn should appear keyboard-focused. */
@@ -42,7 +43,7 @@ export function GameSplash({
   const cardRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const isExitingRef = useRef(false);
-  const [focusTarget, setFocusTarget] = useState<'start' | 'back' | 'home'>('start');
+  const [focusTarget, setFocusTarget] = useState<'start' | 'home'>('start');
 
   // GSAP 3D flip-in entrance on mount
   useEffect(() => {
@@ -124,19 +125,11 @@ export function GameSplash({
     const handleKeyDown = (event: KeyboardEvent) => {
       switch (event.key) {
         case 'ArrowLeft':
-        case 'ArrowUp': {
-          event.preventDefault();
-          setFocusTarget((prev) =>
-            prev === 'start' ? 'back' : prev === 'back' ? 'home' : 'start',
-          );
-          break;
-        }
+        case 'ArrowUp':
         case 'ArrowRight':
         case 'ArrowDown': {
           event.preventDefault();
-          setFocusTarget((prev) =>
-            prev === 'home' ? 'back' : prev === 'back' ? 'start' : 'home',
-          );
+          setFocusTarget((prev) => (prev === 'start' ? 'home' : 'start'));
           break;
         }
         case 'Enter':
@@ -144,8 +137,6 @@ export function GameSplash({
           event.preventDefault();
           if (focusTarget === 'start') {
             handleFlipOut(() => onStart?.(), 'forward');
-          } else if (focusTarget === 'back') {
-            handleFlipOut(onBack, 'back');
           } else if (focusTarget === 'home') {
             onExit?.();
           }
@@ -154,7 +145,11 @@ export function GameSplash({
         case 'Escape':
         case 'Backspace': {
           event.preventDefault();
-          handleFlipOut(onBack, 'back');
+          if (onBack) {
+            handleFlipOut(onBack, 'back');
+          } else if (onExit) {
+            onExit();
+          }
           break;
         }
         default:
@@ -221,43 +216,27 @@ export function GameSplash({
               borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div
                 style={{
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '10px',
-                  background: appleTheme.palette.primary,
-                  color: appleTheme.palette.textPrimary,
-                  display: 'inline-flex',
+                  width: '55px',
+                  height: '55px',
+                  display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
+                  pointerEvents: 'none',
                 }}
               >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M6.5 7H17.5C19.6 7 21.1 8.8 21.5 11.4L22 15.1C22.3 17 20.9 18.5 19.2 18.5C18.2 18.5 17.3 18 16.7 17.2L15.3 15.4C14.9 14.9 14.3 14.6 13.7 14.6H10.3C9.7 14.6 9.1 14.9 8.7 15.4L7.3 17.2C6.7 18 5.8 18.5 4.8 18.5C3.1 18.5 1.7 17 2 15.1L2.5 11.4C2.9 8.8 4.4 7 6.5 7Z"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M8 9.8V13.2M6.3 11.5H9.7"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="15.4" cy="10.6" r="1.15" fill="currentColor" />
-                  <circle cx="17.6" cy="12.4" r="1.15" fill="currentColor" />
-                </svg>
-              </span>
+                <PokerDice
+                  size={55}
+                  width="100%"
+                  height="100%"
+                  autoSpin={true}
+                  interactive={false}
+                  showControls={false}
+                />
+              </div>
               <div>
                 <h2
                   style={{
@@ -283,20 +262,6 @@ export function GameSplash({
                 </p>
               </div>
             </div>
-            <span
-              style={{
-                padding: '4px 10px',
-                borderRadius: appleTheme.radii.pill,
-                border: '1px solid rgba(252, 255, 32, 0.4)',
-                background: 'rgba(252, 255, 32, 0.1)',
-                color: appleTheme.palette.primary,
-                fontSize: '12px',
-                fontWeight: appleTheme.typography.weights.semibold,
-                fontFamily: appleTheme.typography.monoFontFamily,
-              }}
-            >
-              A K Q J 10 9
-            </span>
           </div>
 
           {/* Core Rules */}
@@ -385,44 +350,29 @@ export function GameSplash({
             </div>
           </div>
 
-          {/* Action Buttons */}
+          {/* Action Row: Full-width Start Button */}
           <div
             style={{
+              flexShrink: 0,
+              width: '100%',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'flex-end',
-              gap: '10px',
-              paddingTop: '4px',
+              paddingTop: '6px',
             }}
           >
             <AppleButton
-              variant="outline"
-              size="md"
-              label="Back"
-              selected={focusTarget === 'back'}
-              style={{
-                background:
-                  focusTarget === 'back' ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
-                border:
-                  focusTarget === 'back'
-                    ? '1.5px solid rgba(255, 255, 255, 0.7)'
-                    : '1.5px solid rgba(255, 255, 255, 0.28)',
-                color:
-                  focusTarget === 'back'
-                    ? 'rgba(255, 255, 255, 0.92)'
-                    : 'rgba(255, 255, 255, 0.72)',
-                boxShadow: 'none',
-              }}
-              onMouseEnter={() => setFocusTarget('back')}
-              onClick={() => handleFlipOut(onBack, 'back')}
-            />
-            <AppleButton
               variant="primary"
-              size="md"
+              size="fat"
               label={isResume ? 'Resume Game' : 'Start Game'}
               selected={focusTarget === 'start'}
               onMouseEnter={() => setFocusTarget('start')}
               onClick={() => handleFlipOut(() => onStart?.(), 'forward')}
+              style={{
+                width: '100%',
+                fontWeight: 800,
+                fontSize: '15px',
+                letterSpacing: '0.02em',
+              }}
             />
           </div>
         </div>

@@ -7,4 +7,5 @@ export * from './PromptEngine';
 export * from './Sound';
 export * from './themes';
 export * from './components';
+export * from './player';
 export { mount, autoMount } from './bundle-entry';

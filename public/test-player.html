@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modern Flash // Player & SWF Integration Harness</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --card-bg: #141417;
+      --border: #27272a;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #fcff20;
+      --teal: #15868f;
+      --teal-hover: #136e75;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      padding: 32px 20px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #18181b;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-family: monospace;
+      color: var(--accent);
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    p.subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .stage-wrapper {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage-header {
+      background: #18181b;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-family: monospace;
+      color: var(--muted);
+    }
+
+    .stage-body {
+      position: relative;
+      width: 100%;
+      height: 420px;
+      background: #070709;
+    }
+
+    flash-player {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .control-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .control-card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      background: var(--teal);
+      color: #ffffff;
+      border: 2px solid #2a2a2a;
+      box-shadow: 2px 2px 0px 0px #2a2a2a;
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    button:hover {
+      background: var(--teal-hover);
+    }
+
+    button:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px 0px #2a2a2a;
+    }
+
+    button.btn-secondary {
+      background: #27272a;
+      border-color: #3f3f46;
+      color: #f4f4f5;
+      box-shadow: none;
+    }
+
+    button.btn-secondary:hover {
+      background: #3f3f46;
+    }
+
+    select {
+      background: #18181b;
+      color: #f4f4f5;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-family: monospace;
+    }
+
+    pre.code-block {
+      background: #101014;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #93c5fd;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .telemetry-log {
+      background: #101014;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      height: 120px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 11px;
+      color: #86efac;
+      display: flex;
+      flex-direction: column-reverse;
+    }
+
+    .telemetry-item {
+      margin-bottom: 4px;
+    }
+  </style>
+
+  <!-- Mount Standalone Modern Flash Player Web Component -->
+  <script type="module" src="/flash-player.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Modern Flash // SWF Runtime Engine</h1>
+        <p class="subtitle">Host player embedding compiled .swf.js movie across foreign stacks (Goldlabel)</p>
+      </div>
+      <span class="badge">RUNTIME ACTIVE</span>
+    </header>
+
+    <!-- Stage Container -->
+    <div class="stage-wrapper">
+      <div class="stage-header">
+        <span>MOVIE: ident.swf.js</span>
+        <span id="player-status">STATUS: INITIALISING</span>
+      </div>
+      <div class="stage-body">
+        <!-- Native Web Component Embed -->
+        <flash-player
+          id="active-player"
+          src="/movies/ident.swf.js"
+          width="100%"
+          height="100%"
+          scale-mode="showAll"
+          background="#070709"
+          autoplay="true"
+          loop="true"
+        ></flash-player>
+      </div>
+    </div>
+
+    <!-- Goldlabel Integration Controls -->
+    <div class="controls-grid">
+      <!-- Brand Customisation -->
+      <div class="control-card">
+        <h3>Goldlabel Dynamic Props</h3>
+        <p style="font-size: 13px; color: var(--muted);">Inject dynamic properties without recompiling the movie:</p>
+        <div class="btn-group">
+          <button id="btn-goldlabel">Apply Goldlabel Brand</button>
+          <button id="btn-reset" class="btn-secondary">Reset to Modern Flash</button>
+        </div>
+      </div>
+
+      <!-- Playback Controls -->
+      <div class="control-card">
+        <h3>Playback & Scale Controls</h3>
+        <div class="btn-group">
+          <button id="btn-play">Play</button>
+          <button id="btn-pause" class="btn-secondary">Pause</button>
+          <button id="btn-stop" class="btn-secondary">Stop</button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+          <label for="scale-select" style="font-size: 12px; font-family: monospace; color: var(--muted);">Scale Mode:</label>
+          <select id="scale-select">
+            <option value="showAll" selected>showAll (letterboxed)</option>
+            <option value="exactFit">exactFit (stretched)</option>
+            <option value="noScale">noScale (natural 1:1)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Telemetry Output -->
+      <div class="control-card" style="grid-column: 1 / -1;">
+        <h3>Host Event Telemetry</h3>
+        <div id="telemetry" class="telemetry-log"></div>
+      </div>
+
+      <!-- Code Snippet -->
+      <div class="control-card" style="grid-column: 1 / -1;">
+        <h3>Goldlabel Integration Snippet</h3>
+        <pre class="code-block">&lt;!-- 1. Include runtime player once in Goldlabel --&gt;
+&lt;script type="module" src="https://modern-flash.pro/flash-player.js"&gt;&lt;/script&gt;
+
+&lt;!-- 2. Mount compiled movie anywhere in the DOM --&gt;
+&lt;flash-player
+  src="https://modern-flash.pro/movies/ident.swf.js"
+  headline="Goldlabel"
+  tagline="Next generation web applications."
+  cta-label="Enter Studio"
+  href="https://goldlabel.pro"
+  width="100%"
+  height="380px"
+  scale-mode="showAll"
+  autoplay="true"&gt;
+&lt;/flash-player&gt;</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const player = document.getElementById('active-player');
+    const statusEl = document.getElementById('player-status');
+    const telemetryEl = document.getElementById('telemetry');
+    const scaleSelect = document.getElementById('scale-select');
+
+    function log(message) {
+      const now = new Date().toTimeString().split(' ')[0];
+      const item = document.createElement('div');
+      item.className = 'telemetry-item';
+      item.textContent = `[${now}] ${message}`;
+      telemetryEl.prepend(item);
+    }
+
+    // Event Listeners
+    player.addEventListener('flash:loading', (e) => {
+      statusEl.textContent = 'STATUS: LOADING MOVIE';
+      log('Event: flash:loading ' + JSON.stringify(e.detail));
+    });
+
+    player.addEventListener('flash:loaded', (e) => {
+      statusEl.textContent = 'STATUS: MOVIE READY (' + e.detail.manifest.name + ')';
+      log('Event: flash:loaded ' + e.detail.manifest.name + ' v' + e.detail.manifest.version);
+    });
+
+    player.addEventListener('flash:play', () => log('Event: flash:play'));
+    player.addEventListener('flash:pause', () => log('Event: flash:pause'));
+    player.addEventListener('flash:stop', () => log('Event: flash:stop'));
+    player.addEventListener('flash:complete', (e) => log('Event: flash:complete id=' + e.detail.id));
+    player.addEventListener('flash:error', (e) => {
+      statusEl.textContent = 'STATUS: ERROR';
+      log('Error: ' + JSON.stringify(e.detail));
+    });
+
+    // Control buttons
+    document.getElementById('btn-play').addEventListener('click', () => player.play());
+    document.getElementById('btn-pause').addEventListener('click', () => player.pause());
+    document.getElementById('btn-stop').addEventListener('click', () => player.stop());
+
+    // Scale mode selector
+    scaleSelect.addEventListener('change', (e) => {
+      player.setAttribute('scale-mode', e.target.value);
+      log('Scale mode updated: ' + e.target.value);
+    });
+
+    // Brand customization
+    document.getElementById('btn-goldlabel').addEventListener('click', () => {
+      player.setProps({
+        headline: 'Goldlabel',
+        tagline: 'Next generation web applications.',
+        ctaLabel: 'Enter Studio',
+        href: 'https://goldlabel.pro',
+      });
+      log('Applied Goldlabel dynamic brand props.');
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      player.setProps({
+        headline: 'Modern Flash',
+        tagline: 'Vector motion for the modern web.',
+        ctaLabel: 'Explore Modern Flash',
+        href: 'https://modern-flash.pro',
+      });
+      log('Reset to Modern Flash brand props.');
+    });
+  </script>
+</body>
+</html>

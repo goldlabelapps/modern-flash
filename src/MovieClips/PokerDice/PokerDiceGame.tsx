@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { appleTheme, Button as AppleButton } from '../../themes/apple';
 import { playSound } from '../../Sound';
+import { ConfettiBurst } from './ConfettiBurst';
 import { KnockoutBar } from './KnockoutBar';
 import { PokerDice } from './PokerDice';
 import { PokerFeltBackground } from './PokerFeltBackground';
@@ -26,6 +27,7 @@ export interface PokerDiceGameProps {
 
 const DICE_COUNT = 5;
 const MAX_ROLLS = 3;
+const KNOCKOUT_THRESHOLD = 2;
 
 const INITIAL_P1_FACES: CubeFaceId[] = ['front', 'right', 'top', 'left', 'bottom'];
 const INITIAL_P2_FACES: CubeFaceId[] = ['top', 'left', 'front', 'bottom', 'right'];
@@ -185,7 +187,12 @@ export function PokerDiceGame({
         const timerId = window.setTimeout(() => {
           const handle = targetRefs[i];
           if (handle) {
-            const landed = handle.roll({ duration: durationSec, spins: 2 });
+            // Once rolled, dice land squarely face up
+            const landed = handle.roll({
+              duration: durationSec,
+              spins: 2,
+              tilt: { rx: 0, ry: 0, rz: 0 },
+            });
             nextFaces[i] = landed;
           }
         }, delayMs);
@@ -231,10 +238,31 @@ export function PokerDiceGame({
       if (diff > 0) {
         winner = 'p1';
         setP1Wins((w) => w + 1);
-        const nextMom = Math.min(3, currentMom + 1);
+        const nextMom = Math.min(KNOCKOUT_THRESHOLD, currentMom + 1);
         setMomentum(nextMom);
 
-        if (nextMom >= 3) {
+        // Auto-select all dice contributing to Player 1's winning hand
+        setP1Held((prev) => {
+          const next = [...prev];
+          eval1.matchingIndices.forEach((idx) => {
+            next[idx] = true;
+          });
+          return next;
+        });
+
+        // Micro-bounce the winning dice for tactile celebration feedback
+        eval1.matchingIndices.forEach((idx) => {
+          const slot = p1SlotRefs.current[idx];
+          if (slot) {
+            gsap.fromTo(
+              slot,
+              { scale: 0.94 },
+              { scale: 1, duration: 0.35, ease: 'back.out(2)', clearProps: 'transform' },
+            );
+          }
+        });
+
+        if (nextMom >= KNOCKOUT_THRESHOLD) {
           // Knockout achieved by Player 1
           setIsKnockout(true);
           setMatchWinner('p1');
@@ -252,10 +280,31 @@ export function PokerDiceGame({
       } else if (diff < 0) {
         winner = 'p2';
         setP2Wins((w) => w + 1);
-        const nextMom = Math.max(-3, currentMom - 1);
+        const nextMom = Math.max(-KNOCKOUT_THRESHOLD, currentMom - 1);
         setMomentum(nextMom);
 
-        if (nextMom <= -3) {
+        // Auto-select all dice contributing to Computer's winning hand
+        setP2Held((prev) => {
+          const next = [...prev];
+          eval2.matchingIndices.forEach((idx) => {
+            next[idx] = true;
+          });
+          return next;
+        });
+
+        // Micro-bounce Computer's winning dice
+        eval2.matchingIndices.forEach((idx) => {
+          const slot = p2SlotRefs.current[idx];
+          if (slot) {
+            gsap.fromTo(
+              slot,
+              { scale: 0.94 },
+              { scale: 1, duration: 0.35, ease: 'back.out(2)', clearProps: 'transform' },
+            );
+          }
+        });
+
+        if (nextMom <= -KNOCKOUT_THRESHOLD) {
           // Knockout achieved by Computer
           setIsKnockout(true);
           setMatchWinner('p2');
@@ -273,6 +322,20 @@ export function PokerDiceGame({
       } else {
         winner = 'tie';
         playSound('ui/confirm-01', { volume: 0.4 });
+        setP1Held((prev) => {
+          const next = [...prev];
+          eval1.matchingIndices.forEach((idx) => {
+            next[idx] = true;
+          });
+          return next;
+        });
+        setP2Held((prev) => {
+          const next = [...prev];
+          eval2.matchingIndices.forEach((idx) => {
+            next[idx] = true;
+          });
+          return next;
+        });
       }
 
       setRoundWinner(winner);
@@ -392,16 +455,18 @@ export function PokerDiceGame({
     for (let i = 0; i < DICE_COUNT; i += 1) {
       const p1Handle = p1DiceRefs.current[i];
       if (p1Handle) {
-        const rx = -16 - Math.random() * 16;
-        const ry = 18 + Math.random() * 26;
-        const rz = (Math.random() - 0.5) * 12;
+        const yawDir = i % 2 === 0 ? 1 : -1;
+        const rx = -24 - Math.random() * 10;
+        const ry = yawDir * (24 + Math.random() * 12);
+        const rz = (Math.random() - 0.5) * 16;
         p1Handle.spinTo({ rx, ry, rz }, 0.55 + i * 0.04);
       }
       const p2Handle = p2DiceRefs.current[i];
       if (p2Handle) {
-        const rx = -16 - Math.random() * 16;
-        const ry = 18 + Math.random() * 26;
-        const rz = (Math.random() - 0.5) * 12;
+        const yawDir = i % 2 === 0 ? -1 : 1;
+        const rx = -24 - Math.random() * 10;
+        const ry = yawDir * (24 + Math.random() * 12);
+        const rz = (Math.random() - 0.5) * 16;
         p2Handle.spinTo({ rx, ry, rz }, 0.55 + i * 0.04);
       }
     }
@@ -582,7 +647,7 @@ export function PokerDiceGame({
         userSelect: 'none',
         fontFamily: appleTheme.typography.fontFamily,
         color: '#FFFFFF',
-        padding: '6px clamp(6px, 1.5vw, 16px) 12px',
+        padding: '100px clamp(6px, 1.5vw, 16px) 12px',
         gap: '8px',
         position: 'relative',
       }}
@@ -608,6 +673,9 @@ export function PokerDiceGame({
           }}
         />
       )}
+
+      {/* Confetti Explosion Burst on Player 1 Victory */}
+      <ConfettiBurst active={stage === 'showdown' && (roundWinner === 'p1' || matchWinner === 'p1')} />
 
       {/* Top HUD Strip: Street Fighter Knockout Tug-of-War Bar */}
       <header
@@ -684,12 +752,21 @@ export function PokerDiceGame({
               width: '100%',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'space-between',
+              justifyContent: 'center',
+              position: 'relative',
               padding: '0 6px 4px',
               flexShrink: 0,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <div
+              style={{
+                position: 'absolute',
+                left: '6px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+              }}
+            >
               {[1, 2, 3].map((step) => (
                 <span
                   key={step}
@@ -711,11 +788,11 @@ export function PokerDiceGame({
                 fontWeight: 700,
                 letterSpacing: '0.02em',
                 color: p1Hand ? '#FFFFFF' : 'rgba(255, 255, 255, 0.4)',
-                textAlign: 'right',
+                textAlign: 'center',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
-                maxWidth: '65%',
+                maxWidth: '75%',
               }}
             >
               {p1Hand ? p1Hand.label : '...'}
@@ -737,6 +814,11 @@ export function PokerDiceGame({
           >
             {Array.from({ length: DICE_COUNT }).map((_, index) => {
               const isHeld = p1Held[index];
+              const isWinningDie =
+                stage === 'showdown' &&
+                (roundWinner === 'p1' || roundWinner === 'tie') &&
+                (p1Hand?.matchingIndices.includes(index) ?? false);
+              const isSelected = isHeld || isWinningDie;
               const canClick = stage === 'p1-decision';
 
               return (
@@ -748,7 +830,7 @@ export function PokerDiceGame({
                   type="button"
                   disabled={!canClick}
                   onClick={() => handleToggleHold(index)}
-                  aria-pressed={isHeld}
+                  aria-pressed={isSelected}
                   style={{
                     flex: 1,
                     width: '100%',
@@ -756,20 +838,27 @@ export function PokerDiceGame({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: isHeld
-                      ? 'rgba(252, 255, 32, 0.16)'
-                      : 'rgba(0, 0, 0, 0.25)',
-                    border: isHeld
-                      ? `2px solid ${appleTheme.palette.primary}`
-                      : '1px solid rgba(255, 255, 255, 0.09)',
+                    background: isWinningDie
+                      ? 'rgba(34, 197, 94, 0.28)'
+                      : isSelected
+                        ? 'rgba(252, 255, 32, 0.16)'
+                        : 'rgba(0, 0, 0, 0.25)',
+                    border: isWinningDie
+                      ? '2px solid #22C55E'
+                      : isSelected
+                        ? `2px solid ${appleTheme.palette.primary}`
+                        : '1px solid rgba(255, 255, 255, 0.09)',
                     borderRadius: appleTheme.radii.md,
                     padding: '2px',
                     cursor: canClick ? 'pointer' : 'default',
-                    boxShadow: isHeld
-                      ? '0 0 16px rgba(252, 255, 32, 0.35)'
-                      : 'inset 0 2px 6px rgba(0, 0, 0, 0.45)',
+                    boxShadow: isWinningDie
+                      ? '0 0 22px rgba(34, 197, 94, 0.65), inset 0 0 10px rgba(34, 197, 94, 0.35)'
+                      : isSelected
+                        ? '0 0 16px rgba(252, 255, 32, 0.35)'
+                        : 'inset 0 2px 6px rgba(0, 0, 0, 0.45)',
                     boxSizing: 'border-box',
-                    transition: 'border-color 0.18s ease, background-color 0.18s ease',
+                    transition:
+                      'border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease',
                   }}
                 >
                   <div
@@ -794,9 +883,9 @@ export function PokerDiceGame({
                       interactive={false}
                       showControls={false}
                       initialRotation={{
-                        rx: -18 - ((index * 7) % 15),
-                        ry: 20 + ((index * 11) % 22),
-                        rz: ((index * 5) % 10) - 5,
+                        rx: -24 - ((index * 5) % 10),
+                        ry: (index % 2 === 0 ? 1 : -1) * (24 + ((index * 7) % 12)),
+                        rz: ((index * 5) % 14) - 7,
                       }}
                     />
                   </div>
@@ -838,7 +927,8 @@ export function PokerDiceGame({
               width: '100%',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'space-between',
+              justifyContent: 'center',
+              position: 'relative',
               padding: '0 6px 4px',
               flexShrink: 0,
             }}
@@ -849,16 +939,24 @@ export function PokerDiceGame({
                 fontWeight: 700,
                 letterSpacing: '0.02em',
                 color: p2Hand ? '#FFFFFF' : 'rgba(255, 255, 255, 0.4)',
-                textAlign: 'left',
+                textAlign: 'center',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
-                maxWidth: '65%',
+                maxWidth: '75%',
               }}
             >
               {p2Hand ? p2Hand.label : '...'}
             </span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <div
+              style={{
+                position: 'absolute',
+                right: '6px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+              }}
+            >
               {[1, 2, 3].map((step) => (
                 <span
                   key={step}
@@ -889,6 +987,11 @@ export function PokerDiceGame({
           >
             {Array.from({ length: DICE_COUNT }).map((_, index) => {
               const isHeld = p2Held[index];
+              const isWinningDie =
+                stage === 'showdown' &&
+                (roundWinner === 'p2' || roundWinner === 'tie') &&
+                (p2Hand?.matchingIndices.includes(index) ?? false);
+              const isSelected = isHeld || isWinningDie;
 
               return (
                 <div
@@ -903,19 +1006,26 @@ export function PokerDiceGame({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: isHeld
-                      ? 'rgba(56, 189, 248, 0.16)'
-                      : 'rgba(0, 0, 0, 0.25)',
-                    border: isHeld
+                    background: isWinningDie
+                      ? 'rgba(56, 189, 248, 0.28)'
+                      : isSelected
+                        ? 'rgba(56, 189, 248, 0.16)'
+                        : 'rgba(0, 0, 0, 0.25)',
+                    border: isWinningDie
                       ? '2px solid #38BDF8'
-                      : '1px solid rgba(255, 255, 255, 0.09)',
+                      : isSelected
+                        ? '2px solid #38BDF8'
+                        : '1px solid rgba(255, 255, 255, 0.09)',
                     borderRadius: appleTheme.radii.md,
                     padding: '2px',
-                    boxShadow: isHeld
-                      ? '0 0 16px rgba(56, 189, 248, 0.35)'
-                      : 'inset 0 2px 6px rgba(0, 0, 0, 0.45)',
+                    boxShadow: isWinningDie
+                      ? '0 0 22px rgba(56, 189, 248, 0.65), inset 0 0 10px rgba(56, 189, 248, 0.35)'
+                      : isSelected
+                        ? '0 0 16px rgba(56, 189, 248, 0.35)'
+                        : 'inset 0 2px 6px rgba(0, 0, 0, 0.45)',
                     boxSizing: 'border-box',
-                    transition: 'border-color 0.18s ease, background-color 0.18s ease',
+                    transition:
+                      'border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease',
                   }}
                 >
                   <div
@@ -940,9 +1050,9 @@ export function PokerDiceGame({
                       interactive={false}
                       showControls={false}
                       initialRotation={{
-                        rx: -18 - (((index + 2) * 7) % 15),
-                        ry: 20 + (((index + 3) * 11) % 22),
-                        rz: (((index + 1) * 5) % 10) - 5,
+                        rx: -24 - (((index + 2) * 5) % 10),
+                        ry: ((index + 1) % 2 === 0 ? 1 : -1) * (24 + (((index + 3) * 7) % 12)),
+                        rz: (((index + 2) * 5) % 14) - 7,
                       }}
                     />
                   </div>
@@ -1033,7 +1143,7 @@ export function PokerDiceGame({
               letterSpacing: '0.04em',
             }}
           >
-            CPU Turn...
+            Computer Turn...
           </div>
         )}
       </footer>

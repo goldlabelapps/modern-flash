@@ -13,6 +13,8 @@ export { ShowdownBanner } from './ShowdownBanner';
 export type { ShowdownBannerProps } from './ShowdownBanner';
 export { KnockoutBar } from './KnockoutBar';
 export type { KnockoutBarProps } from './KnockoutBar';
+export { ConfettiBurst } from './ConfettiBurst';
+export type { ConfettiBurstProps } from './ConfettiBurst';
 export { PokerFeltBackground } from './PokerFeltBackground';
 export { evaluatePokerDiceHand, POKER_FACE_BY_ID } from './handEvaluator';
 export type { PokerHandRank, PokerHandResult } from './handEvaluator';

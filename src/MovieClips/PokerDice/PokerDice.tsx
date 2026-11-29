@@ -247,10 +247,10 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
         const currentCyclesY = Math.round(state.ry / 360);
         const currentCyclesZ = Math.round(state.rz / 360);
 
-        // Tactile 3D perspective tilt so dice always land with physical cube depth
-        const tiltX = options?.tilt?.rx ?? (-18 + (Math.random() - 0.5) * 8);
-        const tiltY = options?.tilt?.ry ?? (22 + (Math.random() - 0.5) * 10);
-        const tiltZ = options?.tilt?.rz ?? ((Math.random() - 0.5) * 6);
+        // Once rolled, dice settle squarely face up
+        const tiltX = options?.tilt?.rx ?? 0;
+        const tiltY = options?.tilt?.ry ?? 0;
+        const tiltZ = options?.tilt?.rz ?? 0;
 
         const targetRx = (currentCyclesX + spins) * 360 + target.rx + tiltX;
         const targetRy = (currentCyclesY + spins) * 360 + target.ry + tiltY;
@@ -618,7 +618,7 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
         }}
       >
         {/* Fullscreen Green Felt Background across the entire movie right to top and bottom */}
-        <PokerFeltBackground />
+        {stageMode !== 'showcase' && <PokerFeltBackground />}
         {stageMode === 'splash' ? (
           <GameSplash
             isResume={hasPlayed}
@@ -648,6 +648,8 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                position: 'relative',
+                zIndex: 1,
               }}
             >
           <svg
@@ -670,6 +672,8 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
               touchAction: 'none',
               cursor: interactive ? 'grab' : 'default',
               overflow: 'visible',
+              position: 'relative',
+              zIndex: 1,
             }}
           >
           <defs>

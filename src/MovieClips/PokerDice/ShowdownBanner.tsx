@@ -77,7 +77,7 @@ export function ShowdownBanner({
     <div
       ref={containerRef}
       role="dialog"
-      aria-label={isWin ? 'Victory' : isLoss ? 'Defeat' : 'Draw'}
+      aria-label={isWin ? 'Victory' : isLoss ? 'Computer Wins' : 'Draw'}
       style={{
         position: 'absolute',
         top: '50%',
@@ -221,7 +221,7 @@ export function ShowdownBanner({
           : isWin
             ? 'ROUND WON'
             : isLoss
-              ? 'ROUND LOST'
+              ? 'COMPUTER WINS'
               : 'DRAW'}
       </div>
 

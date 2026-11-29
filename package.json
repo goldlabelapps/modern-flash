@@ -30,6 +30,9 @@
       "default": "./dist/index.js"
     },
     "./bundle": "./dist/flash-bundle.min.js",
+    "./player": "./dist/flash-player.js",
+    "./player/min": "./dist/flash-player.min.js",
+    "./movies/*": "./dist/movies/*",
     "./styles.css": "./dist/style.css"
   },
   "files": [
@@ -41,9 +44,12 @@
   "scripts": {
     "bump": "node ./scripts/bump-version.mjs",
     "dev": "vite",
-    "build": "pnpm run build:lib && pnpm run build:bundle && pnpm run build:vite",
+    "build": "pnpm run build:lib && pnpm run build:bundle && pnpm run build:player && pnpm run build:movies && pnpm run build:vite",
     "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json",
     "build:bundle": "vite build --config vite.bundle.config.ts",
+    "build:player": "vite build --config vite.player.config.ts",
+    "build:movies": "vite build --config vite.swf.config.ts",
+    "build:swf": "pnpm run build:movies",
     "build:vite": "vite build --config vite.config.ts",
     "build:studio": "vite build --config vite.config.ts",
     "build:nextjs": "pnpm --filter nextjs build",

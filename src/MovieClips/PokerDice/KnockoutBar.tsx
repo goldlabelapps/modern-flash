@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 
 export interface KnockoutBarProps {
-  /** Momentum value from -3 (CPU KO) to +3 (Player 1 KO). Neutral is 0. */
+  /** Momentum value from -2 (Computer KO) to +2 (Player 1 KO). Neutral is 0. */
   momentum: number;
   /** Whether the match ended in a knockout. */
   isKnockout: boolean;
@@ -20,7 +20,7 @@ export interface KnockoutBarProps {
  * Street Fighter Style Tug-of-War Knockout Bar
  *
  * Displays a dynamic duel health/momentum gauge where each round win pushes
- * the line into opponent territory. Winning 3 in a row triggers a K.O.
+ * the line into opponent territory. Winning 2 in a row triggers a K.O.
  */
 export function KnockoutBar({
   momentum,
@@ -33,10 +33,10 @@ export function KnockoutBar({
   const barContainerRef = useRef<HTMLDivElement | null>(null);
   const koBadgeRef = useRef<HTMLDivElement | null>(null);
 
-  // Clamp momentum between -3 and +3
-  const clamped = Math.max(-3, Math.min(3, momentum));
-  // Convert -3..+3 to percentage (0% to 100%, neutral is 50%)
-  const p1Percentage = Math.round(((clamped + 3) / 6) * 100);
+  // Clamp momentum between -2 and +2
+  const clamped = Math.max(-2, Math.min(2, momentum));
+  // Convert -2..+2 to percentage (0% to 100%, neutral is 50%)
+  const p1Percentage = Math.round(((clamped + 2) / 4) * 100);
 
   // Screen shake & hit flash animation on momentum change
   useEffect(() => {
@@ -62,8 +62,8 @@ export function KnockoutBar({
       ref={barContainerRef}
       role="meter"
       aria-valuenow={clamped}
-      aria-valuemin={-3}
-      aria-valuemax={3}
+      aria-valuemin={-2}
+      aria-valuemax={2}
       aria-label="Knockout Tug of War Momentum"
       style={{
         width: '100%',
@@ -76,7 +76,7 @@ export function KnockoutBar({
         userSelect: 'none',
       }}
     >
-      {/* Top Labels: P1 vs CPU */}
+      {/* Top Labels: You vs Computer */}
       <div
         style={{
           width: '100%',
@@ -100,7 +100,7 @@ export function KnockoutBar({
             gap: '6px',
           }}
         >
-          <span>P1 {typeof p1Wins === 'number' ? `(${p1Wins})` : ''}</span>
+          <span>You {typeof p1Wins === 'number' ? `(${p1Wins})` : ''}</span>
           <span style={{ fontSize: '9px', opacity: 0.7 }}>
             {clamped > 0 ? `+${clamped}` : ''}
           </span>
@@ -137,7 +137,7 @@ export function KnockoutBar({
           <span style={{ fontSize: '9px', opacity: 0.7 }}>
             {clamped < 0 ? `+${Math.abs(clamped)}` : ''}
           </span>
-          <span>{typeof p2Wins === 'number' ? `(${p2Wins}) ` : ''}CPU</span>
+          <span>{typeof p2Wins === 'number' ? `(${p2Wins}) ` : ''}Computer</span>
         </span>
       </div>
 
@@ -178,7 +178,7 @@ export function KnockoutBar({
           }}
         />
 
-        {/* 6 Segment Dividing Grid Lines (-3, -2, -1, 0, +1, +2, +3) */}
+        {/* 4 Segment Dividing Grid Lines (-2, -1, 0, +1, +2) */}
         <div
           style={{
             position: 'absolute',
@@ -187,17 +187,17 @@ export function KnockoutBar({
             width: '100%',
             height: '100%',
             display: 'grid',
-            gridTemplateColumns: 'repeat(6, 1fr)',
+            gridTemplateColumns: 'repeat(4, 1fr)',
             pointerEvents: 'none',
           }}
         >
-          {Array.from({ length: 5 }).map((_, i) => (
+          {Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
               style={{
-                borderRight: i === 2 ? '2px solid #FFFFFF' : '1px solid rgba(0, 0, 0, 0.5)',
+                borderRight: i === 1 ? '2px solid #FFFFFF' : '1px solid rgba(0, 0, 0, 0.5)',
                 height: '100%',
-                opacity: i === 2 ? 0.9 : 0.45,
+                opacity: i === 1 ? 0.9 : 0.45,
               }}
             />
           ))}
@@ -220,7 +220,7 @@ export function KnockoutBar({
         />
       </div>
 
-      {/* Target Notch Indicators: 3 to the left, 3 to the right */}
+      {/* Target Notch Indicators: 2 to the left, 2 to the right */}
       <div
         style={{
           width: '100%',
@@ -231,7 +231,7 @@ export function KnockoutBar({
         }}
       >
         <div style={{ display: 'flex', gap: '4px' }}>
-          {[3, 2, 1].map((step) => {
+          {[2, 1].map((step) => {
             const active = clamped >= step;
             return (
               <span
@@ -259,13 +259,13 @@ export function KnockoutBar({
         >
           {isKnockout
             ? winner === 'p1'
-              ? 'PLAYER 1 KNOCKOUT'
-              : 'CPU KNOCKOUT'
-            : '3 IN A ROW FOR K.O.'}
+              ? 'YOU KNOCKOUT'
+              : 'COMPUTER KNOCKOUT'
+            : '2 IN A ROW FOR K.O.'}
         </span>
 
         <div style={{ display: 'flex', gap: '4px' }}>
-          {[1, 2, 3].map((step) => {
+          {[1, 2].map((step) => {
             const active = clamped <= -step;
             return (
               <span
