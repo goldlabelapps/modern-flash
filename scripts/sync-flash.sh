@@ -2,7 +2,7 @@
 # ==============================================================================
 # Modern Flash // Multi-Target Build & WordPress Bundle Sync
 # Compiles modern-flash library + standalone bundle and syncs flash-bundle.min.js
-# into target modern-wordpress themes (mwp_baseline and mwp_brutalist).
+# into target modern-wordpress themes (mwp_baseline, mwp_brutalist, and mwp_govmint).
 #
 # Usage:
 #   bash scripts/sync-flash.sh               # Full sync: build:lib + build:bundle + WP copy
@@ -15,6 +15,7 @@ TRILOGY_ROOT="$(cd "${FLASH_DIR}/.." && pwd)"
 WP_THEMES=(
   "mwp_baseline"
   "mwp_brutalist"
+  "mwp_govmint"
 )
 
 BUNDLE_ONLY=false
