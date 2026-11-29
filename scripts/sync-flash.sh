@@ -48,7 +48,7 @@ fi
 SRC_SHA="$(shasum -a 256 "${SRC_BUNDLE}" | awk '{print $1}')"
 
 for THEME in "${WP_THEMES[@]}"; do
-  THEME_DIR="${TRILOGY_ROOT}/modern-wordpress/wp-content/themes/${THEME}"
+  THEME_DIR="${TRILOGY_ROOT}/mwp/themes/${THEME}"
   if [ -d "${THEME_DIR}" ]; then
     WP_DEST_DIR="${THEME_DIR}/assets/js"
     mkdir -p "${WP_DEST_DIR}"
