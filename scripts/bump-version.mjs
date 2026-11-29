@@ -128,7 +128,7 @@ export function bumpMonorepoVersion(targetVersionOrBump = "patch", options = {})
   }
 
   // Update WordPress plugin metadata if present
-  const wpPluginPath = path.join(rootDir, "modern-flash.php");
+  const wpPluginPath = path.resolve(rootDir, "..", "mwp", "plugins", "modern-flash", "modern-flash.php");
   if (fs.existsSync(wpPluginPath)) {
     const wpRaw = fs.readFileSync(wpPluginPath, "utf8");
     const updatedWp = wpRaw
@@ -138,7 +138,7 @@ export function bumpMonorepoVersion(targetVersionOrBump = "patch", options = {})
       fs.writeFileSync(wpPluginPath, updatedWp, "utf8");
     }
     updated.push({
-      path: "modern-flash.php",
+      path: "../mwp/plugins/modern-flash/modern-flash.php",
       name: "WordPress Plugin",
       oldVersion: currentVersion,
       newVersion: nextVersion,

@@ -5,14 +5,29 @@ import type { FlashHandle } from '../../src/types';
 interface LandingPageProps {
   onNavigate?: (path: string) => void;
   showFab?: boolean;
+  movie?: string;
 }
 
-export function LandingPage({ onNavigate }: LandingPageProps) {
+export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) {
   const [speed, setSpeed] = useState(1);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const flashRef = useRef<FlashHandle>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+
+  const activeMovie = propMovie || (() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const queryMovie = params.get('movie');
+      if (queryMovie) return queryMovie;
+
+      const pathSlug = window.location.pathname.replace(/^\/+|\/+$/g, '');
+      if (pathSlug && pathSlug !== 'examples' && pathSlug !== 'sounds' && pathSlug !== 'soundboard') {
+        return pathSlug;
+      }
+    }
+    return 'Ident';
+  })();
 
   // Close dialog on Escape key
   useEffect(() => {
@@ -92,9 +107,10 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         >
           <Flash
             ref={flashRef}
-            movie="FlashStory"
-            loop={false}
-            autoPlay={true}
+            movie={activeMovie}
+            loop={true}
+            autoPlay={isPlaying}
+            speed={speed}
             width="100%"
             height="100%"
             color="transparent"

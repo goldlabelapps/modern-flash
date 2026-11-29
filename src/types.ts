@@ -82,7 +82,7 @@ export type { AgentTextProps } from './MovieClips/Typography';
 export type { GameMenuProps, GameMenuItem } from './MovieClips/GameMenu';
 export type { PokerDiceProps, PokerDiceFace } from './MovieClips/PokerDice';
 export type { SoundFXProps } from './MovieClips/SoundFX';
-export type { IdentProps } from './MovieClips/Ident';
+export type { IdentProps, IdentCharProps } from './MovieClips/Ident';
 export type { HomeBtnProps } from './components/HomeBtn';
 
 /**
