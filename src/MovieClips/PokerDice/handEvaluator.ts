@@ -172,3 +172,87 @@ export function evaluatePokerDiceHand(faces: readonly PokerDiceFace[]): PokerHan
     matchingIndices: sorted[0]?.[1] ?? [0],
   };
 }
+
+/**
+ * Compares two evaluated Poker Dice hands.
+ * Returns 1 if handA wins, -1 if handB wins, 0 for a tie.
+ */
+export function comparePokerHands(
+  handA: PokerHandResult,
+  handB: PokerHandResult,
+): number {
+  if (handA.tier !== handB.tier) {
+    return handA.tier > handB.tier ? 1 : -1;
+  }
+  if (handA.points !== handB.points) {
+    return handA.points > handB.points ? 1 : -1;
+  }
+  return 0;
+}
+
+/**
+ * Intelligent decision algorithm for Computer player.
+ * Returns a boolean array of length 5 indicating which dice indices to hold.
+ */
+export function evaluateComputerHold(faces: readonly PokerDiceFace[]): boolean[] {
+  const result = evaluatePokerDiceHand(faces);
+  const holds = [false, false, false, false, false];
+
+  // Pat hands: hold everything
+  if (result.tier >= 5) {
+    return [true, true, true, true, true];
+  }
+
+  // Three of a kind or two pair: hold the made combinations
+  if (result.tier === 4 || result.tier === 3) {
+    result.matchingIndices.forEach((idx) => {
+      holds[idx] = true;
+    });
+    return holds;
+  }
+
+  // One pair: hold the pair
+  if (result.tier === 2) {
+    result.matchingIndices.forEach((idx) => {
+      holds[idx] = true;
+    });
+    return holds;
+  }
+
+  // High card: check for 4-to-a-straight potential (A-K-Q-J or K-Q-J-10)
+  const faceWeights = faces.map((f) => FACE_WEIGHT[String(f)] ?? 0);
+  const uniqueWeights = Array.from(new Set(faceWeights)).sort((a, b) => b - a);
+  const isAceFour = [6, 5, 4, 3].every((w) => uniqueWeights.includes(w));
+  const isKingFour = [5, 4, 3, 2].every((w) => uniqueWeights.includes(w));
+
+  if (isAceFour || isKingFour) {
+    const targetWeights = isAceFour ? [6, 5, 4, 3] : [5, 4, 3, 2];
+    const pickedWeights = new Set<number>();
+    faces.forEach((f, idx) => {
+      const w = FACE_WEIGHT[String(f)] ?? 0;
+      if (targetWeights.includes(w) && !pickedWeights.has(w)) {
+        holds[idx] = true;
+        pickedWeights.add(w);
+      }
+    });
+    return holds;
+  }
+
+  // Otherwise hold highest card if Ace or King
+  let maxWeight = 0;
+  let maxIdx = -1;
+  faces.forEach((f, idx) => {
+    const w = FACE_WEIGHT[String(f)] ?? 0;
+    if (w > maxWeight) {
+      maxWeight = w;
+      maxIdx = idx;
+    }
+  });
+
+  if (maxWeight >= 5 && maxIdx >= 0) {
+    holds[maxIdx] = true;
+  }
+
+  return holds;
+}
+
