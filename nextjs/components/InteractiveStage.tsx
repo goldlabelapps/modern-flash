@@ -83,7 +83,8 @@ export function InteractiveStage({
     if (slug === 'poker-dice') {
       return (
         <PokerDice
-          style={{ paddingTop: '88px' }}
+          width="100%"
+          height="100%"
           onHomeFocusChange={setHomeSelected}
           onComplete={handleReturnToMenu}
         />

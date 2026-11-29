@@ -328,7 +328,7 @@ export function GameMenu({
       case 'PokerDice':
         return (
           <PokerDice
-            style={{ paddingTop: '88px' }}
+            style={{ width: '100%', height: '100%' }}
             onHomeFocusChange={setActiveMovieHomeSelected}
             onComplete={() => {
               setActiveMovieHomeSelected(false);

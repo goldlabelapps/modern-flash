@@ -28,6 +28,7 @@ import {
 import { FaceArtwork } from './FaceArtwork';
 import { GameSplash } from './GameSplash';
 import { PokerDiceGame } from './PokerDiceGame';
+import { PokerFeltBackground } from './PokerFeltBackground';
 import type {
   CubeFaceId,
   DiceFaceMap,
@@ -246,9 +247,14 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
         const currentCyclesY = Math.round(state.ry / 360);
         const currentCyclesZ = Math.round(state.rz / 360);
 
-        const targetRx = (currentCyclesX + spins) * 360 + target.rx;
-        const targetRy = (currentCyclesY + spins) * 360 + target.ry;
-        const targetRz = (currentCyclesZ + (spins > 0 ? 1 : 0)) * 360 + target.rz;
+        // Tactile 3D perspective tilt so dice always land with physical cube depth
+        const tiltX = options?.tilt?.rx ?? (-18 + (Math.random() - 0.5) * 8);
+        const tiltY = options?.tilt?.ry ?? (22 + (Math.random() - 0.5) * 10);
+        const tiltZ = options?.tilt?.rz ?? ((Math.random() - 0.5) * 6);
+
+        const targetRx = (currentCyclesX + spins) * 360 + target.rx + tiltX;
+        const targetRy = (currentCyclesY + spins) * 360 + target.ry + tiltY;
+        const targetRz = (currentCyclesZ + (spins > 0 ? 1 : 0)) * 360 + target.rz + tiltZ;
 
         const tl = gsap.timeline({
           onUpdate: syncRender,
@@ -611,6 +617,8 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
           ...style,
         }}
       >
+        {/* Fullscreen Green Felt Background across the entire movie right to top and bottom */}
+        <PokerFeltBackground />
         {stageMode === 'splash' ? (
           <GameSplash
             isResume={hasPlayed}

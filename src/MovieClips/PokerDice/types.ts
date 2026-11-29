@@ -63,6 +63,7 @@ export type DiceFaceMap = Record<CubeFaceId, DiceFaceValue>;
 export interface RollOptions {
   duration?: number;
   spins?: number;
+  tilt?: Partial<Rotation3D>;
 }
 
 export interface PokerDiceHandle {

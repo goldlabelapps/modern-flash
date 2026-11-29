@@ -379,6 +379,33 @@ export function PokerDiceGame({
     // Game start sound fanfare
     playSound('jingles/start', { volume: 0.45 });
 
+    // Scramble all 10 dice into random 3D orientations on new round start
+    const ALL_FACES: CubeFaceId[] = ['front', 'back', 'right', 'left', 'top', 'bottom'];
+    const randomFace = () => ALL_FACES[Math.floor(Math.random() * ALL_FACES.length)];
+    const newP1 = Array.from({ length: DICE_COUNT }, () => randomFace());
+    const newP2 = Array.from({ length: DICE_COUNT }, () => randomFace());
+    setP1Faces(newP1);
+    setP2Faces(newP2);
+    p1FacesRef.current = newP1;
+    p2FacesRef.current = newP2;
+
+    for (let i = 0; i < DICE_COUNT; i += 1) {
+      const p1Handle = p1DiceRefs.current[i];
+      if (p1Handle) {
+        const rx = -16 - Math.random() * 16;
+        const ry = 18 + Math.random() * 26;
+        const rz = (Math.random() - 0.5) * 12;
+        p1Handle.spinTo({ rx, ry, rz }, 0.55 + i * 0.04);
+      }
+      const p2Handle = p2DiceRefs.current[i];
+      if (p2Handle) {
+        const rx = -16 - Math.random() * 16;
+        const ry = 18 + Math.random() * 26;
+        const rz = (Math.random() - 0.5) * 12;
+        p2Handle.spinTo({ rx, ry, rz }, 0.55 + i * 0.04);
+      }
+    }
+
     // Wait for player to click Roll
     setStage('p1-ready');
   }, [clearPendingTimers]);
@@ -730,15 +757,17 @@ export function PokerDiceGame({
                     alignItems: 'center',
                     justifyContent: 'center',
                     background: isHeld
-                      ? 'rgba(252, 255, 32, 0.12)'
-                      : 'rgba(255, 255, 255, 0.03)',
+                      ? 'rgba(252, 255, 32, 0.16)'
+                      : 'rgba(0, 0, 0, 0.25)',
                     border: isHeld
                       ? `2px solid ${appleTheme.palette.primary}`
                       : '1px solid rgba(255, 255, 255, 0.09)',
                     borderRadius: appleTheme.radii.md,
                     padding: '2px',
                     cursor: canClick ? 'pointer' : 'default',
-                    boxShadow: isHeld ? '0 0 12px rgba(252, 255, 32, 0.25)' : 'none',
+                    boxShadow: isHeld
+                      ? '0 0 16px rgba(252, 255, 32, 0.35)'
+                      : 'inset 0 2px 6px rgba(0, 0, 0, 0.45)',
                     boxSizing: 'border-box',
                     transition: 'border-color 0.18s ease, background-color 0.18s ease',
                   }}
@@ -764,6 +793,11 @@ export function PokerDiceGame({
                       autoSpin={false}
                       interactive={false}
                       showControls={false}
+                      initialRotation={{
+                        rx: -18 - ((index * 7) % 15),
+                        ry: 20 + ((index * 11) % 22),
+                        rz: ((index * 5) % 10) - 5,
+                      }}
                     />
                   </div>
                 </button>
@@ -784,12 +818,14 @@ export function PokerDiceGame({
             justifyContent: 'space-between',
             padding: '6px',
             borderRadius: appleTheme.radii.lg,
-            background: p2Active ? 'rgba(56, 189, 248, 0.05)' : 'rgba(255, 255, 255, 0.02)',
+            background: p2Active ? 'rgba(0, 0, 0, 0.32)' : 'rgba(0, 0, 0, 0.18)',
             border: p2Active
               ? '1.5px solid #38BDF8'
               : roundWinner === 'p2'
                 ? '1.5px solid #22C55E'
-                : '1.5px solid rgba(255, 255, 255, 0.08)',
+                : '1px solid rgba(255, 255, 255, 0.1)',
+            backdropFilter: 'blur(10px)',
+            WebkitBackdropFilter: 'blur(10px)',
             boxSizing: 'border-box',
             position: 'relative',
             overflow: 'hidden',
@@ -868,14 +904,16 @@ export function PokerDiceGame({
                     alignItems: 'center',
                     justifyContent: 'center',
                     background: isHeld
-                      ? 'rgba(56, 189, 248, 0.12)'
-                      : 'rgba(255, 255, 255, 0.03)',
+                      ? 'rgba(56, 189, 248, 0.16)'
+                      : 'rgba(0, 0, 0, 0.25)',
                     border: isHeld
                       ? '2px solid #38BDF8'
                       : '1px solid rgba(255, 255, 255, 0.09)',
                     borderRadius: appleTheme.radii.md,
                     padding: '2px',
-                    boxShadow: isHeld ? '0 0 12px rgba(56, 189, 248, 0.25)' : 'none',
+                    boxShadow: isHeld
+                      ? '0 0 16px rgba(56, 189, 248, 0.35)'
+                      : 'inset 0 2px 6px rgba(0, 0, 0, 0.45)',
                     boxSizing: 'border-box',
                     transition: 'border-color 0.18s ease, background-color 0.18s ease',
                   }}
@@ -901,6 +939,11 @@ export function PokerDiceGame({
                       autoSpin={false}
                       interactive={false}
                       showControls={false}
+                      initialRotation={{
+                        rx: -18 - (((index + 2) * 7) % 15),
+                        ry: 20 + (((index + 3) * 11) % 22),
+                        rz: (((index + 1) * 5) % 10) - 5,
+                      }}
                     />
                   </div>
                 </div>
@@ -919,6 +962,8 @@ export function PokerDiceGame({
           justifyContent: 'center',
           gap: '10px',
           paddingTop: '2px',
+          position: 'relative',
+          zIndex: 2,
         }}
       >
         {stage === 'p1-ready' && (
