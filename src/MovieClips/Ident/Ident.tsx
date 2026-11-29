@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'rea
 import { gsap } from 'gsap';
 import { LightningBolt } from '../LightningBolt';
 import { IdentChar } from './IdentChar';
+import { Sky } from './Sky';
 import { prefersReducedMotion } from '../../themes/apple/sproing';
 import type { IdentProps } from './types';
 
@@ -146,6 +147,7 @@ export function Ident({
   autoPlay = true,
   loop = true,
   speed = 1,
+  background = 'sky',
   onComplete,
   className,
   style,
@@ -405,7 +407,6 @@ export function Ident({
         minHeight: '220px',
         containerType: 'size',
         overflow: 'hidden',
-        backgroundColor: '#000000',
         color: '#FFFFFF',
         display: 'flex',
         alignItems: 'center',
@@ -417,6 +418,11 @@ export function Ident({
         ...style,
       }}
     >
+      {background === 'sky' ? (
+        <Sky />
+      ) : background && background !== 'none' ? (
+        background
+      ) : null}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap');
         .flash-ident [data-movieclip="ident-char"] {
@@ -495,7 +501,7 @@ export function Ident({
             alignItems: 'center',
             justifyContent: 'center',
             gap: 'clamp(4px, 1.6cqw, 12px)',
-            transform: 'translateY(calc(clamp(140px, 84cqw, 720px) * 0.225))',
+            transform: 'translateY(calc(clamp(140px, 84cqw, 720px) * 0.155))',
             pointerEvents: 'none',
             zIndex: 2,
           }}

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 export interface IdentProps {
   /** Stage width constraint. Default: '100%'. */
@@ -25,6 +25,8 @@ export interface IdentProps {
   speed?: number;
   /** Whether interactive CTA click audio is enabled. Default: true. */
   soundEnabled?: boolean;
+  /** Background graphic layer ('sky' | 'none') or custom React node. Default: 'sky'. */
+  background?: 'sky' | 'none' | ReactNode;
   /** Optional click handler overriding or augmenting default navigation. */
   onCtaClick?: () => void;
   /** Callback fired once the entrance ident sequence completes. */
