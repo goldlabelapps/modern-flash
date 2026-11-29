@@ -23,9 +23,9 @@ if [ ! -f "${SSH_KEY}" ]; then
   exit 1
 fi
 
-echo "[1/4] Building standalone Next.js production artifact..."
+echo "[1/4] Building modern-flash library, syncing standalone bundle, and compiling Next.js artifact..."
 cd "${ROOT_DIR}"
-pnpm run build:lib
+bash scripts/sync-flash.sh
 pnpm --filter nextjs build
 
 echo "[2/4] Setting remote directory permissions..."
