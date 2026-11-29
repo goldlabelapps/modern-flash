@@ -3,6 +3,7 @@ import { resolve } from 'path';
 
 // Standalone Flash Player runtime engine (<flash-player> Web Component)
 export default defineConfig({
+  publicDir: false,
   define: {
     'process.env.NODE_ENV': JSON.stringify('production'),
   },

@@ -5,6 +5,7 @@ import { resolve } from 'path';
 // Standalone compiled Flash Movie (.swf.js) asset builder
 export default defineConfig({
   plugins: [react()],
+  publicDir: false,
   define: {
     'process.env.NODE_ENV': JSON.stringify('production'),
   },
