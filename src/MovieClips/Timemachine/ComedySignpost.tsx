@@ -6,7 +6,6 @@ import {
   type CSSProperties,
 } from 'react';
 import { gsap } from 'gsap';
-import { playSound } from '../../Sound';
 
 export interface ComedySignpostProps {
   /** Text inscribed upon the arrow signboard (default: "Fly this way") */
@@ -75,13 +74,6 @@ export function ComedySignpost({
       gsap.set(signGraphicRef.current, { y: 0, rotation: 0, scaleY: 1, scaleX: 1 });
       if (onSproingComplete) onSproingComplete();
       return;
-    }
-
-    // Play comedy spring sound effect
-    try {
-      playSound('movement/spring-01', { volume: 0.65 });
-    } catch {
-      // Audio play may fail if user has not interacted with document yet
     }
 
     const el = signGraphicRef.current;

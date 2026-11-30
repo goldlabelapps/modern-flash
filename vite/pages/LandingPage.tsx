@@ -298,7 +298,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
               {[
                 { id: 'battletank', label: 'Battletank 🛡️' },
-                { id: 'timemachine', label: 'Timemachine ⏳' },
+                { id: 'timemachine', label: 'Time Machine ⏳' },
                 { id: 'poker-dice', label: 'Poker Dice 🎲' },
               ].map((m) => (
                 <button

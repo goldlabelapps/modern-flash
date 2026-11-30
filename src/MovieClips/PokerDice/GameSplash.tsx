@@ -338,28 +338,34 @@ export function GameSplash({
             </div>
           </div>
 
-          {/* Action Row: Full-width Start Button */}
+          {/* Action Row: Play Button */}
           <div
             style={{
               flexShrink: 0,
               width: '100%',
               display: 'flex',
               alignItems: 'center',
+              justifyContent: 'center',
               paddingTop: '6px',
             }}
           >
             <AppleButton
               variant="primary"
               size="fat"
-              label={isResume ? 'Resume Game' : 'Start Game'}
-              selected={focusTarget === 'start'}
+              label={isResume ? 'Resume' : 'Play'}
               onMouseEnter={() => setFocusTarget('start')}
               onClick={() => handleFlipOut(() => onStart?.(), 'forward')}
               style={{
-                width: '100%',
+                minWidth: '160px',
                 fontWeight: 800,
-                fontSize: '15px',
+                fontSize: '16px',
                 letterSpacing: '0.02em',
+                background: 'linear-gradient(180deg, #fdfd5e 0%, #FCFF20 100%)',
+                color: '#000000',
+                boxShadow:
+                  focusTarget === 'start'
+                    ? '0 0 0 3px rgba(255, 255, 255, 0.45), 0 4px 16px rgba(252, 255, 32, 0.45)'
+                    : '0 3px 12px rgba(252, 255, 32, 0.35)',
               }}
             />
           </div>

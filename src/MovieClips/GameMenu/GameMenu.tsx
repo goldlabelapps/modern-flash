@@ -128,7 +128,7 @@ export function GameMenu({
     flashLogoItem,
     {
       id: 'timemachine',
-      label: 'Timemachine',
+      label: 'Time Machine',
       description: 'Vector Time Machine on lunar surface with parallax starfield',
       badge: 'TIME',
       icon: '⏳',

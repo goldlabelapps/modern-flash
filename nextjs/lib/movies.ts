@@ -42,10 +42,10 @@ export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
   {
     slug: 'timemachine',
     movie: 'Timemachine',
-    title: 'Timemachine',
+    title: 'Time Machine',
     description:
       'Vector Time Machine on lunar surface with parallax starfield.',
-    keywords: ['Modern Flash', 'Timemachine', 'Moon', 'GSAP', 'SVG'],
+    keywords: ['Modern Flash', 'Time Machine', 'Moon', 'GSAP', 'SVG'],
     showHomeButton: true,
     loop: false,
     speed: 1,

@@ -13,7 +13,6 @@ import { ComedySignpost } from './ComedySignpost';
 import { LandingPad } from './LandingPad';
 import { ConfettiBurst } from '../PokerDice/ConfettiBurst';
 import { TimemachineControls, type ControlState } from './TimemachineControls';
-import { playSound, preloadSound, type ActiveSoundInstance } from '../../Sound';
 import { gsap } from 'gsap';
 import type { TimemachineTheme, TimemachineTone, TimemachineColors } from './types';
 
@@ -187,8 +186,8 @@ function WarningIcon({
  * - 3-Button Gameplay: Left, Right, Spacebar/Thrust.
  * - Horizontal Velocity: Clamped [-5, 5] with Option B inertial decay when unsteered.
  * - Parallax Camera: Seamless horizontal camera scrolling across multi-screen mission space.
- * - Guided Waypoints: First signpost ("Fly this way") on Screen 1; second signpost ("Keep flying") on Screen 2.
- * - Mission Objective: Spaceport Landing Pad anchored half-way through Screen 3 (at 2.5x stage width).
+ * Guided Waypoints: First signpost ("Fly this way") on Screen 1; second signpost ("Landing pad ahead") on adjacent Screen 2.
+ * - Mission Objective: Spaceport Landing Pad anchored on adjacent Screen 2 (at 1.5x stage width).
  * - Finite Fuel Tank: 100 units with progressive burn; unpowered ballistic descent upon exhaustion.
  * - Touchdown Evaluation: Controlled soft touchdown onto Pad 01 before fuel depletion triggers victory celebration!
  * - Celebratory Showdown: Exploding confetti burst and "YOU WIN!" banner upon achieving mission objective.
@@ -228,7 +227,6 @@ export function Timemachine({
   const dustCloudRef = useRef<HTMLDivElement | null>(null);
   const dustLeftRef = useRef<SVGGElement | null>(null);
   const dustRightRef = useRef<SVGGElement | null>(null);
-  const thrusterSoundRef = useRef<ActiveSoundInstance | null>(null);
 
   // High-frequency physics state (avoids closure staleness in animation loop)
   const physicsRef = useRef({
@@ -286,20 +284,8 @@ export function Timemachine({
 
   // Programmatic GSAP Crash Animation Controller
   const triggerCrashAnimation = useCallback((impactVx: number, impactVy: number) => {
-    // 1. Play immediate crash impact sound at the exact moment of collision
-    try {
-      playSound('impact/impact-01', { volume: 0.95 });
-    } catch {
-      // Audio error suppressed
-    }
-
     const el = vehicleCrashRef.current;
     if (!el) {
-      try {
-        playSound('jingles/gameover', { volume: 0.8 });
-      } catch {
-        // Audio error suppressed
-      }
       physicsRef.current.status = 'crashed';
       setHudState((prev) => ({ ...prev, status: 'crashed' }));
       return;
@@ -311,12 +297,7 @@ export function Timemachine({
 
     const tl = gsap.timeline({
       onComplete: () => {
-        // Short pause after crash settles, THEN play end of game sound and display crashed modal
-        try {
-          playSound('jingles/gameover', { volume: 0.8 });
-        } catch {
-          // Audio error suppressed
-        }
+        // Short pause after crash settles, then display crashed modal
         physicsRef.current.status = 'crashed';
         setHudState((prev) => ({ ...prev, status: 'crashed' }));
       },
@@ -454,16 +435,6 @@ export function Timemachine({
 
   // Initialize stage measurements and restart mission
   const resetGame = useCallback(() => {
-    // Stop any lingering thruster audio
-    if (thrusterSoundRef.current) {
-      thrusterSoundRef.current.stop();
-      thrusterSoundRef.current = null;
-    }
-    try {
-      playSound('jingles/start', { volume: 0.75 });
-    } catch {
-      // Audio error suppressed
-    }
     if (crashTimelineRef.current) {
       crashTimelineRef.current.kill();
       crashTimelineRef.current = null;
@@ -549,16 +520,6 @@ export function Timemachine({
     };
   }, [hudState.status, resetGame, onComplete]);
 
-  // Preload space audio assets for instantaneous zero-latency playback
-  useEffect(() => {
-    preloadSound('movement/rev-01').catch(() => {});
-    preloadSound('impact/impact-01').catch(() => {});
-    preloadSound('jingles/start').catch(() => {});
-    preloadSound('jingles/gameover').catch(() => {});
-    preloadSound('jingles/win').catch(() => {});
-    preloadSound('arcade/kerching-01').catch(() => {});
-  }, []);
-
   // Main 60 FPS physics loop
   useEffect(() => {
     if (!interactive) return;
@@ -611,36 +572,13 @@ export function Timemachine({
           thrusting = true;
         }
 
-        // Manage thruster engine sound instance
-        if (thrusting) {
-          if (!thrusterSoundRef.current) {
-            playSound('movement/rev-01', { volume: 0.6, loop: true, playbackRate: 1.1 })
-              .then((inst) => {
-                // If thrust was released while fetching buffer, stop immediately
-                if (!physicsRef.current.controls.thrust && !(physicsRef.current.controls.up ?? false)) {
-                  inst?.stop();
-                } else if (physicsRef.current.status !== 'flying') {
-                  inst?.stop();
-                } else {
-                  thrusterSoundRef.current = inst;
-                }
-              })
-              .catch(() => {});
-          }
-        } else {
-          if (thrusterSoundRef.current) {
-            thrusterSoundRef.current.stop();
-            thrusterSoundRef.current = null;
-          }
-        }
-
         p.verticalVelocity = Math.max(MIN_VY, Math.min(MAX_VY, p.verticalVelocity));
 
         // 3. Horizontal Travel & Parallax Camera Boundary Tracking
         const leftBoundary = p.stageWidth * 0.32;
         const rightBoundary = p.stageWidth * 0.68;
-        // Bounded mission space: Landing pad is at 2.5x stage width; limit overshooting beyond 2.9x
-        const maxWorldScroll = (2.9 * p.stageWidth) / 0.8;
+        // Bounded mission space: Landing pad is at 1.5x stage width; limit overshooting beyond 1.9x
+        const maxWorldScroll = (1.9 * p.stageWidth) / 0.8;
 
         if (p.sideVelocity > 0) {
           if (p.shipX < rightBoundary) {
@@ -684,8 +622,8 @@ export function Timemachine({
           p.lastImpactVx = p.sideVelocity;
 
           // Landing Pad Screen Position & Tolerance
-          // The Spaceport Landing Pad is anchored at 2.5 * stageWidth in lunar regolith coordinates (parallax 0.8)
-          const padScreenX = 2.5 * p.stageWidth - p.worldScrollX * 0.8;
+          // The Spaceport Landing Pad is anchored on adjacent Screen 2 at 1.5 * stageWidth in lunar regolith coordinates (parallax 0.8)
+          const padScreenX = 1.5 * p.stageWidth - p.worldScrollX * 0.8;
           const padWidth = Math.min(360, Math.max(240, p.stageWidth * 0.30));
           // Generous landing bullseye tolerance across the pad deck
           const padTolerance = padWidth * 0.65;
@@ -702,16 +640,17 @@ export function Timemachine({
             p.status = 'won';
             p.verticalVelocity = 0;
             p.sideVelocity = 0;
-            if (thrusterSoundRef.current) {
-              thrusterSoundRef.current.stop();
-              thrusterSoundRef.current = null;
-            }
-            try {
-              playSound('jingles/win', { volume: 0.85 });
-              playSound('arcade/kerching-01', { volume: 0.5 });
-            } catch {
-              // Audio error suppressed
-            }
+            thrusting = false;
+            // Instantly shut off all thrusters and steering on successful touchdown
+            setHudState((prev) => ({
+              ...prev,
+              status: 'won',
+              isThrusting: false,
+              isSteeringLeft: false,
+              isSteeringRight: false,
+              isZoomingLeft: false,
+              isZoomingRight: false,
+            }));
           } else {
             // Unsafe touchdown (missed pad, excessive speed, or fuel exhaustion):
             // initiate programmatic crash animation sequence
@@ -720,11 +659,6 @@ export function Timemachine({
             p.status = 'crashing';
             p.verticalVelocity = 0;
             p.sideVelocity = 0;
-            // Stop continuous thruster engine audio immediately on impact
-            if (thrusterSoundRef.current) {
-              thrusterSoundRef.current.stop();
-              thrusterSoundRef.current = null;
-            }
             // Instantly shut off all thruster states upon crash impact
             setHudState((prev) => ({
               ...prev,
@@ -746,7 +680,7 @@ export function Timemachine({
         const rotation = (p.sideVelocity / MAX_SIDE_VELOCITY) * 12;
         const isSteeringLeft = Boolean(ctrl.left && p.status === 'flying' && hasFuel);
         const isSteeringRight = Boolean(ctrl.right && p.status === 'flying' && hasFuel);
-        // Speed lines swapped over: rightward travel displays zooming-right; leftward travel displays zooming-left
+        // Swapped speed line indications per directive:
         const isZoomingRight = Boolean(
           p.status === 'flying' && p.sideVelocity >= MAX_SIDE_VELOCITY - 0.1
         );
@@ -779,10 +713,6 @@ export function Timemachine({
 
     return () => {
       cancelAnimationFrame(animationFrameId);
-      if (thrusterSoundRef.current) {
-        thrusterSoundRef.current.stop();
-        thrusterSoundRef.current = null;
-      }
     };
   }, [interactive]);
 
@@ -840,12 +770,12 @@ export function Timemachine({
             />
           )}
 
-          {/* Guide Signpost 2: Half way along the next screen (Screen 2 at 150%) */}
+          {/* Guide Signpost 2: Approaching the adjacent screen waypoint pointing to landing zone */}
           {showSignpost && (
             <ComedySignpost
-              text="Keep flying"
+              text="Landing pad ahead"
               direction="right"
-              left="150%"
+              left="108%"
               scrollOffset={hudState.worldScrollX}
               playAnimationInTest={playAnimationInTest}
               triggerKey={gameSessionId}
@@ -853,9 +783,9 @@ export function Timemachine({
           )}
         </Moonscape>
 
-        {/* Spaceport Landing Pad: Half way through the next screen (Screen 3 at 250%) */}
+        {/* Spaceport Landing Pad: Anchored on adjacent Screen 2 (at 150%) */}
         <LandingPad
-          left="250%"
+          left="150%"
           scrollOffset={hudState.worldScrollX}
           isWon={hudState.status === 'won'}
         />
@@ -922,29 +852,19 @@ export function Timemachine({
               <TimemachineVehicle
                 playAnimationInTest={playAnimationInTest}
                 isThrusting={
-                  hudState.status !== 'crashing' &&
-                  hudState.status !== 'crashed' &&
-                  hudState.isThrusting
+                  hudState.status === 'flying' && hudState.isThrusting
                 }
                 isSteeringLeft={
-                  hudState.status !== 'crashing' &&
-                  hudState.status !== 'crashed' &&
-                  hudState.isSteeringLeft
+                  hudState.status === 'flying' && hudState.isSteeringLeft
                 }
                 isSteeringRight={
-                  hudState.status !== 'crashing' &&
-                  hudState.status !== 'crashed' &&
-                  hudState.isSteeringRight
+                  hudState.status === 'flying' && hudState.isSteeringRight
                 }
                 isZoomingLeft={
-                  hudState.status !== 'crashing' &&
-                  hudState.status !== 'crashed' &&
-                  hudState.isZoomingLeft
+                  hudState.status === 'flying' && hudState.isZoomingLeft
                 }
                 isZoomingRight={
-                  hudState.status !== 'crashing' &&
-                  hudState.status !== 'crashed' &&
-                  hudState.isZoomingRight
+                  hudState.status === 'flying' && hudState.isZoomingRight
                 }
                 isLanded={hudState.status === 'landed' || hudState.status === 'won'}
                 theme={theme}
@@ -1122,22 +1042,21 @@ export function Timemachine({
             <h2
               style={{
                 margin: 0,
-                fontSize: '18px',
+                fontSize: '16px',
                 fontWeight: 800,
-                letterSpacing: '0.06em',
+                letterSpacing: '0.04em',
                 color: '#F87171',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
+                maxWidth: '340px',
+                lineHeight: 1.35,
               }}
             >
               <WarningIcon size={20} color="#F87171" />
-              <span>Crashed.</span>
+              <span>Land on the pad to the right before your fuel runs out</span>
             </h2>
-            <p style={{ margin: 0, fontSize: '13px', color: '#CBD5E1', maxWidth: '300px' }}>
-              Touchdown failed. Fly right to reach Pad 1 before fuel runs out.
-            </p>
             <button
               ref={restartButtonRef}
               type="button"
