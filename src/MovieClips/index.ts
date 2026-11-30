@@ -11,4 +11,6 @@ export * from './FlashStory';
 export * from './GameMenu';
 export * from './SoundFX';
 export * from './Ident';
+export * from './Govmint';
+export * from './Timemachine';
 

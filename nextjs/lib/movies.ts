@@ -40,6 +40,17 @@ export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
     speed: 1,
   },
   {
+    slug: 'timemachine',
+    movie: 'Timemachine',
+    title: 'Timemachine',
+    description:
+      'Vector Time Machine on lunar surface with parallax starfield.',
+    keywords: ['Modern Flash', 'Timemachine', 'Moon', 'GSAP', 'SVG'],
+    showHomeButton: true,
+    loop: false,
+    speed: 1,
+  },
+  {
     slug: 'poker-dice',
     movie: 'PokerDice',
     title: 'Poker Dice',

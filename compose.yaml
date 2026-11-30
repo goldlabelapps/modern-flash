@@ -58,8 +58,11 @@ services:
       WORDPRESS_DEBUG: 1
     volumes:
       - wp_data:/var/www/html
-      # Mount current repository as live active plugin:
-      - .:/var/www/html/wp-content/plugins/modern-flash
+      # Shared MWP themes & plugins (including modern-flash):
+      - ../mwp/themes/mwp_baseline:/var/www/html/wp-content/themes/mwp_baseline
+      - ../mwp/themes/mwp_brutalist:/var/www/html/wp-content/themes/mwp_brutalist
+      - ../mwp/themes/mwp_govmint:/var/www/html/wp-content/themes/mwp_govmint
+      - ../mwp/plugins:/var/www/html/wp-content/plugins
     depends_on:
       wordpress_db:
         condition: service_healthy

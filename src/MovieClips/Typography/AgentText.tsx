@@ -15,6 +15,10 @@ export interface AgentTextProps {
   title?: string;
   /** Backward-compatible alias for title. */
   text?: string;
+  /** Presentation mode: 'light' or 'dark' (default: 'dark'). Calibrates contrast and sheen defaults. */
+  mode?: 'light' | 'dark';
+  /** Whether to animate the luminous sheen sweep across the text (default: true). */
+  sheen?: boolean;
   /** Controlled elapsed seconds. If not provided, an internal timer calculates from startTime. */
   elapsedSeconds?: number;
   /** Start timestamp in milliseconds for uncontrolled timer (default: Date.now()). */
@@ -59,7 +63,7 @@ export interface AgentTextHandle {
  * Lightweight inline markdown renderer for title strings.
  * Parses inline code (`code`), bold (**bold**), and italic (*italic*).
  */
-function renderInlineMarkdown(rawText: string): ReactNode {
+function renderInlineMarkdown(rawText: string, mode: 'light' | 'dark' = 'dark'): ReactNode {
   const tokens = rawText.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g);
   return tokens.map((token, index) => {
     if (token.startsWith('`') && token.endsWith('`')) {
@@ -69,11 +73,12 @@ function renderInlineMarkdown(rawText: string): ReactNode {
           style={{
             fontFamily:
               'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
-            background: 'rgba(255, 255, 255, 0.08)',
+            background: mode === 'light' ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.08)',
             padding: '1px 5px',
             borderRadius: 3,
             fontSize: '0.92em',
-            border: '1px solid rgba(255, 255, 255, 0.12)',
+            border: mode === 'light' ? '1px solid rgba(0, 0, 0, 0.12)' : '1px solid rgba(255, 255, 255, 0.12)',
+            color: 'inherit',
           }}
         >
           {token.slice(1, -1)}
@@ -113,6 +118,8 @@ export const AgentText = forwardRef<AgentTextHandle, AgentTextProps>(function Ag
   {
     title,
     text,
+    mode,
+    sheen = true,
     status,
     elapsedSeconds: controlledSeconds,
     startTime: initialStartTime,
@@ -121,8 +128,8 @@ export const AgentText = forwardRef<AgentTextHandle, AgentTextProps>(function Ag
     active = true,
     loop = true,
     speed = 1,
-    textColor = '#94a3b8',
-    sheenColor = '#ffffff',
+    textColor,
+    sheenColor,
     showCounter = true,
     showChevron = true,
     fontSize = '14px',
@@ -151,7 +158,22 @@ export const AgentText = forwardRef<AgentTextHandle, AgentTextProps>(function Ag
   }));
 
   const isTaskActive = status !== undefined ? status === 'active' : active;
-  const isSheenActive = isTaskActive && loop !== false;
+  const isSheenActive = isTaskActive && loop !== false && sheen !== false;
+
+  const resolvedMode: 'light' | 'dark' =
+    mode ??
+    (textColor &&
+    (textColor.toLowerCase().startsWith('#0') ||
+      textColor.toLowerCase().startsWith('#1') ||
+      textColor.toLowerCase().startsWith('#2') ||
+      textColor.toLowerCase().startsWith('#3') ||
+      textColor.toLowerCase().startsWith('#4') ||
+      textColor.toLowerCase().startsWith('#5'))
+      ? 'light'
+      : 'dark');
+
+  const resolvedTextColor = textColor ?? (resolvedMode === 'light' ? '#334155' : '#94a3b8');
+  const resolvedSheenColor = sheenColor ?? (resolvedMode === 'light' ? '#0F172A' : '#ffffff');
 
   // Track live elapsed time counter
   useEffect(() => {
@@ -248,7 +270,7 @@ export const AgentText = forwardRef<AgentTextHandle, AgentTextProps>(function Ag
                 alignItems: 'center',
                 gap: '6px',
                 fontWeight: 450,
-                background: `linear-gradient(90deg, ${textColor} 0%, ${textColor} 32%, ${sheenColor} 50%, ${textColor} 68%, ${textColor} 100%)`,
+                background: `linear-gradient(90deg, ${resolvedTextColor} 0%, ${resolvedTextColor} 32%, ${resolvedSheenColor} 50%, ${resolvedTextColor} 68%, ${resolvedTextColor} 100%)`,
                 backgroundSize: '250% 100%',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
@@ -260,13 +282,13 @@ export const AgentText = forwardRef<AgentTextHandle, AgentTextProps>(function Ag
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                fontWeight: 450,
-                color: textColor,
-                opacity: status === 'completed' ? 0.75 : 0.9,
+                fontWeight: 500,
+                color: resolvedTextColor,
+                opacity: status === 'completed' ? 0.75 : 1,
               }
         }
       >
-        {renderInlineMarkdown(displayTitle)}
+        {renderInlineMarkdown(displayTitle, resolvedMode)}
       </span>
 
       {/* Trailing Counter & Chevron Container */}
@@ -276,7 +298,7 @@ export const AgentText = forwardRef<AgentTextHandle, AgentTextProps>(function Ag
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            color: textColor,
+            color: resolvedTextColor,
             fontWeight: 400,
             whiteSpace: 'nowrap',
           }}
@@ -286,7 +308,7 @@ export const AgentText = forwardRef<AgentTextHandle, AgentTextProps>(function Ag
               data-agent-counter="true"
               style={{
                 fontVariantNumeric: 'tabular-nums',
-                color: textColor,
+                color: resolvedTextColor,
                 opacity: isTaskActive ? 0.9 : 0.65,
               }}
             >

@@ -2,8 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { appleTheme, Button as AppleButton } from '../../themes/apple';
 import { playSound } from '../../Sound';
+import { ConfettiBurst } from './ConfettiBurst';
+import { KnockoutBar } from './KnockoutBar';
 import { PokerDice } from './PokerDice';
+import { PokerFeltBackground } from './PokerFeltBackground';
+import { ShowdownBanner } from './ShowdownBanner';
 import {
+  comparePokerHands,
+  evaluateComputerHold,
   evaluatePokerDiceHand,
   POKER_FACE_BY_ID,
   type PokerHandResult,
@@ -11,56 +17,105 @@ import {
 import type { CubeFaceId, PokerDiceHandle } from './types';
 
 export interface PokerDiceGameProps {
-  /** Return to the rules splash screen. */
-  onShowRules: () => void;
+  /** Return to the rules splash screen if needed. */
+  onShowRules?: () => void;
   /** Exit Poker Dice completely (e.g. Home button). */
   onExit?: () => void;
+  /** Exit the game back to the splash screen and reset all game data. */
+  onExitToSplash?: () => void;
   /** Notifies parent when the top HomeBtn should appear keyboard-focused. */
   onHomeFocusChange?: (focused: boolean) => void;
 }
 
 const DICE_COUNT = 5;
 const MAX_ROLLS = 3;
+const KNOCKOUT_THRESHOLD = 2;
 
-const INITIAL_FACES: CubeFaceId[] = ['front', 'right', 'top', 'left', 'bottom'];
+const INITIAL_P1_FACES: CubeFaceId[] = ['front', 'right', 'top', 'left', 'bottom'];
+const INITIAL_P2_FACES: CubeFaceId[] = ['top', 'left', 'front', 'bottom', 'right'];
+
+type TurnStage =
+  | 'p1-ready'
+  | 'p1-rolling'
+  | 'p2-roll1'
+  | 'p1-decision'
+  | 'p2-thinking'
+  | 'p2-rolling'
+  | 'showdown';
 
 /**
- * Playable Five-Die Poker Dice Game Board
+ * Head-to-Head Alternating Turn Poker Dice Arena
  *
- * Uses five real 3D vector PokerDice MovieClips driven by GSAP timelines.
- * Players get up to three rolls per round, locking any dice between rolls to
- * assemble the highest-ranking poker hand.
+ * Alternating flow: Player takes a turn, then Computer, then Player until complete.
+ * 10 3D dice across 2 vertical columns.
+ * Zero explain text. Dynamic celebration and loser vector banners with full audio.
  */
 export function PokerDiceGame({
   onShowRules,
   onExit,
+  onExitToSplash,
   onHomeFocusChange,
 }: PokerDiceGameProps) {
   const boardRef = useRef<HTMLDivElement | null>(null);
-  const bannerRef = useRef<HTMLDivElement | null>(null);
-  const isLeavingRef = useRef(false);
-  const diceRefs = useRef<Array<PokerDiceHandle | null>>([null, null, null, null, null]);
-  const slotRefs = useRef<Array<HTMLButtonElement | null>>([null, null, null, null, null]);
   const pendingTimersRef = useRef<number[]>([]);
 
-  const [faces, setFaces] = useState<CubeFaceId[]>(INITIAL_FACES);
-  const [held, setHeld] = useState<boolean[]>([false, false, false, false, false]);
-  const [rollCount, setRollCount] = useState(0);
-  const [isRolling, setIsRolling] = useState(false);
-  const [roundComplete, setRoundComplete] = useState(false);
-  const [roundNumber, setRoundNumber] = useState(1);
-  const [totalScore, setTotalScore] = useState(0);
-  const [bestHand, setBestHand] = useState<PokerHandResult | null>(null);
+  // 10 Dice handles (5 for P1, 5 for P2)
+  const p1DiceRefs = useRef<Array<PokerDiceHandle | null>>([null, null, null, null, null]);
+  const p2DiceRefs = useRef<Array<PokerDiceHandle | null>>([null, null, null, null, null]);
+  const p1SlotRefs = useRef<Array<HTMLButtonElement | null>>([null, null, null, null, null]);
+  const p2SlotRefs = useRef<Array<HTMLDivElement | null>>([null, null, null, null, null]);
+  const rollBtnRef = useRef<HTMLDivElement | null>(null);
 
-  const facesRef = useRef<CubeFaceId[]>(faces);
-  facesRef.current = faces;
+  // Turn state
+  const [stage, setStage] = useState<TurnStage>('p1-ready');
+  const [roundNumber, setRoundNumber] = useState(1);
+  const [p1Wins, setP1Wins] = useState(0);
+  const [p2Wins, setP2Wins] = useState(0);
+  const [roundWinner, setRoundWinner] = useState<'p1' | 'p2' | 'tie' | null>(null);
+
+  // Street Fighter Tug-of-War Momentum (-3 to +3)
+  const [momentum, setMomentum] = useState(0);
+  const [isKnockout, setIsKnockout] = useState(false);
+  const [matchWinner, setMatchWinner] = useState<'p1' | 'p2' | null>(null);
+
+  const momentumRef = useRef(momentum);
+  momentumRef.current = momentum;
+
+  // Player 1 state
+  const [p1Faces, setP1Faces] = useState<CubeFaceId[]>(INITIAL_P1_FACES);
+  const [p1Held, setP1Held] = useState<boolean[]>([false, false, false, false, false]);
+  const [p1Rolls, setP1Rolls] = useState(0);
+  const [p1Stood, setP1Stood] = useState(false);
+
+  // Player 2 (Computer) state
+  const [p2Faces, setP2Faces] = useState<CubeFaceId[]>(INITIAL_P2_FACES);
+  const [p2Held, setP2Held] = useState<boolean[]>([false, false, false, false, false]);
+  const [p2Rolls, setP2Rolls] = useState(0);
+  const [p2Stood, setP2Stood] = useState(false);
+
+  const p1FacesRef = useRef(p1Faces);
+  p1FacesRef.current = p1Faces;
+
+  const p2FacesRef = useRef(p2Faces);
+  p2FacesRef.current = p2Faces;
+
+  const p1RollsRef = useRef(p1Rolls);
+  p1RollsRef.current = p1Rolls;
+
+  const p2RollsRef = useRef(p2Rolls);
+  p2RollsRef.current = p2Rolls;
+
+  const p1StoodRef = useRef(p1Stood);
+  p1StoodRef.current = p1Stood;
+
+  const p2StoodRef = useRef(p2Stood);
+  p2StoodRef.current = p2Stood;
 
   const clearPendingTimers = useCallback(() => {
     pendingTimersRef.current.forEach((id) => window.clearTimeout(id));
     pendingTimersRef.current = [];
   }, []);
 
-  // Ensure HomeBtn is not stuck highlighted on mount
   useEffect(() => {
     onHomeFocusChange?.(false);
     return () => {
@@ -68,198 +123,450 @@ export function PokerDiceGame({
     };
   }, [clearPendingTimers, onHomeFocusChange]);
 
-  // GSAP board entrance
+  // Button throb animation when waiting for user interaction
   useEffect(() => {
-    if (!boardRef.current) {
-      return;
-    }
-    const tween = gsap.fromTo(
-      boardRef.current,
-      { opacity: 0, scale: 0.94, y: 12 },
-      { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: 'power3.out', clearProps: 'transform' },
-    );
-    return () => {
-      tween.kill();
-    };
-  }, []);
+    if (!rollBtnRef.current) return;
 
-  const currentHand: PokerHandResult | null = useMemo(() => {
-    if (rollCount === 0) {
-      return null;
-    }
-    const pokerFaces = faces.map((id) => POKER_FACE_BY_ID[id]);
-    return evaluatePokerDiceHand(pokerFaces);
-  }, [faces, rollCount]);
-
-  // Pop-in animation whenever the evaluated hand settles
-  useEffect(() => {
-    if (!isRolling && currentHand && bannerRef.current) {
-      gsap.fromTo(
-        bannerRef.current,
-        { scale: 0.92, opacity: 0.4 },
-        { scale: 1, opacity: 1, duration: 0.3, ease: 'back.out(1.6)', clearProps: 'transform' },
-      );
-    }
-  }, [isRolling, currentHand?.label, roundComplete]);
-
-  const finishRound = useCallback(
-    (finalFaces: CubeFaceId[]) => {
-      const result = evaluatePokerDiceHand(finalFaces.map((id) => POKER_FACE_BY_ID[id]));
-      setRoundComplete(true);
-      setTotalScore((prev) => prev + result.points);
-      setBestHand((prev) => {
-        if (!prev || result.points > prev.points) {
-          return result;
-        }
-        return prev;
+    if (stage === 'p1-ready' || stage === 'p1-decision') {
+      const tween = gsap.to(rollBtnRef.current, {
+        scale: 1.08,
+        duration: 0.65,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
       });
-      if (result.tier >= 4) {
-        playSound('pickups/coin-01', { volume: 0.4 });
-      }
-    },
-    [],
-  );
+      return () => {
+        tween.kill();
+        if (rollBtnRef.current) {
+          gsap.set(rollBtnRef.current, { scale: 1 });
+        }
+      };
+    }
+  }, [stage]);
 
+  // Evaluated hands
+  const p1Hand: PokerHandResult | null = useMemo(() => {
+    if (p1Rolls === 0) return null;
+    return evaluatePokerDiceHand(p1Faces.map((id) => POKER_FACE_BY_ID[id]));
+  }, [p1Faces, p1Rolls]);
+
+  const p2Hand: PokerHandResult | null = useMemo(() => {
+    if (p2Rolls === 0) return null;
+    return evaluatePokerDiceHand(p2Faces.map((id) => POKER_FACE_BY_ID[id]));
+  }, [p2Faces, p2Rolls]);
+
+  /**
+   * Core roll runner with tumble audio
+   */
   const executeRoll = useCallback(
-    (nextHeld: boolean[], nextRollNumber: number) => {
+    (
+      player: 'p1' | 'p2',
+      heldMask: boolean[],
+      rollNumber: number,
+      onFinished: (landedFaces: CubeFaceId[]) => void,
+    ) => {
       clearPendingTimers();
-      setIsRolling(true);
-      playSound('ui/hover-01', { volume: 0.25 });
+      playSound('ui/hover-01', { volume: 0.28 });
 
-      const nextFaces: CubeFaceId[] = [...facesRef.current];
+      const currentFaces = player === 'p1' ? [...p1FacesRef.current] : [...p2FacesRef.current];
+      const targetRefs = player === 'p1' ? p1DiceRefs.current : p2DiceRefs.current;
+      const nextFaces = [...currentFaces];
+
       let maxFinishMs = 0;
       let rolledAny = false;
 
       for (let i = 0; i < DICE_COUNT; i += 1) {
-        if (nextHeld[i]) {
+        if (heldMask[i]) {
           continue;
         }
         rolledAny = true;
-        const delayMs = i * 55;
-        const durationSec = 0.85 + (i % 3) * 0.1;
+        const delayMs = i * 40;
+        const durationSec = 0.72 + (i % 3) * 0.08;
         const finishMs = delayMs + durationSec * 1000;
         if (finishMs > maxFinishMs) {
           maxFinishMs = finishMs;
         }
 
         const timerId = window.setTimeout(() => {
-          const handle = diceRefs.current[i];
+          const handle = targetRefs[i];
           if (handle) {
-            const landedFace = handle.roll({ duration: durationSec, spins: 2 });
-            nextFaces[i] = landedFace;
+            // Once rolled, dice land squarely face up
+            const landed = handle.roll({
+              duration: durationSec,
+              spins: 2,
+              tilt: { rx: 0, ry: 0, rz: 0 },
+            });
+            nextFaces[i] = landed;
           }
         }, delayMs);
         pendingTimersRef.current.push(timerId);
       }
 
       if (!rolledAny) {
-        setIsRolling(false);
-        finishRound(nextFaces);
+        onFinished(nextFaces);
         return;
       }
 
       const settleTimer = window.setTimeout(() => {
-        setFaces([...nextFaces]);
-        setRollCount(nextRollNumber);
-        setIsRolling(false);
-        if (nextRollNumber >= MAX_ROLLS) {
-          finishRound(nextFaces);
+        if (player === 'p1') {
+          p1RollsRef.current = rollNumber;
+          setP1Faces([...nextFaces]);
+          setP1Rolls(rollNumber);
+        } else {
+          p2RollsRef.current = rollNumber;
+          setP2Faces([...nextFaces]);
+          setP2Rolls(rollNumber);
         }
-      }, maxFinishMs + 60);
+        onFinished(nextFaces);
+      }, maxFinishMs + 50);
 
       pendingTimersRef.current.push(settleTimer);
     },
-    [clearPendingTimers, finishRound],
+    [clearPendingTimers],
   );
 
-  // Deal initial roll automatically when entering the table
-  useEffect(() => {
-    const startTimer = window.setTimeout(() => {
-      executeRoll([false, false, false, false, false], 1);
-    }, 180);
-    return () => window.clearTimeout(startTimer);
-  }, [executeRoll]);
+  /**
+   * Finalises the showdown: compares hands, updates tug-of-war momentum,
+   * triggers audio fanfare and outcome graphics.
+   */
+  const resolveShowdown = useCallback(
+    (finalP1: CubeFaceId[], finalP2: CubeFaceId[]) => {
+      const eval1 = evaluatePokerDiceHand(finalP1.map((id) => POKER_FACE_BY_ID[id]));
+      const eval2 = evaluatePokerDiceHand(finalP2.map((id) => POKER_FACE_BY_ID[id]));
+      const diff = comparePokerHands(eval1, eval2);
 
-  const handleToggleHold = useCallback(
-    (index: number) => {
-      if (isRolling || roundComplete || rollCount === 0 || rollCount >= MAX_ROLLS) {
+      let winner: 'p1' | 'p2' | 'tie';
+      const currentMom = momentumRef.current;
+
+      if (diff > 0) {
+        winner = 'p1';
+        setP1Wins((w) => w + 1);
+        const nextMom = Math.min(KNOCKOUT_THRESHOLD, currentMom + 1);
+        setMomentum(nextMom);
+
+        // Auto-select all dice contributing to Player 1's winning hand
+        setP1Held((prev) => {
+          const next = [...prev];
+          eval1.matchingIndices.forEach((idx) => {
+            next[idx] = true;
+          });
+          return next;
+        });
+
+        // Micro-bounce the winning dice for tactile celebration feedback
+        eval1.matchingIndices.forEach((idx) => {
+          const slot = p1SlotRefs.current[idx];
+          if (slot) {
+            gsap.fromTo(
+              slot,
+              { scale: 0.94 },
+              { scale: 1, duration: 0.35, ease: 'back.out(2)', clearProps: 'transform' },
+            );
+          }
+        });
+
+        if (nextMom >= KNOCKOUT_THRESHOLD) {
+          // Knockout achieved by Player 1
+          setIsKnockout(true);
+          setMatchWinner('p1');
+          playSound('explosions/arcade-01', { volume: 0.5 });
+          window.setTimeout(() => {
+            playSound('jingles/win', { volume: 0.5 });
+            playSound('arcade/kerching-01', { volume: 0.45 });
+          }, 350);
+        } else {
+          playSound('impact/punch-01', { volume: 0.4 });
+          window.setTimeout(() => {
+            playSound('pickups/coin-01', { volume: 0.4 });
+          }, 200);
+        }
+      } else if (diff < 0) {
+        winner = 'p2';
+        setP2Wins((w) => w + 1);
+        const nextMom = Math.max(-KNOCKOUT_THRESHOLD, currentMom - 1);
+        setMomentum(nextMom);
+
+        // Auto-select all dice contributing to Computer's winning hand
+        setP2Held((prev) => {
+          const next = [...prev];
+          eval2.matchingIndices.forEach((idx) => {
+            next[idx] = true;
+          });
+          return next;
+        });
+
+        // Micro-bounce Computer's winning dice
+        eval2.matchingIndices.forEach((idx) => {
+          const slot = p2SlotRefs.current[idx];
+          if (slot) {
+            gsap.fromTo(
+              slot,
+              { scale: 0.94 },
+              { scale: 1, duration: 0.35, ease: 'back.out(2)', clearProps: 'transform' },
+            );
+          }
+        });
+
+        if (nextMom <= -KNOCKOUT_THRESHOLD) {
+          // Knockout achieved by Computer
+          setIsKnockout(true);
+          setMatchWinner('p2');
+          playSound('explosions/arcade-01', { volume: 0.5 });
+          window.setTimeout(() => {
+            playSound('jingles/gameover', { volume: 0.5 });
+            playSound('impact/hurt-01', { volume: 0.4 });
+          }, 350);
+        } else {
+          playSound('impact/punch-01', { volume: 0.4 });
+          window.setTimeout(() => {
+            playSound('ui/hover-01', { volume: 0.3 });
+          }, 200);
+        }
+      } else {
+        winner = 'tie';
+        playSound('ui/confirm-01', { volume: 0.4 });
+        setP1Held((prev) => {
+          const next = [...prev];
+          eval1.matchingIndices.forEach((idx) => {
+            next[idx] = true;
+          });
+          return next;
+        });
+        setP2Held((prev) => {
+          const next = [...prev];
+          eval2.matchingIndices.forEach((idx) => {
+            next[idx] = true;
+          });
+          return next;
+        });
+      }
+
+      setRoundWinner(winner);
+      setStage('showdown');
+    },
+    [],
+  );
+
+  /**
+   * Executes Computer's turn in the alternating cycle.
+   */
+  const runComputerTurn = useCallback(() => {
+    const currentP2Rolls = p2RollsRef.current;
+    const playerDone = p1StoodRef.current || p1RollsRef.current >= MAX_ROLLS;
+    const computerDone = p2StoodRef.current || currentP2Rolls >= MAX_ROLLS;
+
+    if (computerDone) {
+      if (playerDone) {
+        resolveShowdown(p1FacesRef.current, p2FacesRef.current);
+      } else {
+        setStage('p1-decision');
+      }
+      return;
+    }
+
+    setStage('p2-thinking');
+    playSound('arcade/beep-01', { volume: 0.2 });
+
+    const thinkTimer = window.setTimeout(() => {
+      const currentVals = p2FacesRef.current.map((id) => POKER_FACE_BY_ID[id]);
+      const computerHolds = evaluateComputerHold(currentVals);
+      setP2Held(computerHolds);
+
+      // If computer locks all 5 (pat hand), it stands immediately
+      if (computerHolds.every(Boolean)) {
+        setP2Stood(true);
+        p2StoodRef.current = true;
+        playSound('ui/confirm-01', { volume: 0.3 });
+
+        if (p1StoodRef.current || p1RollsRef.current >= MAX_ROLLS) {
+          resolveShowdown(p1FacesRef.current, p2FacesRef.current);
+        } else {
+          setStage('p1-decision');
+        }
         return;
       }
 
-      setHeld((prev) => {
+      // Roll unheld dice
+      setStage('p2-rolling');
+      executeRoll('p2', computerHolds, currentP2Rolls + 1, (newFaces) => {
+        const nextP2RollCount = currentP2Rolls + 1;
+        p2RollsRef.current = nextP2RollCount;
+        const pDone = p1StoodRef.current || p1RollsRef.current >= MAX_ROLLS;
+        const cDone =
+          p2StoodRef.current || nextP2RollCount >= MAX_ROLLS || computerHolds.every(Boolean);
+
+        if (pDone && cDone) {
+          resolveShowdown(p1FacesRef.current, newFaces);
+        } else if (pDone) {
+          // Player is already finished, Computer finishes remaining rolls
+          runComputerTurn();
+        } else {
+          // Alternates back to Player 1 for next decision!
+          setStage('p1-decision');
+        }
+      });
+    }, 650);
+
+    pendingTimersRef.current.push(thinkTimer);
+  }, [executeRoll, resolveShowdown]);
+
+  /**
+   * Alternating Turn Coordinator: Advances from Player 1 to Computer.
+   */
+  const passTurnToComputer = useCallback(() => {
+    const playerDone = p1StoodRef.current || p1RollsRef.current >= MAX_ROLLS;
+    const computerDone = p2StoodRef.current || p2RollsRef.current >= MAX_ROLLS;
+
+    if (playerDone && computerDone) {
+      resolveShowdown(p1FacesRef.current, p2FacesRef.current);
+      return;
+    }
+
+    runComputerTurn();
+  }, [resolveShowdown, runComputerTurn]);
+
+  /**
+   * Starts a brand new round with opening jingle and waits for user interaction.
+   */
+  const startNewRound = useCallback(() => {
+    clearPendingTimers();
+    setRoundWinner(null);
+    setP1Held([false, false, false, false, false]);
+    setP2Held([false, false, false, false, false]);
+    setP1Rolls(0);
+    setP2Rolls(0);
+    p1RollsRef.current = 0;
+    p2RollsRef.current = 0;
+    setP1Stood(false);
+    setP2Stood(false);
+    p1StoodRef.current = false;
+    p2StoodRef.current = false;
+
+    // Game start sound fanfare
+    playSound('jingles/start', { volume: 0.45 });
+
+    // Set starting faces for all 10 dice
+    const ALL_FACES: CubeFaceId[] = ['front', 'back', 'right', 'left', 'top', 'bottom'];
+    const randomFace = () => ALL_FACES[Math.floor(Math.random() * ALL_FACES.length)];
+    const newP1 = Array.from({ length: DICE_COUNT }, () => randomFace());
+    const newP2 = Array.from({ length: DICE_COUNT }, () => randomFace());
+    setP1Faces(newP1);
+    setP2Faces(newP2);
+    p1FacesRef.current = newP1;
+    p2FacesRef.current = newP2;
+
+    // Wait for player to click Roll
+    setStage('p1-ready');
+  }, [clearPendingTimers]);
+
+  /**
+   * Handles user clicking Roll to initiate the round.
+   */
+  const handleInitialDeal = useCallback(() => {
+    if (stage !== 'p1-ready') return;
+
+    setStage('p1-rolling');
+    executeRoll('p1', [false, false, false, false, false], 1, () => {
+      // Turn passes to Computer Roll 1
+      setStage('p2-roll1');
+      const dealTimer2 = window.setTimeout(() => {
+        executeRoll('p2', [false, false, false, false, false], 1, () => {
+          // Turn passes back to Player 1 for Decision (Roll 2)
+          setStage('p1-decision');
+        });
+      }, 300);
+      pendingTimersRef.current.push(dealTimer2);
+    });
+  }, [executeRoll, stage]);
+
+  // Initial deal on mount & gentle table fade-in
+  useEffect(() => {
+    startNewRound();
+    if (boardRef.current) {
+      gsap.fromTo(
+        boardRef.current,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.22, ease: 'power2.out', clearProps: 'opacity' },
+      );
+    }
+    return () => {
+      clearPendingTimers();
+    };
+  }, [clearPendingTimers, startNewRound]);
+
+  // Player 1 toggles hold on one of their dice
+  const handleToggleHold = useCallback(
+    (index: number) => {
+      if (stage !== 'p1-decision') return;
+
+      setP1Held((prev) => {
         const next = [...prev];
         next[index] = !next[index];
 
-        const slot = slotRefs.current[index];
+        const slot = p1SlotRefs.current[index];
         if (slot) {
           gsap.fromTo(
             slot,
-            { scale: next[index] ? 0.94 : 1.04 },
-            { scale: 1, duration: 0.24, ease: 'back.out(2)' },
+            { scale: next[index] ? 0.94 : 1.05 },
+            { scale: 1, duration: 0.2, ease: 'back.out(2)' },
           );
         }
-        playSound('ui/hover-01', { volume: 0.2 });
+        playSound(next[index] ? 'ui/toggle-on' : 'ui/toggle-off', { volume: 0.22 });
         return next;
       });
     },
-    [isRolling, rollCount, roundComplete],
+    [stage],
   );
 
-  const handleRollAction = useCallback(() => {
-    if (isRolling) {
+  // Player 1 roll action in alternating cycle
+  const handlePlayer1Roll = useCallback(() => {
+    if (stage !== 'p1-decision') return;
+
+    if (p1Held.every(Boolean)) {
+      setP1Stood(true);
+      p1StoodRef.current = true;
+      playSound('ui/confirm-01', { volume: 0.3 });
+      passTurnToComputer();
       return;
     }
 
-    if (roundComplete) {
-      // Start a fresh round
-      const resetHeld = [false, false, false, false, false];
-      setHeld(resetHeld);
-      setRoundComplete(false);
-      setRollCount(0);
-      setRoundNumber((prev) => prev + 1);
-      executeRoll(resetHeld, 1);
+    const currentP1 = p1RollsRef.current;
+    if (currentP1 >= MAX_ROLLS) {
+      setP1Stood(true);
+      p1StoodRef.current = true;
+      passTurnToComputer();
       return;
     }
 
-    const allHeld = held.every(Boolean);
-    if (allHeld) {
-      finishRound(facesRef.current);
-      return;
-    }
-
-    executeRoll(held, rollCount + 1);
-  }, [executeRoll, finishRound, held, isRolling, rollCount, roundComplete]);
-
-  const handleStand = useCallback(() => {
-    if (isRolling || roundComplete || rollCount === 0) {
-      return;
-    }
-    finishRound(facesRef.current);
-  }, [finishRound, isRolling, rollCount, roundComplete]);
-
-  const handleReturnToRules = useCallback(() => {
-    if (isLeavingRef.current) {
-      return;
-    }
-    isLeavingRef.current = true;
-    clearPendingTimers();
-
-    if (!boardRef.current) {
-      onShowRules();
-      return;
-    }
-
-    gsap.to(boardRef.current, {
-      opacity: 0,
-      scale: 0.94,
-      y: 12,
-      duration: 0.35,
-      ease: 'power3.in',
-      onComplete: onShowRules,
+    setStage('p1-rolling');
+    executeRoll('p1', p1Held, currentP1 + 1, () => {
+      passTurnToComputer();
     });
-  }, [clearPendingTimers, onShowRules]);
+  }, [executeRoll, p1Held, passTurnToComputer, stage]);
 
-  // Keyboard shortcuts: 1-5 toggle hold, Space/Enter rolls or starts next round, Escape -> Rules
+  // Player 1 stand action
+  const handlePlayer1Stand = useCallback(() => {
+    if (stage !== 'p1-decision') return;
+    setP1Stood(true);
+    p1StoodRef.current = true;
+    playSound('ui/confirm-01', { volume: 0.35 });
+    passTurnToComputer();
+  }, [passTurnToComputer, stage]);
+
+  // Stops the game completely and returns to splash without retaining data
+  const handleExitGame = useCallback(() => {
+    clearPendingTimers();
+    playSound('ui/confirm-01', { volume: 0.3 });
+    if (onExitToSplash) {
+      onExitToSplash();
+    } else if (onShowRules) {
+      onShowRules();
+    } else if (onExit) {
+      onExit();
+    }
+  }, [clearPendingTimers, onExit, onExitToSplash, onShowRules]);
+
+  // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key >= '1' && event.key <= '5') {
@@ -272,11 +579,32 @@ export function PokerDiceGame({
         case ' ':
         case 'Enter':
           event.preventDefault();
-          handleRollAction();
+          if (stage === 'p1-ready') {
+            handleInitialDeal();
+          } else if (stage === 'p1-decision') {
+            handlePlayer1Roll();
+          } else if (stage === 'showdown') {
+            if (isKnockout) {
+              setMomentum(0);
+              setIsKnockout(false);
+              setMatchWinner(null);
+              setRoundNumber(1);
+            } else {
+              setRoundNumber((r) => r + 1);
+            }
+            startNewRound();
+          }
+          break;
+        case 's':
+        case 'S':
+          if (stage === 'p1-decision') {
+            event.preventDefault();
+            handlePlayer1Stand();
+          }
           break;
         case 'Escape':
           event.preventDefault();
-          handleReturnToRules();
+          handleExitGame();
           break;
         default:
           break;
@@ -285,328 +613,567 @@ export function PokerDiceGame({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleReturnToRules, handleRollAction, handleToggleHold, onExit]);
+  }, [
+    handleExitGame,
+    handleInitialDeal,
+    handlePlayer1Roll,
+    handlePlayer1Stand,
+    handleToggleHold,
+    isKnockout,
+    stage,
+    startNewRound,
+  ]);
 
-  const rollsRemaining = Math.max(0, MAX_ROLLS - rollCount);
-  const allHeld = held.every(Boolean);
-  const canHold = !isRolling && !roundComplete && rollCount > 0 && rollCount < MAX_ROLLS;
-
-  const primaryLabel = roundComplete
-    ? 'Play Again'
-    : allHeld
-      ? 'Score Hand'
-      : isRolling
-        ? 'Rolling...'
-        : `Roll (${rollsRemaining} left)`;
-
-  const matchingSet = useMemo(
-    () => new Set(currentHand?.matchingIndices ?? []),
-    [currentHand],
-  );
+  const p1Active = stage === 'p1-ready' || stage === 'p1-decision' || stage === 'p1-rolling';
+  const p2Active = stage === 'p2-roll1' || stage === 'p2-thinking' || stage === 'p2-rolling';
+  const rollsRemaining = Math.max(0, MAX_ROLLS - p1Rolls);
 
   return (
     <div
       ref={boardRef}
       role="region"
-      aria-label="Poker Dice Game Table"
+      aria-label="Poker Dice Head to Head Table"
       style={{
         flex: 1,
         width: '100%',
+        height: '100%',
         minHeight: 0,
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '8px clamp(12px, 3vw, 28px) 32px',
         boxSizing: 'border-box',
+        overflow: 'hidden',
+        userSelect: 'none',
         fontFamily: appleTheme.typography.fontFamily,
         color: '#FFFFFF',
-        gap: '12px',
+        padding: '94px clamp(6px, 1.5vw, 16px) 24px',
+        gap: '8px',
+        position: 'relative',
       }}
     >
-      {/* Compact Top HUD Strip */}
-      <div
+      {/* Casino Baize Poker Table Felt Background */}
+      <PokerFeltBackground />
+
+      {/* Dynamic Celebration / Loser Overlay Graphic at Showdown */}
+      {stage === 'showdown' && roundWinner && (
+        <ShowdownBanner
+          outcome={roundWinner}
+          isKnockout={isKnockout}
+          onExit={handleExitGame}
+          onNextRound={() => {
+            if (isKnockout) {
+              setMomentum(0);
+              setIsKnockout(false);
+              setMatchWinner(null);
+              setRoundNumber(1);
+            } else {
+              setRoundNumber((r) => r + 1);
+            }
+            startNewRound();
+          }}
+        />
+      )}
+
+      {/* Confetti Explosion Burst on Player 1 Victory */}
+      <ConfettiBurst active={stage === 'showdown' && (roundWinner === 'p1' || matchWinner === 'p1')} />
+
+      {/* Top HUD Strip: Street Fighter Knockout Tug-of-War Bar */}
+      <header
         style={{
-          width: 'min(740px, 100%)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '10px',
-          padding: '10px 16px',
-          borderRadius: appleTheme.radii.pill,
-          border: '1px solid rgba(255, 255, 255, 0.16)',
-          background: 'rgba(24, 24, 28, 0.72)',
-          backdropFilter: 'blur(18px)',
-          WebkitBackdropFilter: 'blur(18px)',
+          flexShrink: 0,
+          width: '100%',
+          maxWidth: '600px',
+          margin: '0 auto',
+          padding: '2px 4px',
           boxSizing: 'border-box',
+          position: 'relative',
+          zIndex: 2,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span
-            style={{
-              fontSize: '12px',
-              fontWeight: appleTheme.typography.weights.bold,
-              letterSpacing: '0.04em',
-              textTransform: 'uppercase',
-              color: 'rgba(255, 255, 255, 0.65)',
-            }}
-          >
-            Round {roundNumber}
-          </span>
-          <div
-            aria-label={`Roll ${rollCount} of ${MAX_ROLLS}`}
-            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-          >
-            {[1, 2, 3].map((step) => (
-              <span
-                key={step}
-                style={{
-                  width: '9px',
-                  height: '9px',
-                  borderRadius: '50%',
-                  background:
-                    step <= rollCount
-                      ? appleTheme.palette.primary
-                      : 'rgba(255, 255, 255, 0.2)',
-                  boxShadow:
-                    step <= rollCount ? '0 0 8px rgba(252, 255, 32, 0.55)' : 'none',
-                }}
-              />
-            ))}
-          </div>
-        </div>
+        <KnockoutBar
+          momentum={momentum}
+          isKnockout={isKnockout}
+          winner={matchWinner}
+          p1Wins={p1Wins}
+          p2Wins={p2Wins}
+          roundNumber={roundNumber}
+        />
+      </header>
 
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '14px',
-            fontFamily: appleTheme.typography.monoFontFamily,
-            fontSize: '12px',
-          }}
-        >
-          <span>
-            <span style={{ color: 'rgba(255, 255, 255, 0.55)' }}>SCORE </span>
-            <strong style={{ color: appleTheme.palette.primary }}>{totalScore}</strong>
-          </span>
-          {bestHand && (
-            <span style={{ color: 'rgba(255, 255, 255, 0.78)' }}>
-              BEST: {bestHand.label}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Central Five-Die Tray + Live Hand Readout */}
-      <div
+      {/* Main Split Arena: 2 Vertical Columns (10 Dice Total) */}
+      <main
         style={{
           flex: 1,
           minHeight: 0,
-          width: 'min(820px, 100%)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '16px',
+          width: '100%',
+          maxWidth: '600px',
+          margin: '0 auto',
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: 'clamp(8px, 1.8vw, 16px)',
+          boxSizing: 'border-box',
+          overflow: 'hidden',
+          position: 'relative',
+          zIndex: 2,
         }}
       >
-        <div
+        {/* Column 1: Player 1 (User) */}
+        <section
+          aria-label="Player 1 Dice"
           style={{
-            width: '100%',
+            flex: 1,
+            minHeight: 0,
             display: 'flex',
-            flexWrap: 'wrap',
+            flexDirection: 'column',
             alignItems: 'center',
-            justifyContent: 'center',
-            gap: 'clamp(8px, 1.8vw, 16px)',
-          }}
-        >
-          {Array.from({ length: DICE_COUNT }).map((_, index) => {
-            const isHeld = held[index];
-            const faceValue = POKER_FACE_BY_ID[faces[index]];
-            const isPartOfHand = !isRolling && currentHand !== null && matchingSet.has(index);
-
-            return (
-              <button
-                key={index}
-                ref={(el) => {
-                  slotRefs.current[index] = el;
-                }}
-                type="button"
-                disabled={!canHold}
-                onClick={() => handleToggleHold(index)}
-                aria-pressed={isHeld}
-                aria-label={`Die ${index + 1}, showing ${faceValue}${isHeld ? ', held' : ''}`}
-                style={{
-                  position: 'relative',
-                  width: 'clamp(88px, 16vw, 142px)',
-                  padding: '8px 6px 10px',
-                  borderRadius: appleTheme.radii.lg,
-                  border: isHeld
-                    ? `2px solid ${appleTheme.palette.primary}`
-                    : isPartOfHand && roundComplete
-                      ? '1.5px solid rgba(252, 255, 32, 0.55)'
-                      : '1.5px solid rgba(255, 255, 255, 0.14)',
-                  background: isHeld
-                    ? 'rgba(252, 255, 32, 0.1)'
-                    : 'rgba(255, 255, 255, 0.04)',
-                  boxShadow: isHeld ? '0 0 18px rgba(252, 255, 32, 0.18)' : 'none',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: '6px',
-                  cursor: canHold ? 'pointer' : 'default',
-                  color: '#FFFFFF',
-                  boxSizing: 'border-box',
-                }}
-              >
-                <div
-                  style={{
-                    width: 'clamp(74px, 13.5vw, 118px)',
-                    height: 'clamp(74px, 13.5vw, 118px)',
-                    pointerEvents: 'none',
-                  }}
-                >
-                  <PokerDice
-                    ref={(handle) => {
-                      diceRefs.current[index] = handle;
-                    }}
-                    size="100%"
-                    width="100%"
-                    height="100%"
-                    autoSpin={false}
-                    interactive={false}
-                    showControls={false}
-                  />
-                </div>
-
-                <span
-                  style={{
-                    minWidth: '58px',
-                    padding: '3px 10px',
-                    borderRadius: appleTheme.radii.pill,
-                    fontSize: '11px',
-                    fontWeight: appleTheme.typography.weights.bold,
-                    letterSpacing: '0.05em',
-                    textTransform: 'uppercase',
-                    background: isHeld
-                      ? appleTheme.palette.primary
-                      : 'rgba(255, 255, 255, 0.08)',
-                    color: isHeld ? appleTheme.palette.textPrimary : 'rgba(255, 255, 255, 0.65)',
-                  }}
-                >
-                  {isHeld ? 'Held' : canHold ? `Hold ${index + 1}` : String(faceValue)}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Live Hand Evaluation Readout */}
-        <div
-          ref={bannerRef}
-          aria-live="polite"
-          style={{
-            minHeight: '42px',
-            padding: '8px 18px',
-            borderRadius: appleTheme.radii.pill,
-            border: roundComplete
+            justifyContent: 'space-between',
+            padding: '6px',
+            borderRadius: appleTheme.radii.lg,
+            background: p1Active ? 'rgba(0, 0, 0, 0.32)' : 'rgba(0, 0, 0, 0.18)',
+            border: p1Active
               ? `1.5px solid ${appleTheme.palette.primary}`
-              : '1px solid rgba(255, 255, 255, 0.14)',
-            background: roundComplete
-              ? 'rgba(252, 255, 32, 0.14)'
-              : 'rgba(255, 255, 255, 0.05)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '10px',
-            fontSize: 'clamp(13px, 2vw, 15px)',
-            fontWeight: appleTheme.typography.weights.bold,
-            letterSpacing: '-0.01em',
+              : roundWinner === 'p1'
+                ? '1.5px solid #22C55E'
+                : '1px solid rgba(255, 255, 255, 0.1)',
+            backdropFilter: 'blur(10px)',
+            WebkitBackdropFilter: 'blur(10px)',
+            boxSizing: 'border-box',
+            position: 'relative',
+            overflow: 'hidden',
+            transition: 'border-color 0.25s ease, background-color 0.25s ease',
           }}
         >
-          {isRolling ? (
-            <span style={{ color: 'rgba(255, 255, 255, 0.7)' }}>Rolling dice...</span>
-          ) : currentHand ? (
-            <>
-              <span style={{ color: roundComplete ? appleTheme.palette.primary : '#FFFFFF' }}>
-                {currentHand.label}
-              </span>
-              <span
-                style={{
-                  fontFamily: appleTheme.typography.monoFontFamily,
-                  fontSize: '12px',
-                  color: appleTheme.palette.primary,
-                }}
-              >
-                +{currentHand.points} pts
-              </span>
-            </>
-          ) : (
-            <span style={{ color: 'rgba(255, 255, 255, 0.7)' }}>Ready to roll</span>
-          )}
-        </div>
-
-        {canHold && (
-          <p
+          {/* Header Tag + Roll Dots */}
+          <div
             style={{
-              margin: 0,
-              fontSize: '12px',
-              color: 'rgba(255, 255, 255, 0.55)',
-              textAlign: 'center',
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              position: 'relative',
+              padding: '0 6px 4px',
+              flexShrink: 0,
             }}
           >
-            Click any die (or press 1–5) to hold it before rolling again.
-          </p>
-        )}
-      </div>
+            <div
+              style={{
+                position: 'absolute',
+                left: '6px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+              }}
+            >
+              {[1, 2, 3].map((step) => (
+                <span
+                  key={step}
+                  style={{
+                    width: '7px',
+                    height: '7px',
+                    borderRadius: '50%',
+                    background:
+                      step <= p1Rolls ? appleTheme.palette.primary : 'rgba(255, 255, 255, 0.18)',
+                    boxShadow:
+                      step <= p1Rolls ? '0 0 6px rgba(252, 255, 32, 0.5)' : 'none',
+                  }}
+                />
+              ))}
+            </div>
+            <span
+              style={{
+                fontSize: '11px',
+                fontWeight: 700,
+                letterSpacing: '0.02em',
+                color: p1Hand ? '#FFFFFF' : 'rgba(255, 255, 255, 0.4)',
+                textAlign: 'center',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+                maxWidth: '75%',
+              }}
+            >
+              {p1Hand ? p1Hand.label : '...'}
+            </span>
+          </div>
 
-      {/* Bottom Action Bar */}
-      <div
+          {/* 5 Vertical Die Slots */}
+          <div
+            style={{
+              flex: 1,
+              width: '100%',
+              minHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '4px',
+            }}
+          >
+            {Array.from({ length: DICE_COUNT }).map((_, index) => {
+              const isHeld = p1Held[index];
+              const isWinningDie =
+                stage === 'showdown' &&
+                (roundWinner === 'p1' || roundWinner === 'tie') &&
+                (p1Hand?.matchingIndices.includes(index) ?? false);
+              const isSelected = isHeld || isWinningDie;
+              const canClick = stage === 'p1-decision';
+
+              return (
+                <button
+                  key={index}
+                  ref={(el) => {
+                    p1SlotRefs.current[index] = el;
+                  }}
+                  type="button"
+                  disabled={!canClick}
+                  onClick={() => handleToggleHold(index)}
+                  aria-pressed={isSelected}
+                  style={{
+                    flex: 1,
+                    width: '100%',
+                    minHeight: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: isWinningDie
+                      ? 'rgba(34, 197, 94, 0.28)'
+                      : isSelected
+                        ? 'rgba(252, 255, 32, 0.16)'
+                        : 'rgba(0, 0, 0, 0.25)',
+                    border: isWinningDie
+                      ? '2px solid #22C55E'
+                      : isSelected
+                        ? `2px solid ${appleTheme.palette.primary}`
+                        : '1px solid rgba(255, 255, 255, 0.09)',
+                    borderRadius: appleTheme.radii.md,
+                    padding: '2px',
+                    cursor: canClick ? 'pointer' : 'default',
+                    boxShadow: isWinningDie
+                      ? '0 0 22px rgba(34, 197, 94, 0.65), inset 0 0 10px rgba(34, 197, 94, 0.35)'
+                      : isSelected
+                        ? '0 0 16px rgba(252, 255, 32, 0.35)'
+                        : 'inset 0 2px 6px rgba(0, 0, 0, 0.45)',
+                    boxSizing: 'border-box',
+                    transition:
+                      'border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease',
+                  }}
+                >
+                  <div
+                    style={{
+                      height: '100%',
+                      maxHeight: 'calc((100dvh - 200px) / 5)',
+                      aspectRatio: '1 / 1',
+                      pointerEvents: 'none',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <PokerDice
+                      ref={(handle) => {
+                        p1DiceRefs.current[index] = handle;
+                      }}
+                      size="100%"
+                      width="100%"
+                      height="100%"
+                      autoSpin={false}
+                      interactive={false}
+                      showControls={false}
+                      initialRotation={{
+                        rx: -24 - ((index * 5) % 10),
+                        ry: (index % 2 === 0 ? 1 : -1) * (24 + ((index * 7) % 12)),
+                        rz: ((index * 5) % 14) - 7,
+                      }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Column 2: Player 2 (Computer) */}
+        <section
+          aria-label="Computer Dice"
+          style={{
+            flex: 1,
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '6px',
+            borderRadius: appleTheme.radii.lg,
+            background: p2Active ? 'rgba(0, 0, 0, 0.32)' : 'rgba(0, 0, 0, 0.18)',
+            border: p2Active
+              ? '1.5px solid #38BDF8'
+              : roundWinner === 'p2'
+                ? '1.5px solid #22C55E'
+                : '1px solid rgba(255, 255, 255, 0.1)',
+            backdropFilter: 'blur(10px)',
+            WebkitBackdropFilter: 'blur(10px)',
+            boxSizing: 'border-box',
+            position: 'relative',
+            overflow: 'hidden',
+            transition: 'border-color 0.25s ease, background-color 0.25s ease',
+          }}
+        >
+          {/* Header Tag + Roll Dots */}
+          <div
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              position: 'relative',
+              padding: '0 6px 4px',
+              flexShrink: 0,
+            }}
+          >
+            <span
+              style={{
+                fontSize: '11px',
+                fontWeight: 700,
+                letterSpacing: '0.02em',
+                color: p2Hand ? '#FFFFFF' : 'rgba(255, 255, 255, 0.4)',
+                textAlign: 'center',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+                maxWidth: '75%',
+              }}
+            >
+              {p2Hand ? p2Hand.label : '...'}
+            </span>
+            <div
+              style={{
+                position: 'absolute',
+                right: '6px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+              }}
+            >
+              {[1, 2, 3].map((step) => (
+                <span
+                  key={step}
+                  style={{
+                    width: '7px',
+                    height: '7px',
+                    borderRadius: '50%',
+                    background: step <= p2Rolls ? '#38BDF8' : 'rgba(255, 255, 255, 0.18)',
+                    boxShadow: step <= p2Rolls ? '0 0 6px rgba(56, 189, 248, 0.5)' : 'none',
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* 5 Vertical Die Slots */}
+          <div
+            style={{
+              flex: 1,
+              width: '100%',
+              minHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '4px',
+            }}
+          >
+            {Array.from({ length: DICE_COUNT }).map((_, index) => {
+              const isHeld = p2Held[index];
+              const isWinningDie =
+                stage === 'showdown' &&
+                (roundWinner === 'p2' || roundWinner === 'tie') &&
+                (p2Hand?.matchingIndices.includes(index) ?? false);
+              const isSelected = isHeld || isWinningDie;
+
+              return (
+                <div
+                  key={index}
+                  ref={(el) => {
+                    p2SlotRefs.current[index] = el;
+                  }}
+                  style={{
+                    flex: 1,
+                    width: '100%',
+                    minHeight: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: isWinningDie
+                      ? 'rgba(56, 189, 248, 0.28)'
+                      : isSelected
+                        ? 'rgba(56, 189, 248, 0.16)'
+                        : 'rgba(0, 0, 0, 0.25)',
+                    border: isWinningDie
+                      ? '2px solid #38BDF8'
+                      : isSelected
+                        ? '2px solid #38BDF8'
+                        : '1px solid rgba(255, 255, 255, 0.09)',
+                    borderRadius: appleTheme.radii.md,
+                    padding: '2px',
+                    boxShadow: isWinningDie
+                      ? '0 0 22px rgba(56, 189, 248, 0.65), inset 0 0 10px rgba(56, 189, 248, 0.35)'
+                      : isSelected
+                        ? '0 0 16px rgba(56, 189, 248, 0.35)'
+                        : 'inset 0 2px 6px rgba(0, 0, 0, 0.45)',
+                    boxSizing: 'border-box',
+                    transition:
+                      'border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease',
+                  }}
+                >
+                  <div
+                    style={{
+                      height: '100%',
+                      maxHeight: 'calc((100dvh - 200px) / 5)',
+                      aspectRatio: '1 / 1',
+                      pointerEvents: 'none',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <PokerDice
+                      ref={(handle) => {
+                        p2DiceRefs.current[index] = handle;
+                      }}
+                      size="100%"
+                      width="100%"
+                      height="100%"
+                      autoSpin={false}
+                      interactive={false}
+                      showControls={false}
+                      initialRotation={{
+                        rx: -24 - (((index + 2) * 5) % 10),
+                        ry: ((index + 1) % 2 === 0 ? 1 : -1) * (24 + (((index + 3) * 7) % 12)),
+                        rz: (((index + 2) * 5) % 14) - 7,
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </main>
+
+      {/* Bottom Action Controls */}
+      <footer
         style={{
           flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          flexWrap: 'wrap',
-          gap: '12px',
+          gap: '10px',
+          paddingTop: '2px',
+          paddingBottom: '14px',
+          position: 'relative',
+          zIndex: 2,
         }}
       >
-        <AppleButton
-          variant="outline"
-          size="md"
-          label="Rules"
-          style={{
-            background: 'transparent',
-            border: '1.5px solid rgba(255, 255, 255, 0.28)',
-            color: 'rgba(255, 255, 255, 0.78)',
-            boxShadow: 'none',
-          }}
-          onClick={handleReturnToRules}
-        />
-
-        {canHold && (
-          <AppleButton
-            variant="outline"
-            size="md"
-            label="Stand"
-            style={{
-              background: 'transparent',
-              border: '1.5px solid rgba(255, 255, 255, 0.35)',
-              color: 'rgba(255, 255, 255, 0.9)',
-              boxShadow: 'none',
-            }}
-            onClick={handleStand}
-          />
+        {stage === 'p1-ready' && (
+          <>
+            <AppleButton
+              variant="outline"
+              size="md"
+              label="Exit"
+              onClick={handleExitGame}
+              style={{
+                background: 'transparent',
+                border: '1.5px solid rgba(255, 255, 255, 0.35)',
+                color: '#FFFFFF',
+                boxShadow: 'none',
+                minWidth: '90px',
+                fontWeight: 700,
+              }}
+            />
+            <div ref={rollBtnRef} style={{ display: 'inline-flex' }}>
+              <AppleButton
+                variant="primary"
+                size="md"
+                label="Roll"
+                onClick={handleInitialDeal}
+                style={{ minWidth: '130px', fontWeight: 800 }}
+              />
+            </div>
+          </>
         )}
 
-        <AppleButton
-          variant="primary"
-          size="md"
-          label={primaryLabel}
-          disabled={isRolling}
-          onClick={handleRollAction}
-        />
-      </div>
+        {stage === 'p1-decision' && rollsRemaining > 0 && !p1Stood && (
+          <>
+            <AppleButton
+              variant="outline"
+              size="md"
+              label="Exit"
+              onClick={handleExitGame}
+              style={{
+                background: 'transparent',
+                border: '1.5px solid rgba(255, 255, 255, 0.35)',
+                color: '#FFFFFF',
+                boxShadow: 'none',
+                minWidth: '90px',
+                fontWeight: 700,
+              }}
+            />
+            <AppleButton
+              variant="outline"
+              size="md"
+              label="Stand"
+              style={{
+                background: 'transparent',
+                border: '1.5px solid rgba(255, 255, 255, 0.3)',
+                color: 'rgba(255, 255, 255, 0.85)',
+                boxShadow: 'none',
+                minWidth: '90px',
+              }}
+              onClick={handlePlayer1Stand}
+            />
+            <div ref={rollBtnRef} style={{ display: 'inline-flex' }}>
+              <AppleButton
+                variant="primary"
+                size="md"
+                label={`Roll (${rollsRemaining})`}
+                onClick={handlePlayer1Roll}
+                style={{ minWidth: '120px', fontWeight: 800 }}
+              />
+            </div>
+          </>
+        )}
+
+        {stage === 'p1-rolling' && (
+          <div
+            style={{
+              padding: '8px 18px',
+              borderRadius: appleTheme.radii.pill,
+              background: 'rgba(255, 255, 255, 0.08)',
+              fontSize: '13px',
+              fontWeight: 600,
+              color: 'rgba(255, 255, 255, 0.75)',
+            }}
+          >
+            Rolling...
+          </div>
+        )}
+
+        {(stage === 'p2-roll1' || stage === 'p2-rolling' || stage === 'p2-thinking') && (
+          <div
+            style={{
+              padding: '8px 18px',
+              borderRadius: appleTheme.radii.pill,
+              background: 'rgba(56, 189, 248, 0.12)',
+              border: '1px solid rgba(56, 189, 248, 0.3)',
+              fontSize: '13px',
+              fontWeight: 700,
+              color: '#38BDF8',
+              letterSpacing: '0.04em',
+            }}
+          >
+            Computer Turn...
+          </div>
+        )}
+      </footer>
     </div>
   );
 }

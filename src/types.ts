@@ -74,7 +74,11 @@ export type BuiltinMovie =
   | 'game-menu'
   | 'GameMenu'
   | 'ident'
-  | 'Ident';
+  | 'Ident'
+  | 'govmint'
+  | 'Govmint'
+  | 'timemachine'
+  | 'Timemachine';
 
 export type { StarWarsProps, StarWarsProps as MacromediaProps } from './MovieClips/StarWars';
 export type { FlashStoryProps } from './MovieClips/FlashStory';
@@ -82,7 +86,17 @@ export type { AgentTextProps } from './MovieClips/Typography';
 export type { GameMenuProps, GameMenuItem } from './MovieClips/GameMenu';
 export type { PokerDiceProps, PokerDiceFace } from './MovieClips/PokerDice';
 export type { SoundFXProps } from './MovieClips/SoundFX';
-export type { IdentProps } from './MovieClips/Ident';
+export type { IdentProps, IdentCharProps } from './MovieClips/Ident';
+export type { GovmintProps } from './MovieClips/Govmint';
+export type {
+  TimemachineProps,
+  TimemachineVehicleProps,
+  TimemachineTheme,
+  TimemachineTone,
+  TimemachineColors,
+  ResolvedTimemachineColors,
+  TimemachineThemeOptions,
+} from './MovieClips/Timemachine';
 export type { HomeBtnProps } from './components/HomeBtn';
 
 /**
@@ -155,6 +169,18 @@ export interface FlashProps {
   onNavigate?: (path: string) => void;
   /** Callback triggered when a MovieClip is selected from GameMenu. Return true to handle routing externally. */
   onSelectMovie?: (movie: string) => boolean | void;
+  /** Theme mode or custom color variables for theme-aware MovieClips (e.g. Timemachine). */
+  theme?: string | Record<string, string>;
+  /** Explicit mode shortcut ('light' | 'dark'). */
+  mode?: 'light' | 'dark';
+  /** Custom colors or palette overrides. */
+  colors?: any;
+  /** Semantic background flag: true when rendered on a dark background. */
+  onDark?: boolean;
+  /** Semantic inversion flag: true to invert default black-on-white line art into white. */
+  inverted?: boolean;
+  /** Literal graphic ink tone: 'light' (white line art) or 'dark' (black line art). */
+  tone?: 'light' | 'dark';
 }
 
 /**
@@ -162,7 +188,20 @@ export interface FlashProps {
  */
 export interface PromptSceneElement {
   id: string;
-  type: 'card' | 'ball' | 'logo' | 'title' | 'lightning' | 'sprite' | 'starwars' | 'StarWars' | 'macromedia' | 'flash-story' | 'story';
+  type:
+    | 'card'
+    | 'ball'
+    | 'logo'
+    | 'title'
+    | 'lightning'
+    | 'sprite'
+    | 'starwars'
+    | 'StarWars'
+    | 'macromedia'
+    | 'flash-story'
+    | 'story'
+    | 'timemachine'
+    | 'Timemachine';
   x?: number;
   y?: number;
   scale?: number;

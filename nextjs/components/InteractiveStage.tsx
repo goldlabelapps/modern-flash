@@ -7,6 +7,7 @@ import {
   HomeBtn,
   PokerDice,
   SoundFX,
+  Timemachine,
   soundManager,
   type MovieName,
 } from 'modern-flash';
@@ -83,8 +84,18 @@ export function InteractiveStage({
     if (slug === 'poker-dice') {
       return (
         <PokerDice
-          style={{ paddingTop: '88px' }}
+          width="100%"
+          height="100%"
           onHomeFocusChange={setHomeSelected}
+          onComplete={handleReturnToMenu}
+        />
+      );
+    }
+
+    if (slug === 'timemachine') {
+      return (
+        <Timemachine
+          style={{ width: '100%', height: '100%' }}
           onComplete={handleReturnToMenu}
         />
       );
