@@ -197,91 +197,87 @@ export function GameSplash({
             gap: '14px',
           }}
         >
-          {/* Header */}
+          {/* Header & Core Rules with Floated 3D Spinning Die */}
           <div
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '12px',
-              paddingBottom: '12px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
+              display: 'flow-root',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div
+            {/* Prominent 3D Spinning Die floated top-right */}
+            <div
+              style={{
+                float: 'right',
+                width: 'clamp(110px, 24vw, 135px)',
+                height: 'clamp(110px, 24vw, 135px)',
+                marginLeft: '14px',
+                marginBottom: '6px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                pointerEvents: 'none',
+              }}
+            >
+              <PokerDice
+                size={135}
+                width="100%"
+                height="100%"
+                autoSpin={true}
+                interactive={false}
+                showControls={false}
+              />
+            </div>
+
+            {/* Title & Subtitle */}
+            <div style={{ marginBottom: '10px' }}>
+              <h2
                 style={{
-                  width: '55px',
-                  height: '55px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  pointerEvents: 'none',
+                  margin: 0,
+                  fontSize: 'clamp(18px, 2.6vw, 22px)',
+                  fontWeight: appleTheme.typography.weights.bold,
+                  letterSpacing: '-0.02em',
+                  lineHeight: 1.15,
                 }}
               >
-                <PokerDice
-                  size={55}
-                  width="100%"
-                  height="100%"
-                  autoSpin={true}
-                  interactive={false}
-                  showControls={false}
-                />
-              </div>
-              <div>
-                <h2
-                  style={{
-                    margin: 0,
-                    fontSize: 'clamp(18px, 2.6vw, 22px)',
-                    fontWeight: appleTheme.typography.weights.bold,
-                    letterSpacing: '-0.02em',
-                    lineHeight: 1.15,
-                  }}
-                >
-                  Poker Dice
-                </h2>
-                <p
-                  style={{
-                    margin: '2px 0 0',
-                    fontSize: '12px',
-                    color: 'rgba(255, 255, 255, 0.62)',
-                    letterSpacing: '0.02em',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  How to Play
-                </p>
-              </div>
+                Poker Dice
+              </h2>
+              <p
+                style={{
+                  margin: '2px 0 0',
+                  fontSize: '12px',
+                  color: 'rgba(255, 255, 255, 0.62)',
+                  letterSpacing: '0.02em',
+                  textTransform: 'uppercase',
+                }}
+              >
+                How to Play
+              </p>
             </div>
-          </div>
 
-          {/* Core Rules */}
-          <ol
-            style={{
-              margin: 0,
-              padding: '0 0 0 18px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '8px',
-              fontSize: 'clamp(13px, 1.8vw, 14px)',
-              lineHeight: 1.45,
-              color: 'rgba(255, 255, 255, 0.88)',
-            }}
-          >
-            <li>
-              <strong style={{ color: '#FFFFFF' }}>Roll five dice:</strong> Each die carries six
-              poker ranks from Ace down to 9.
-            </li>
-            <li>
-              <strong style={{ color: '#FFFFFF' }}>Hold and re-roll:</strong> You get up to three
-              rolls per round. Lock any dice you want to keep, then roll the rest.
-            </li>
-            <li>
-              <strong style={{ color: '#FFFFFF' }}>Build the best hand:</strong> Aim for the
-              highest-ranking poker hand before your third roll ends.
-            </li>
-          </ol>
+            {/* Core Rules flowing round the floated die */}
+            <ol
+              style={{
+                margin: 0,
+                padding: '0 0 0 18px',
+                display: 'block',
+                fontSize: 'clamp(13px, 1.8vw, 14px)',
+                lineHeight: 1.45,
+                color: 'rgba(255, 255, 255, 0.88)',
+              }}
+            >
+              <li style={{ marginBottom: '8px' }}>
+                <strong style={{ color: '#FFFFFF' }}>Roll five dice:</strong> Each die carries six
+                poker ranks from Ace down to 9.
+              </li>
+              <li style={{ marginBottom: '8px' }}>
+                <strong style={{ color: '#FFFFFF' }}>Hold and re-roll:</strong> You get up to three
+                rolls per round. Lock any dice you want to keep, then roll the rest.
+              </li>
+              <li style={{ marginBottom: 0 }}>
+                <strong style={{ color: '#FFFFFF' }}>Build the best hand:</strong> Aim for the
+                highest-ranking poker hand before your third roll ends.
+              </li>
+            </ol>
+          </div>
 
           {/* Hand Rankings Grid */}
           <div
