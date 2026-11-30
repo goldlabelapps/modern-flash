@@ -12,6 +12,7 @@ import { Blackjack } from '../Blackjack';
 import { Pingpongball } from '../Pingpongball';
 import { PokerDice } from '../PokerDice';
 import { Timemachine } from '../Timemachine';
+import { Battletank } from '../Battletank';
 import { SoundFX } from '../SoundFX';
 import { Ident } from '../Ident';
 import { SpriteMC } from '../Sprite';
@@ -127,7 +128,7 @@ export function GameMenu({
     flashLogoItem,
     {
       id: 'timemachine',
-      label: 'Timemachine',
+      label: 'Time Machine',
       description: 'Vector Time Machine on lunar surface with parallax starfield',
       badge: 'TIME',
       icon: '⏳',
@@ -261,9 +262,12 @@ export function GameMenu({
 
   // Keyboard navigation listener
   useEffect(() => {
-    const isPokerDiceActive =
-      activeMovie === 'poker-dice' || activeMovie === 'PokerDice';
-    if (isPokerDiceActive) {
+    const isInteractiveMovieActive =
+      activeMovie === 'poker-dice' ||
+      activeMovie === 'PokerDice' ||
+      activeMovie === 'timemachine' ||
+      activeMovie === 'Timemachine';
+    if (isInteractiveMovieActive) {
       return;
     }
 
@@ -331,6 +335,17 @@ export function GameMenu({
           <PokerDice
             style={{ width: '100%', height: '100%' }}
             onHomeFocusChange={setActiveMovieHomeSelected}
+            onComplete={() => {
+              setActiveMovieHomeSelected(false);
+              setActiveMovie(null);
+            }}
+          />
+        );
+      case 'battletank':
+      case 'Battletank':
+        return (
+          <Battletank
+            style={{ width: '100%', height: '100%' }}
             onComplete={() => {
               setActiveMovieHomeSelected(false);
               setActiveMovie(null);

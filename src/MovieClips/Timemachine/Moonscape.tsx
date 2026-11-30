@@ -1,4 +1,4 @@
-import { useEffect, useRef, useId, type CSSProperties } from 'react';
+import { useEffect, useRef, useId, type CSSProperties, type ReactNode } from 'react';
 import { gsap } from 'gsap';
 
 export interface MoonscapeProps {
@@ -9,6 +9,8 @@ export interface MoonscapeProps {
   playAnimationInTest?: boolean;
   /** Horizontal world camera scroll offset for parallax scrolling */
   scrollOffset?: number;
+  /** Optional children rendered in the midground layer (behind the lunar surface clip) */
+  children?: ReactNode;
 }
 
 /**
@@ -16,7 +18,7 @@ export interface MoonscapeProps {
  * Single layer pinned cleanly to the bottom of the stage.
  */
 export function getMoonGroundY(_xNormalized: number, stageHeight: number): number {
-  return Math.max(0, stageHeight - 90);
+  return Math.max(0, stageHeight - 105);
 }
 
 /**
@@ -34,6 +36,7 @@ export function Moonscape({
   timeSpeed = 1,
   playAnimationInTest = false,
   scrollOffset = 0,
+  children,
 }: MoonscapeProps) {
   const gradientId = useId();
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -416,7 +419,24 @@ export function Moonscape({
       </g>
       </svg>
 
-      {/* 2. Single Layer Moonscape - FIXED TO THE BOTTOM WITH SEAMLESS PARALLAX SCROLL */}
+      {/* 2. Midground Layer: Behind lunar surface clip (zIndex: 5 vs 10), in front of celestial starfield */}
+      {children && (
+        <div
+          data-testid="moonscape-midground-layer"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            zIndex: 5,
+            pointerEvents: 'none',
+          }}
+        >
+          {children}
+        </div>
+      )}
+
+      {/* 3. Single Layer Moonscape - FIXED TO THE BOTTOM WITH SEAMLESS PARALLAX SCROLL */}
       <div
         data-testid="lunar-surface-bottom"
         style={{

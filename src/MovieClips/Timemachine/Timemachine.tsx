@@ -5,10 +5,15 @@ import {
   useCallback,
   type CSSProperties,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { TimemachineVehicle } from './TimemachineVehicle';
 import { Moonscape } from './Moonscape';
+import { ComedySignpost } from './ComedySignpost';
+import { LandingPad } from './LandingPad';
+import { ConfettiBurst } from '../PokerDice/ConfettiBurst';
 import { TimemachineControls, type ControlState } from './TimemachineControls';
+import { gsap } from 'gsap';
 import type { TimemachineTheme, TimemachineTone, TimemachineColors } from './types';
 
 export interface TimemachineProps {
@@ -42,6 +47,10 @@ export interface TimemachineProps {
   initialFuel?: number;
   /** Enable interactive 3-button flight gameplay (default: true). */
   interactive?: boolean;
+  /** Display comedy guide signposts (default: true). */
+  showSignpost?: boolean;
+  /** Text on initial comedy guide signpost (default: "Fly this way"). */
+  signpostText?: string;
 }
 
 export type TimemachineFlashMovieProps = TimemachineProps;
@@ -56,8 +65,119 @@ const MIN_SIDE_VELOCITY = -5.0;
 const SIDE_ACCEL = 0.25;
 const SIDE_DECAY = 0.95;
 const FUEL_BURN_RATE = 0.22;
-const SAFE_LANDING_MAX_VY = 1.8;
-const SAFE_LANDING_MAX_VX = 1.2;
+const HORIZONTAL_FUEL_BURN_RATE = 0.08;
+const SAFE_LANDING_MAX_VY = 5.0; // Highly forgiving vertical touchdown threshold (up to 5.0 m/s)
+const SAFE_LANDING_MAX_VX = 4.2; // Highly forgiving lateral drift tolerance (up to 4.2 m/s)
+
+/**
+ * Computes the landing Y coordinate for the Timemachine vehicle centre,
+ * ensuring the landing skids touch down with pixel precision on the lunar terrain ridge.
+ */
+export function getLunarSurfaceGroundY(stageWidth: number, stageHeight: number): number {
+  const minY = 50;
+  // Terrain height matches Moonscape: clamp(65px, 14vh, 130px)
+  const terrainHeight = Math.min(130, Math.max(65, stageHeight * 0.14));
+  // Ridge crest is at Y=32 in 120-tall SVG, with undulations dipping down to Y=48-50.
+  const lunarRidgeFromBottom = terrainHeight * 0.56;
+  // Scaled vehicle dimensions: clamp(240px, 31vw, 420px) with 566/362 aspect ratio
+  const shipWidth = Math.min(420, Math.max(240, stageWidth * 0.31));
+  const shipHeight = shipWidth * (362 / 566);
+  // Distance from vehicle box centre (Y=181) to landing skid contact (Y=242.4) is (242.4 - 181)/362 = 0.1696
+  const shipSkidOffset = shipHeight * 0.1696;
+  // Elevated ground baseline by 15px per commander directive
+  return Math.max(minY, stageHeight - lunarRidgeFromBottom - shipSkidOffset - 15);
+}
+
+function CrashDustCloud({
+  cloudRef,
+  leftRef,
+  rightRef,
+  isDark,
+}: {
+  cloudRef: RefObject<HTMLDivElement | null>;
+  leftRef: RefObject<SVGGElement | null>;
+  rightRef: RefObject<SVGGElement | null>;
+  isDark: boolean;
+}) {
+  const dustColor = isDark ? '#94A3B8' : '#CBD5E1';
+  const dustHighlight = isDark ? '#CBD5E1' : '#F1F5F9';
+
+  return (
+    <div
+      ref={cloudRef}
+      data-testid="crash-dust-cloud"
+      style={{
+        position: 'absolute',
+        bottom: '2%',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: '130%',
+        height: '60px',
+        pointerEvents: 'none',
+        opacity: 0,
+        zIndex: 18,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <svg
+        viewBox="0 0 400 60"
+        style={{ width: '100%', height: '100%', overflow: 'visible' }}
+        aria-hidden="true"
+      >
+        <g ref={leftRef} id="dust-left">
+          <ellipse cx="160" cy="45" rx="36" ry="14" fill={dustColor} opacity="0.65" />
+          <ellipse cx="130" cy="40" rx="28" ry="12" fill={dustHighlight} opacity="0.55" />
+          <ellipse cx="105" cy="46" rx="20" ry="9" fill={dustColor} opacity="0.45" />
+          <circle cx="145" cy="32" r="14" fill={dustHighlight} opacity="0.4" />
+          <circle cx="120" cy="30" r="10" fill={dustColor} opacity="0.35" />
+        </g>
+        <g ref={rightRef} id="dust-right">
+          <ellipse cx="240" cy="45" rx="36" ry="14" fill={dustColor} opacity="0.65" />
+          <ellipse cx="270" cy="40" rx="28" ry="12" fill={dustHighlight} opacity="0.55" />
+          <ellipse cx="295" cy="46" rx="20" ry="9" fill={dustColor} opacity="0.45" />
+          <circle cx="255" cy="32" r="14" fill={dustHighlight} opacity="0.4" />
+          <circle cx="280" cy="30" r="10" fill={dustColor} opacity="0.35" />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+function WarningIcon({
+  size = 20,
+  color = '#F87171',
+  style,
+}: {
+  size?: number;
+  color?: string;
+  style?: CSSProperties;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke={color}
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={{
+        width: `${size}px`,
+        height: `${size}px`,
+        flexShrink: 0,
+        display: 'inline-block',
+        ...style,
+      }}
+    >
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+      <line x1="12" y1="9" x2="12" y2="13" />
+      <line x1="12" y1="17" x2="12.01" y2="17" />
+    </svg>
+  );
+}
 
 /**
  * Timemachine Movie & Lunar Lander Gameplay component.
@@ -65,10 +185,12 @@ const SAFE_LANDING_MAX_VX = 1.2;
  * Architecture & Features:
  * - 3-Button Gameplay: Left, Right, Spacebar/Thrust.
  * - Horizontal Velocity: Clamped [-5, 5] with Option B inertial decay when unsteered.
- * - Parallax Camera: Soft screen boundary clamp; background scrolls seamlessly once the boundary is reached.
+ * - Parallax Camera: Seamless horizontal camera scrolling across multi-screen mission space.
+ * Guided Waypoints: First signpost ("Fly this way") on Screen 1; second signpost ("Landing pad ahead") on adjacent Screen 2.
+ * - Mission Objective: Spaceport Landing Pad anchored on adjacent Screen 2 (at 1.5x stage width).
  * - Finite Fuel Tank: 100 units with progressive burn; unpowered ballistic descent upon exhaustion.
- * - Dual Input Autonomy: 100% playable via keyboard or on-screen touch buttons with bidirectional active sync.
- * - Scaled Vehicle: Proportioned sensibly (clamp 140px - 220px) to provide ample airspace and lunar terrain.
+ * - Touchdown Evaluation: Controlled soft touchdown onto Pad 01 before fuel depletion triggers victory celebration!
+ * - Celebratory Showdown: Exploding confetti burst and "YOU WIN!" banner upon achieving mission objective.
  */
 export function Timemachine({
   className = '',
@@ -83,7 +205,10 @@ export function Timemachine({
   tone,
   initialFuel = 100,
   interactive = true,
+  showSignpost = true,
+  signpostText = 'Fly this way',
   onControlChange,
+  onComplete,
   children,
 }: TimemachineProps) {
   const isLight =
@@ -96,6 +221,12 @@ export function Timemachine({
   const isDark = !isLight;
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const restartButtonRef = useRef<HTMLButtonElement | null>(null);
+  const vehicleCrashRef = useRef<HTMLDivElement | null>(null);
+  const crashTimelineRef = useRef<gsap.core.Timeline | null>(null);
+  const dustCloudRef = useRef<HTMLDivElement | null>(null);
+  const dustLeftRef = useRef<SVGGElement | null>(null);
+  const dustRightRef = useRef<SVGGElement | null>(null);
 
   // High-frequency physics state (avoids closure staleness in animation loop)
   const physicsRef = useRef({
@@ -105,7 +236,7 @@ export function Timemachine({
     verticalVelocity: 0,
     worldScrollX: 0,
     fuel: initialFuel,
-    status: 'flying' as 'flying' | 'landed' | 'crashed',
+    status: 'flying' as 'flying' | 'crashing' | 'landed' | 'crashed' | 'won',
     controls: { left: false, right: false, thrust: false } as ControlState,
     stageWidth: 800,
     stageHeight: 600,
@@ -120,11 +251,13 @@ export function Timemachine({
     verticalVelocity: 0,
     altitude: 100,
     fuel: initialFuel,
-    status: 'flying' as 'flying' | 'landed' | 'crashed',
+    status: 'flying' as 'flying' | 'crashing' | 'landed' | 'crashed' | 'won',
     worldScrollX: 0,
     isThrusting: false,
     isSteeringLeft: false,
     isSteeringRight: false,
+    isZoomingLeft: false,
+    isZoomingRight: false,
     shipLeft: 50, // %
     shipTop: 35, // %
     rotation: 0,
@@ -135,6 +268,8 @@ export function Timemachine({
     right: false,
     thrust: false,
   });
+
+  const [gameSessionId, setGameSessionId] = useState(0);
 
   const handleControlChange = useCallback(
     (nextControls: ControlState) => {
@@ -147,15 +282,188 @@ export function Timemachine({
     [onControlChange]
   );
 
-  // Initialize stage measurements
+  // Programmatic GSAP Crash Animation Controller
+  const triggerCrashAnimation = useCallback((impactVx: number, impactVy: number) => {
+    const el = vehicleCrashRef.current;
+    if (!el) {
+      physicsRef.current.status = 'crashed';
+      setHudState((prev) => ({ ...prev, status: 'crashed' }));
+      return;
+    }
+
+    if (crashTimelineRef.current) {
+      crashTimelineRef.current.kill();
+    }
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        // Short pause after crash settles, then display crashed modal
+        physicsRef.current.status = 'crashed';
+        setHudState((prev) => ({ ...prev, status: 'crashed' }));
+      },
+    });
+    crashTimelineRef.current = tl;
+
+    // Dust Cloud bloom & expansion
+    if (dustCloudRef.current) {
+      gsap.killTweensOf(dustCloudRef.current);
+      gsap.set(dustCloudRef.current, { opacity: 0.85, scale: 0.7, y: 0 });
+      gsap.to(dustCloudRef.current, {
+        opacity: 0,
+        scale: 1.35,
+        y: -14,
+        duration: 1.0,
+        ease: 'power2.out',
+      });
+      if (dustLeftRef.current) {
+        gsap.killTweensOf(dustLeftRef.current);
+        gsap.set(dustLeftRef.current, { x: 0, scale: 0.8 });
+        gsap.to(dustLeftRef.current, {
+          x: -45,
+          scale: 1.25,
+          duration: 0.9,
+          ease: 'power1.out',
+        });
+      }
+      if (dustRightRef.current) {
+        gsap.killTweensOf(dustRightRef.current);
+        gsap.set(dustRightRef.current, { x: 0, scale: 0.8 });
+        gsap.to(dustRightRef.current, {
+          x: 45,
+          scale: 1.25,
+          duration: 0.9,
+          ease: 'power1.out',
+        });
+      }
+    }
+
+    const isSideways = Math.abs(impactVx) > 0.6;
+
+    if (isSideways) {
+      const dir = impactVx >= 0 ? 1 : -1;
+      // Snappy, high-velocity cartwheel tumble ending resting firmly on its side in the lunar regolith (~0.94s total):
+      // 1. Skid catch & violent pitch
+      tl.to(el, {
+        x: dir * 35,
+        y: -12,
+        rotation: dir * 105,
+        scaleY: 0.95,
+        scaleX: 1.05,
+        duration: 0.22,
+        ease: 'power2.out',
+      })
+      // 2. High airborne tumbling flip
+      .to(el, {
+        x: dir * 75,
+        y: -16,
+        rotation: dir * 240,
+        scaleY: 1.0,
+        scaleX: 1.0,
+        duration: 0.26,
+        ease: 'power1.inOut',
+      })
+      // 3. Heavy impact slam onto the surface
+      .to(el, {
+        x: dir * 108,
+        y: 30,
+        rotation: dir * 375,
+        scaleY: 0.88,
+        scaleX: 1.12,
+        duration: 0.24,
+        ease: 'power2.in',
+      })
+      // 4. Final scraping skid settling firmly onto its side embedded in regolith
+      .to(el, {
+        x: dir * 118,
+        y: 38,
+        rotation: dir * 448, // 360 + 88 = 88 degrees (firmly lying on its side)
+        scaleY: 0.90,
+        scaleX: 1.08,
+        duration: 0.22,
+        ease: 'bounce.out',
+      })
+      // 5. Short pause following the crash impact before game over jingle
+      .to({}, { duration: 0.35 });
+    } else {
+      // Direct / vertical crash: struts buckle, capsule collapses and topples over onto its side (~0.92s total):
+      const dir = Math.abs(impactVx) > 0.1 ? (impactVx >= 0 ? 1 : -1) : 1;
+      const intensity = Math.min(1.4, Math.max(0.8, Math.abs(impactVy) / SAFE_LANDING_MAX_VY));
+      // 1. Violent compression impact into the lunar crust
+      tl.to(el, {
+        y: 10 * intensity,
+        scaleY: Math.max(0.70, 0.82 / intensity),
+        scaleX: Math.min(1.30, 1.18 * intensity),
+        duration: 0.08,
+        ease: 'power2.out',
+      })
+      // 2. Upward rebound with strut snap, pitching sharply to one side
+      .to(el, {
+        y: -16,
+        rotation: dir * 38,
+        scaleY: 1.02,
+        scaleX: 0.98,
+        duration: 0.28,
+        ease: 'power2.out',
+      })
+      // 3. Heavy collapse fall toppling over onto its side
+      .to(el, {
+        x: dir * 32,
+        y: 30,
+        rotation: dir * 82,
+        scaleY: 0.88,
+        scaleX: 1.12,
+        duration: 0.32,
+        ease: 'power2.in',
+      })
+      // 4. Shudder bounce settling firmly down into the lunar soil
+      .to(el, {
+        x: dir * 42,
+        y: 38,
+        rotation: dir * 88, // 88 degrees (obviously lying on its side)
+        scaleY: 0.90,
+        scaleX: 1.08,
+        duration: 0.24,
+        ease: 'bounce.out',
+      })
+      // 5. Short pause following the crash impact before game over jingle
+      .to({}, { duration: 0.35 });
+    }
+  }, []);
+
+  const triggerCrashRef = useRef(triggerCrashAnimation);
+  triggerCrashRef.current = triggerCrashAnimation;
+
+  // Initialize stage measurements and restart mission
   const resetGame = useCallback(() => {
+    if (crashTimelineRef.current) {
+      crashTimelineRef.current.kill();
+      crashTimelineRef.current = null;
+    }
+    if (vehicleCrashRef.current) {
+      gsap.set(vehicleCrashRef.current, { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 });
+    }
+    if (dustCloudRef.current) {
+      gsap.killTweensOf(dustCloudRef.current);
+      gsap.set(dustCloudRef.current, { opacity: 0 });
+    }
+    if (dustLeftRef.current) {
+      gsap.killTweensOf(dustLeftRef.current);
+      gsap.set(dustLeftRef.current, { x: 0, scale: 1 });
+    }
+    if (dustRightRef.current) {
+      gsap.killTweensOf(dustRightRef.current);
+      gsap.set(dustRightRef.current, { x: 0, scale: 1 });
+    }
+
     const stage = stageRef.current;
     const width = stage ? stage.clientWidth : 800;
     const height = stage ? stage.clientHeight : 600;
+    const groundY = getLunarSurfaceGroundY(width, height);
+    const startY = height * 0.32;
 
     physicsRef.current = {
       shipX: width * 0.5,
-      shipY: height * 0.32,
+      shipY: startY,
       sideVelocity: 0,
       verticalVelocity: 0,
       worldScrollX: 0,
@@ -169,21 +477,48 @@ export function Timemachine({
       lastImpactVx: 0,
     };
 
+    setControls({ left: false, right: false, thrust: false });
+
     setHudState({
       sideVelocity: 0,
       verticalVelocity: 0,
-      altitude: Math.round(height * 0.58),
+      altitude: Math.max(0, Math.round(groundY - startY)),
       fuel: initialFuel,
       status: 'flying',
       worldScrollX: 0,
       isThrusting: false,
       isSteeringLeft: false,
       isSteeringRight: false,
+      isZoomingLeft: false,
+      isZoomingRight: false,
       shipLeft: 50,
       shipTop: 32,
       rotation: 0,
     });
+    setGameSessionId((prev) => prev + 1);
   }, [initialFuel]);
+
+  // Restart game on Enter keypress when mission status modal is displayed
+  useEffect(() => {
+    if (hudState.status !== 'landed' && hudState.status !== 'crashed' && hudState.status !== 'won') return;
+
+    restartButtonRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        resetGame();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        onComplete?.();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [hudState.status, resetGame, onComplete]);
 
   // Main 60 FPS physics loop
   useEffect(() => {
@@ -209,11 +544,14 @@ export function Timemachine({
       if (p.status === 'flying') {
         const ctrl = p.controls;
 
-        // 1. Horizontal Acceleration & Option B Velocity Decay
-        if (ctrl.left) {
+        // 1. Horizontal Acceleration & Option B Velocity Decay (Requires fuel)
+        const hasFuel = p.fuel > 0;
+        if (ctrl.left && hasFuel) {
           p.sideVelocity = Math.max(MIN_SIDE_VELOCITY, p.sideVelocity - SIDE_ACCEL);
-        } else if (ctrl.right) {
+          p.fuel = Math.max(0, p.fuel - HORIZONTAL_FUEL_BURN_RATE);
+        } else if (ctrl.right && hasFuel) {
           p.sideVelocity = Math.min(MAX_SIDE_VELOCITY, p.sideVelocity + SIDE_ACCEL);
+          p.fuel = Math.max(0, p.fuel - HORIZONTAL_FUEL_BURN_RATE);
         } else {
           // Decay horizontal velocity over time
           p.sideVelocity *= SIDE_DECAY;
@@ -228,7 +566,7 @@ export function Timemachine({
         const wantsThrust = ctrl.thrust || (ctrl.up ?? false);
         let thrusting = false;
 
-        if (wantsThrust && p.fuel > 0) {
+        if (wantsThrust && hasFuel) {
           p.verticalVelocity += THRUST_ACCEL;
           p.fuel = Math.max(0, p.fuel - FUEL_BURN_RATE);
           thrusting = true;
@@ -239,26 +577,39 @@ export function Timemachine({
         // 3. Horizontal Travel & Parallax Camera Boundary Tracking
         const leftBoundary = p.stageWidth * 0.32;
         const rightBoundary = p.stageWidth * 0.68;
+        // Bounded mission space: Landing pad is at 1.5x stage width; limit overshooting beyond 1.9x
+        const maxWorldScroll = (1.9 * p.stageWidth) / 0.8;
 
         if (p.sideVelocity > 0) {
           if (p.shipX < rightBoundary) {
             p.shipX += p.sideVelocity;
-          } else {
+          } else if (p.worldScrollX < maxWorldScroll) {
             p.shipX = rightBoundary;
             p.worldScrollX += p.sideVelocity;
+          } else {
+            p.shipX = Math.min(p.stageWidth - 40, p.shipX + p.sideVelocity);
+            if (p.shipX >= p.stageWidth - 40) {
+              p.shipX = p.stageWidth - 40;
+              p.sideVelocity = 0;
+            }
           }
         } else if (p.sideVelocity < 0) {
-          if (p.shipX > leftBoundary) {
-            p.shipX += p.sideVelocity;
+          if (p.worldScrollX > 0) {
+            p.worldScrollX = Math.max(0, p.worldScrollX + p.sideVelocity);
+          } else if (p.shipX > leftBoundary) {
+            p.shipX = Math.max(leftBoundary, p.shipX + p.sideVelocity);
           } else {
-            p.shipX = leftBoundary;
-            p.worldScrollX += p.sideVelocity;
+            p.shipX = Math.max(40, p.shipX + p.sideVelocity);
+            if (p.shipX <= 40) {
+              p.shipX = 40;
+              p.sideVelocity = 0;
+            }
           }
         }
 
         // 4. Vertical Position & Landing / Crash Surface Gate
         const minY = 50; // Ceiling
-        const groundY = Math.max(minY, p.stageHeight - 92); // Lunar surface baseline
+        const groundY = getLunarSurfaceGroundY(p.stageWidth, p.stageHeight); // Lunar surface baseline
 
         const nextY = p.shipY + p.verticalVelocity;
 
@@ -270,17 +621,56 @@ export function Timemachine({
           p.lastImpactVy = p.verticalVelocity;
           p.lastImpactVx = p.sideVelocity;
 
-          // Safe Landing Threshold Evaluation
-          if (
+          // Landing Pad Screen Position & Tolerance
+          // The Spaceport Landing Pad is anchored on adjacent Screen 2 at 1.5 * stageWidth in lunar regolith coordinates (parallax 0.8)
+          const padScreenX = 1.5 * p.stageWidth - p.worldScrollX * 0.8;
+          const padWidth = Math.min(360, Math.max(240, p.stageWidth * 0.30));
+          // Generous landing bullseye tolerance across the pad deck
+          const padTolerance = padWidth * 0.65;
+          const isOnPad = Math.abs(p.shipX - padScreenX) <= padTolerance;
+
+          const isSafeSpeed =
             p.verticalVelocity <= SAFE_LANDING_MAX_VY &&
-            Math.abs(p.sideVelocity) <= SAFE_LANDING_MAX_VX
-          ) {
-            p.status = 'landed';
+            Math.abs(p.sideVelocity) <= SAFE_LANDING_MAX_VX;
+
+          const hasLandingFuel = p.fuel > 0;
+
+          // Goal of the game: Successfully landing the vehicle on the pad before fuel runs out!
+          if (isOnPad && isSafeSpeed && hasLandingFuel) {
+            p.status = 'won';
+            p.verticalVelocity = 0;
+            p.sideVelocity = 0;
+            thrusting = false;
+            // Instantly shut off all thrusters and steering on successful touchdown
+            setHudState((prev) => ({
+              ...prev,
+              status: 'won',
+              isThrusting: false,
+              isSteeringLeft: false,
+              isSteeringRight: false,
+              isZoomingLeft: false,
+              isZoomingRight: false,
+            }));
           } else {
-            p.status = 'crashed';
+            // Unsafe touchdown (missed pad, excessive speed, or fuel exhaustion):
+            // initiate programmatic crash animation sequence
+            const impactVy = p.verticalVelocity;
+            const impactVx = p.sideVelocity;
+            p.status = 'crashing';
+            p.verticalVelocity = 0;
+            p.sideVelocity = 0;
+            // Instantly shut off all thruster states upon crash impact
+            setHudState((prev) => ({
+              ...prev,
+              status: 'crashing',
+              isThrusting: false,
+              isSteeringLeft: false,
+              isSteeringRight: false,
+              isZoomingLeft: false,
+              isZoomingRight: false,
+            }));
+            triggerCrashRef.current(impactVx, impactVy);
           }
-          p.verticalVelocity = 0;
-          p.sideVelocity = 0;
         } else {
           p.shipY = nextY;
         }
@@ -288,8 +678,15 @@ export function Timemachine({
         // 5. Update UI HUD State
         const altitude = Math.max(0, Math.round(groundY - p.shipY));
         const rotation = (p.sideVelocity / MAX_SIDE_VELOCITY) * 12;
-        const isSteeringLeft = Boolean(ctrl.left && p.status === 'flying');
-        const isSteeringRight = Boolean(ctrl.right && p.status === 'flying');
+        const isSteeringLeft = Boolean(ctrl.left && p.status === 'flying' && hasFuel);
+        const isSteeringRight = Boolean(ctrl.right && p.status === 'flying' && hasFuel);
+        // Swapped speed line indications per directive:
+        const isZoomingRight = Boolean(
+          p.status === 'flying' && p.sideVelocity >= MAX_SIDE_VELOCITY - 0.1
+        );
+        const isZoomingLeft = Boolean(
+          p.status === 'flying' && p.sideVelocity <= MIN_SIDE_VELOCITY + 0.1
+        );
 
         setHudState({
           sideVelocity: Math.round(p.sideVelocity * 10) / 10,
@@ -301,6 +698,8 @@ export function Timemachine({
           isThrusting: thrusting,
           isSteeringLeft,
           isSteeringRight,
+          isZoomingLeft,
+          isZoomingRight,
           shipLeft: (p.shipX / p.stageWidth) * 100,
           shipTop: (p.shipY / p.stageHeight) * 100,
           rotation,
@@ -358,131 +757,40 @@ export function Timemachine({
           timeSpeed={speed}
           playAnimationInTest={playAnimationInTest}
           scrollOffset={hudState.worldScrollX}
+        >
+          {/* Guide Signpost 1: Sproings up on Screen 1 pointing right */}
+          {showSignpost && (
+            <ComedySignpost
+              text={signpostText}
+              direction="right"
+              left="72%"
+              scrollOffset={hudState.worldScrollX}
+              playAnimationInTest={playAnimationInTest}
+              triggerKey={gameSessionId}
+            />
+          )}
+
+          {/* Guide Signpost 2: Approaching the adjacent screen waypoint pointing to landing zone */}
+          {showSignpost && (
+            <ComedySignpost
+              text="Landing pad ahead"
+              direction="right"
+              left="108%"
+              scrollOffset={hudState.worldScrollX}
+              playAnimationInTest={playAnimationInTest}
+              triggerKey={gameSessionId}
+            />
+          )}
+        </Moonscape>
+
+        {/* Spaceport Landing Pad: Anchored on adjacent Screen 2 (at 150%) */}
+        <LandingPad
+          left="150%"
+          scrollOffset={hudState.worldScrollX}
+          isWon={hudState.status === 'won'}
         />
 
-        {/* 2. Top Telemetry Dashboard (Fuel, Velocity, Altitude) */}
-        <header
-          data-testid="timemachine-telemetry-hud"
-          aria-label="Flight Telemetry"
-          style={{
-            position: 'absolute',
-            top: '12px',
-            left: '16px',
-            right: '16px',
-            zIndex: 30,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
-            pointerEvents: 'none',
-          }}
-        >
-          {/* Fuel Tank Gauge */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              backgroundColor: 'rgba(4, 7, 14, 0.75)',
-              backdropFilter: 'blur(4px)',
-              padding: '6px 12px',
-              borderRadius: '6px',
-              border: '1.5px solid rgba(255, 255, 255, 0.15)',
-              color: '#FFFFFF',
-            }}
-          >
-            <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em' }}>
-              FUEL
-            </span>
-            <div
-              style={{
-                width: '84px',
-                height: '10px',
-                backgroundColor: '#1E293B',
-                borderRadius: '3px',
-                overflow: 'hidden',
-                border: '1px solid rgba(255, 255, 255, 0.2)',
-              }}
-            >
-              <div
-                style={{
-                  width: `${fuelPercent}%`,
-                  height: '100%',
-                  backgroundColor:
-                    fuelPercent > 45
-                      ? '#10B981'
-                      : fuelPercent > 18
-                      ? '#F59E0B'
-                      : '#EF4444',
-                  transition: 'width 0.1s linear, background-color 0.2s ease',
-                }}
-              />
-            </div>
-            <span
-              style={{
-                fontSize: '11px',
-                fontWeight: 800,
-                color: isLowFuel ? '#F87171' : '#F1F5F9',
-                minWidth: '32px',
-              }}
-            >
-              {fuelPercent}%
-            </span>
-          </div>
-
-          {/* Velocity & Altitude Stats */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              backgroundColor: 'rgba(4, 7, 14, 0.75)',
-              backdropFilter: 'blur(4px)',
-              padding: '6px 12px',
-              borderRadius: '6px',
-              border: '1.5px solid rgba(255, 255, 255, 0.15)',
-              color: '#F1F5F9',
-              fontSize: '11px',
-              fontFamily: 'monospace',
-              letterSpacing: '0.04em',
-            }}
-          >
-            <div>
-              <span style={{ opacity: 0.6 }}>H-SPD: </span>
-              <strong
-                style={{
-                  color:
-                    Math.abs(hudState.sideVelocity) > SAFE_LANDING_MAX_VX
-                      ? '#FBBF24'
-                      : '#34D399',
-                }}
-              >
-                {hudState.sideVelocity > 0 ? `+${hudState.sideVelocity}` : hudState.sideVelocity}
-              </strong>
-            </div>
-            <div>
-              <span style={{ opacity: 0.6 }}>V-SPD: </span>
-              <strong
-                style={{
-                  color:
-                    hudState.verticalVelocity > SAFE_LANDING_MAX_VY
-                      ? '#F87171'
-                      : '#34D399',
-                }}
-              >
-                {hudState.verticalVelocity > 0
-                  ? `+${hudState.verticalVelocity}`
-                  : hudState.verticalVelocity}
-              </strong>
-            </div>
-            <div>
-              <span style={{ opacity: 0.6 }}>ALT: </span>
-              <strong>{hudState.altitude}m</strong>
-            </div>
-          </div>
-        </header>
-
-        {/* 3. Scaled Time Machine Vehicle (Sensible Proportion: clamp 140px - 220px) */}
+        {/* 2. Scaled Time Machine Vehicle (viewBox: 0 0 566 362) */}
         <div
           data-testid="timemachine-sprite"
           style={{
@@ -490,37 +798,75 @@ export function Timemachine({
             zIndex: 20,
             left: `${hudState.shipLeft}%`,
             top: `${hudState.shipTop}%`,
-            transform: `translate(-50%, -50%) rotate(${hudState.rotation}deg)`,
-            width: 'clamp(140px, 18vw, 220px)',
-            maxHeight: '26vh',
-            aspectRatio: '380 / 340',
+            transform: `translate(-50%, -50%) rotate(${
+              hudState.status === 'crashing' || hudState.status === 'crashed'
+                ? 0
+                : hudState.rotation
+            }deg)`,
+            width: 'clamp(240px, 31vw, 420px)',
+            maxHeight: '35vh',
+            aspectRatio: '566 / 362',
             pointerEvents: 'none',
             willChange: 'transform, left, top',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            transition: 'transform 0.05s linear',
+            transition:
+              hudState.status === 'crashing' || hudState.status === 'crashed'
+                ? 'none'
+                : 'transform 0.05s linear',
           }}
         >
-          <svg
-            viewBox="0 0 380 340"
+          {/* Impact Dust Cloud (triggers on crash impact) */}
+          <CrashDustCloud
+            cloudRef={dustCloudRef}
+            leftRef={dustLeftRef}
+            rightRef={dustRightRef}
+            isDark={isDark}
+          />
+
+          <div
+            ref={vehicleCrashRef}
             style={{
               width: '100%',
               height: '100%',
-              overflow: 'visible',
-              filter: isDark
-                ? 'drop-shadow(0px 0px 8px rgba(255, 255, 255, 0.25)) drop-shadow(0px 8px 24px rgba(0, 0, 0, 0.75))'
-                : 'drop-shadow(0px 0px 4px rgba(255, 255, 255, 0.45)) drop-shadow(0px 8px 24px rgba(0, 0, 0, 0.75))',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              transformOrigin: '50% 50%',
             }}
-            aria-hidden="true"
-            data-testid="timemachine-svg-stage"
           >
-            <g transform="translate(-40, -12)">
+            <svg
+              viewBox="0 0 566 362"
+              style={{
+                width: '100%',
+                height: '100%',
+                overflow: 'visible',
+                filter: isDark
+                  ? 'drop-shadow(0px 0px 8px rgba(255, 255, 255, 0.25)) drop-shadow(0px 8px 24px rgba(0, 0, 0, 0.75))'
+                  : 'drop-shadow(0px 0px 4px rgba(255, 255, 255, 0.45)) drop-shadow(0px 8px 24px rgba(0, 0, 0, 0.75))',
+              }}
+              aria-hidden="true"
+              data-testid="timemachine-svg-stage"
+            >
               <TimemachineVehicle
                 playAnimationInTest={playAnimationInTest}
-                isThrusting={hudState.isThrusting}
-                isSteeringLeft={hudState.isSteeringLeft}
-                isSteeringRight={hudState.isSteeringRight}
+                isThrusting={
+                  hudState.status === 'flying' && hudState.isThrusting
+                }
+                isSteeringLeft={
+                  hudState.status === 'flying' && hudState.isSteeringLeft
+                }
+                isSteeringRight={
+                  hudState.status === 'flying' && hudState.isSteeringRight
+                }
+                isZoomingLeft={
+                  hudState.status === 'flying' && hudState.isZoomingLeft
+                }
+                isZoomingRight={
+                  hudState.status === 'flying' && hudState.isZoomingRight
+                }
+                isLanded={hudState.status === 'landed' || hudState.status === 'won'}
                 theme={theme}
                 mode={mode}
                 colors={colors}
@@ -528,12 +874,150 @@ export function Timemachine({
                 inverted={inverted}
                 tone={tone}
               />
-            </g>
-          </svg>
+            </svg>
+          </div>
         </div>
 
-        {/* 4. Touchdown & Impact Overlay Banner */}
-        {hudState.status !== 'flying' && (
+        {/* 4. Touchdown Victory Banner (You Win with Celebratory Confetti) */}
+        {hudState.status === 'won' && (
+          <div
+            data-testid="timemachine-victory-modal"
+            role="dialog"
+            aria-label="Mission Accomplished - You Win"
+            style={{
+              position: 'absolute',
+              top: '40%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              zIndex: 40,
+              backgroundColor: 'rgba(2, 6, 23, 0.94)',
+              border: '2px solid #10B981',
+              borderRadius: '12px',
+              padding: '24px 32px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '12px',
+              color: '#FFFFFF',
+              boxShadow: '0px 16px 48px rgba(0, 0, 0, 0.9), 0px 0px 32px rgba(16, 185, 129, 0.35)',
+              textAlign: 'center',
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
+              maxWidth: '380px',
+              width: '90%',
+            }}
+          >
+            {/* Victory Laurel / Trophy Vector Icon */}
+            <svg
+              viewBox="0 0 48 48"
+              width="50"
+              height="50"
+              style={{ overflow: 'visible', filter: 'drop-shadow(0px 0px 10px rgba(252, 255, 32, 0.6))' }}
+              aria-hidden="true"
+            >
+              {/* Golden Trophy Cup */}
+              <path
+                d="M14 8h20v14c0 5.52-4.48 10-10 10s-10-4.48-10-10V8z"
+                fill="#FCFF20"
+                stroke="#2A2A2A"
+                strokeWidth="2"
+              />
+              <path
+                d="M14 12H8c0 5 3 9 8 9.8V12zM34 12h6c0 5-3 9-8 9.8V12z"
+                fill="#F59E0B"
+                stroke="#2A2A2A"
+                strokeWidth="2"
+              />
+              <path
+                d="M20 32h8v6h-8zM16 38h16v4H16z"
+                fill="#F59E0B"
+                stroke="#2A2A2A"
+                strokeWidth="2"
+              />
+              {/* Star on trophy */}
+              <polygon
+                points="24,14 26,19 31,19 27,22 29,27 24,24 19,27 21,22 17,19 22,19"
+                fill="#FFFFFF"
+              />
+            </svg>
+
+            <h2
+              style={{
+                margin: 0,
+                fontSize: '24px',
+                fontWeight: 900,
+                letterSpacing: '0.08em',
+                color: '#FCFF20',
+                textTransform: 'uppercase',
+                textShadow: '0px 2px 8px rgba(0, 0, 0, 0.8)',
+              }}
+            >
+              YOU WIN!
+            </h2>
+
+            <p style={{ margin: 0, fontSize: '13px', color: '#E2E8F0', lineHeight: 1.4 }}>
+              Touchdown confirmed on Pad 01! Safe modular time displacement sequence initiated.
+            </p>
+
+            {/* Mission Stats Badge */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '16px',
+                padding: '6px 14px',
+                borderRadius: '6px',
+                backgroundColor: 'rgba(15, 23, 42, 0.8)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                fontSize: '11px',
+                fontFamily: 'monospace',
+                letterSpacing: '0.04em',
+                color: '#94A3B8',
+              }}
+            >
+              <div>
+                FUEL: <strong style={{ color: '#34D399' }}>{hudState.fuel}%</strong>
+              </div>
+              <div>
+                V-SPD: <strong style={{ color: '#34D399' }}>{hudState.verticalVelocity} m/s</strong>
+              </div>
+              <div>
+                RATING: <strong style={{ color: '#FCFF20' }}>★★★</strong>
+              </div>
+            </div>
+
+            <button
+              ref={restartButtonRef}
+              type="button"
+              onClick={resetGame}
+              style={{
+                marginTop: '6px',
+                padding: '10px 24px',
+                minHeight: '44px',
+                borderRadius: '6px',
+                border: '2px solid #2A2A2A',
+                backgroundColor: '#15868F',
+                color: '#FFFFFF',
+                fontWeight: 800,
+                fontSize: '14px',
+                letterSpacing: '0.04em',
+                cursor: 'pointer',
+                boxShadow: '3px 3px 0px 0px #2A2A2A',
+                transition: 'background-color 0.15s ease, transform 0.1s ease',
+              }}
+              className="active:scale-95"
+            >
+              PLAY AGAIN
+            </button>
+          </div>
+        )}
+
+        {/* Confetti Explosion Burst on Victory (like in poker dice game) */}
+        <ConfettiBurst active={hudState.status === 'won'} count={140} durationMs={4500} />
+
+        {/* 5. Crashed Screen Modal */}
+        {hudState.status === 'crashed' && (
           <div
             data-testid="timemachine-mission-status"
             style={{
@@ -543,9 +1027,7 @@ export function Timemachine({
               transform: 'translate(-50%, -50%)',
               zIndex: 40,
               backgroundColor: 'rgba(2, 6, 23, 0.92)',
-              border: `2px solid ${
-                hudState.status === 'landed' ? '#10B981' : '#EF4444'
-              }`,
+              border: 'none',
               borderRadius: '8px',
               padding: '20px 28px',
               display: 'flex',
@@ -560,22 +1042,23 @@ export function Timemachine({
             <h2
               style={{
                 margin: 0,
-                fontSize: '18px',
+                fontSize: '16px',
                 fontWeight: 800,
-                letterSpacing: '0.06em',
-                color: hudState.status === 'landed' ? '#34D399' : '#F87171',
+                letterSpacing: '0.04em',
+                color: '#F87171',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                maxWidth: '340px',
+                lineHeight: 1.35,
               }}
             >
-              {hudState.status === 'landed'
-                ? 'TOUCHDOWN CONFIRMED'
-                : 'HULL BREACH // IMPACT'}
+              <WarningIcon size={20} color="#F87171" />
+              <span>Land on the pad to the right before your fuel runs out</span>
             </h2>
-            <p style={{ margin: 0, fontSize: '13px', color: '#CBD5E1', maxWidth: '300px' }}>
-              {hudState.status === 'landed'
-                ? 'Safe landing on the lunar regolith. Modular time displacement sequence initiated.'
-                : 'Descent speed exceeded safe threshold. The time capsule sustained critical structural failure.'}
-            </p>
             <button
+              ref={restartButtonRef}
               type="button"
               onClick={resetGame}
               style={{
@@ -584,7 +1067,7 @@ export function Timemachine({
                 minHeight: '44px',
                 borderRadius: '6px',
                 border: '2px solid #2A2A2A',
-                backgroundColor: hudState.status === 'landed' ? '#10B981' : '#EF4444',
+                backgroundColor: '#EF4444',
                 color: '#FFFFFF',
                 fontWeight: 700,
                 fontSize: '13px',
@@ -592,13 +1075,13 @@ export function Timemachine({
                 boxShadow: '2px 2px 0px 0px #2A2A2A',
               }}
             >
-              {hudState.status === 'landed' ? 'RELAUNCH CAPSULE' : 'RETRY MISSION'}
+              Restart
             </button>
           </div>
         )}
 
-        {/* 5. Minimalist 3-Button On-Screen Control Cluster (Left, Spacebar, Right in single row) */}
-        {interactive && (
+        {/* 5. Minimalist On-Screen Control Cluster (Centered Fuel Gauge directly above 3-Button cluster) */}
+        {interactive && hudState.status === 'flying' && (
           <div
             style={{
               position: 'absolute',
@@ -608,22 +1091,79 @@ export function Timemachine({
               zIndex: 35,
               pointerEvents: 'auto',
               display: 'flex',
-              flexDirection: 'row',
-              justifyContent: 'center',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '10px',
               width: 'auto',
               maxWidth: 'calc(100% - 32px)',
             }}
           >
+            {/* Centered Fuel Tank Gauge directly above buttons */}
+            <div
+              data-testid="timemachine-telemetry-hud"
+              aria-label="Fuel Gauge"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                backgroundColor: 'rgba(4, 7, 14, 0.82)',
+                backdropFilter: 'blur(6px)',
+                padding: '6px 14px',
+                borderRadius: '6px',
+                border: '1.5px solid rgba(255, 255, 255, 0.18)',
+                color: '#FFFFFF',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.5)',
+              }}
+            >
+              <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em' }}>
+                FUEL
+              </span>
+              <div
+                style={{
+                  width: '96px',
+                  height: '10px',
+                  backgroundColor: '#1E293B',
+                  borderRadius: '3px',
+                  overflow: 'hidden',
+                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                }}
+              >
+                <div
+                  style={{
+                    width: `${fuelPercent}%`,
+                    height: '100%',
+                    backgroundColor:
+                      fuelPercent > 45
+                        ? '#10B981'
+                        : fuelPercent > 18
+                        ? '#F59E0B'
+                        : '#EF4444',
+                    transition: 'width 0.1s linear, background-color 0.2s ease',
+                  }}
+                />
+              </div>
+              <span
+                style={{
+                  fontSize: '11px',
+                  fontWeight: 800,
+                  color: isLowFuel ? '#F87171' : '#F1F5F9',
+                  minWidth: '32px',
+                }}
+              >
+                {fuelPercent}%
+              </span>
+            </div>
+
             <TimemachineControls
               controls={controls}
               onControlChange={handleControlChange}
               fuel={hudState.fuel}
-              disabled={hudState.status !== 'flying'}
+              disabled={false}
             />
           </div>
         )}
 
-        {/* 6. Accessible SEO Layer */}
+        {/* 7. Accessible SEO Layer */}
         {children && (
           <div
             data-testid="timemachine-seo-content"
