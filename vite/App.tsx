@@ -41,6 +41,13 @@ export default function App() {
     return <ExamplesPage onNavigate={navigate} />;
   }
 
-  // Default studio view with Flash movie under active development (timemachine)
-  return <LandingPage onNavigate={navigate} movie="timemachine" />;
+  // Route-based movie slug or default to Battletank under active development
+  const pathSlug = currentPath.replace(/^\/+|\/+$/g, '');
+  const movieFromRoute =
+    pathSlug && pathSlug !== 'examples' && pathSlug !== 'sounds' && pathSlug !== 'soundboard'
+      ? pathSlug
+      : 'battletank';
+
+  // Default studio view with Flash movie under active development (battletank)
+  return <LandingPage onNavigate={navigate} movie={movieFromRoute} />;
 }

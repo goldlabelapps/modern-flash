@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, type CSSProperties, type PointerEvent } from 'react';
+import { useState, useEffect, useCallback, useRef, type CSSProperties, type PointerEvent } from 'react';
 
 export type DirectionKey = 'up' | 'down' | 'left' | 'right' | 'thrust';
 
@@ -19,16 +19,33 @@ export interface TimemachineControlsProps {
   style?: CSSProperties;
 }
 
-function ArrowUpIcon({ className }: { className?: string }) {
+function ArrowUpIcon({
+  size = 18,
+  className,
+  style,
+}: {
+  size?: number;
+  className?: string;
+  style?: CSSProperties;
+}) {
   return (
     <svg
       viewBox="0 0 24 24"
+      width={size}
+      height={size}
       fill="none"
       stroke="currentColor"
       strokeWidth="2.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={{
+        width: `${size}px`,
+        height: `${size}px`,
+        flexShrink: 0,
+        display: 'inline-block',
+        ...style,
+      }}
       aria-hidden="true"
     >
       <line x1="12" y1="19" x2="12" y2="5" />
@@ -37,16 +54,33 @@ function ArrowUpIcon({ className }: { className?: string }) {
   );
 }
 
-function ArrowLeftIcon({ className }: { className?: string }) {
+function ArrowLeftIcon({
+  size = 18,
+  className,
+  style,
+}: {
+  size?: number;
+  className?: string;
+  style?: CSSProperties;
+}) {
   return (
     <svg
       viewBox="0 0 24 24"
+      width={size}
+      height={size}
       fill="none"
       stroke="currentColor"
       strokeWidth="2.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={{
+        width: `${size}px`,
+        height: `${size}px`,
+        flexShrink: 0,
+        display: 'inline-block',
+        ...style,
+      }}
       aria-hidden="true"
     >
       <line x1="19" y1="12" x2="5" y2="12" />
@@ -55,16 +89,33 @@ function ArrowLeftIcon({ className }: { className?: string }) {
   );
 }
 
-function ArrowRightIcon({ className }: { className?: string }) {
+function ArrowRightIcon({
+  size = 18,
+  className,
+  style,
+}: {
+  size?: number;
+  className?: string;
+  style?: CSSProperties;
+}) {
   return (
     <svg
       viewBox="0 0 24 24"
+      width={size}
+      height={size}
       fill="none"
       stroke="currentColor"
       strokeWidth="2.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      style={{
+        width: `${size}px`,
+        height: `${size}px`,
+        flexShrink: 0,
+        display: 'inline-block',
+        ...style,
+      }}
       aria-hidden="true"
     >
       <line x1="5" y1="12" x2="19" y2="12" />
@@ -100,22 +151,25 @@ export function TimemachineControls({
   });
 
   const activeControls = externalControls ?? internalControls;
+  const controlsRef = useRef<ControlState>(activeControls);
+  controlsRef.current = activeControls;
 
   const updateControl = useCallback(
     (key: 'left' | 'right' | 'thrust', active: boolean) => {
       if (disabled) return;
-      setInternalControls((prev) => {
-        if (prev[key] === active) return prev;
-        const next: ControlState = {
-          ...prev,
-          [key]: active,
-          up: key === 'thrust' ? active : prev.up,
-        };
-        if (onControlChange) {
-          onControlChange(next);
-        }
-        return next;
-      });
+      const current = controlsRef.current;
+      if (current[key] === active) return;
+
+      const next: ControlState = {
+        ...current,
+        [key]: active,
+        up: key === 'thrust' ? active : current.up,
+      };
+
+      setInternalControls(next);
+      if (onControlChange) {
+        onControlChange(next);
+      }
     },
     [disabled, onControlChange]
   );
@@ -193,8 +247,13 @@ export function TimemachineControls({
     };
   }, [disabled, updateControl]);
 
+  const [hoveredKey, setHoveredKey] = useState<'left' | 'right' | 'thrust' | null>(null);
+
   // Pointer event handlers for click-and-hold touch / mouse activation
   const createPointerHandlers = (key: 'left' | 'right' | 'thrust') => ({
+    onPointerEnter: () => {
+      if (!disabled) setHoveredKey(key);
+    },
     onPointerDown: (e: PointerEvent) => {
       e.preventDefault();
       if (typeof (e.currentTarget as HTMLElement).setPointerCapture === 'function') {
@@ -216,13 +275,22 @@ export function TimemachineControls({
       }
       updateControl(key, false);
     },
-    onPointerCancel: () => updateControl(key, false),
-    onPointerLeave: () => updateControl(key, false),
+    onPointerCancel: () => {
+      setHoveredKey(null);
+      updateControl(key, false);
+    },
+    onPointerLeave: () => {
+      setHoveredKey(null);
+      updateControl(key, false);
+    },
   });
 
   const isLeftActive = activeControls.left;
   const isRightActive = activeControls.right;
   const isThrustActive = activeControls.thrust || (activeControls.up ?? false);
+  const isLeftHighlighted = isLeftActive || hoveredKey === 'left';
+  const isRightHighlighted = isRightActive || hoveredKey === 'right';
+  const isThrustHighlighted = isThrustActive || hoveredKey === 'thrust';
   const isOutOfFuel = fuel <= 0;
 
   return (
@@ -249,7 +317,7 @@ export function TimemachineControls({
         aria-label="Accelerate Left"
         data-testid="control-btn-left"
         data-active={isLeftActive}
-        disabled={disabled}
+        disabled={disabled || isOutOfFuel}
         style={{
           width: '56px',
           height: '48px',
@@ -262,18 +330,23 @@ export function TimemachineControls({
           gap: '2px',
           borderRadius: '6px',
           border: '2px solid #2A2A2A',
-          backgroundColor: isLeftActive ? '#15868F' : '#FFFFFF',
-          color: isLeftActive ? '#FFFFFF' : '#111827',
+          backgroundColor: isOutOfFuel
+            ? '#E2E8F0'
+            : isLeftHighlighted
+            ? '#F59E0B'
+            : '#FFFFFF',
+          color: isOutOfFuel ? '#94A3B8' : isLeftHighlighted ? '#000000' : '#111827',
           boxShadow: isLeftActive ? '0px 0px 0px 0px #2A2A2A' : '3px 3px 0px 0px #2A2A2A',
           transform: isLeftActive ? 'translate(2px, 2px)' : 'translate(0px, 0px)',
           transition: 'transform 0.06s ease, box-shadow 0.06s ease, background-color 0.06s ease',
-          cursor: disabled ? 'not-allowed' : 'pointer',
+          cursor: disabled || isOutOfFuel ? 'not-allowed' : 'pointer',
           outline: 'none',
           flexShrink: 0,
+          opacity: isOutOfFuel ? 0.7 : 1,
         }}
         {...createPointerHandlers('left')}
       >
-        <ArrowLeftIcon className="w-5 h-5 stroke-[2.5]" />
+        <ArrowLeftIcon size={18} />
         <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.05em' }}>LEFT</span>
       </button>
 
@@ -283,7 +356,7 @@ export function TimemachineControls({
         aria-label="Vertical Thrust"
         data-testid="control-btn-thrust"
         data-active={isThrustActive}
-        disabled={disabled}
+        disabled={disabled || isOutOfFuel}
         style={{
           height: '48px',
           minHeight: '44px',
@@ -296,22 +369,23 @@ export function TimemachineControls({
           gap: '8px',
           borderRadius: '6px',
           border: '2px solid #2A2A2A',
-          backgroundColor: isThrustActive
-            ? isOutOfFuel
-              ? '#DC2626'
-              : '#F59E0B'
+          backgroundColor: isOutOfFuel
+            ? '#E2E8F0'
+            : isThrustHighlighted
+            ? '#F59E0B'
             : '#FFFFFF',
-          color: isThrustActive ? '#000000' : '#111827',
+          color: isOutOfFuel ? '#94A3B8' : isThrustHighlighted ? '#000000' : '#111827',
           boxShadow: isThrustActive ? '0px 0px 0px 0px #2A2A2A' : '3px 3px 0px 0px #2A2A2A',
           transform: isThrustActive ? 'translate(2px, 2px)' : 'translate(0px, 0px)',
           transition: 'transform 0.06s ease, box-shadow 0.06s ease, background-color 0.06s ease',
-          cursor: disabled ? 'not-allowed' : 'pointer',
+          cursor: disabled || isOutOfFuel ? 'not-allowed' : 'pointer',
           outline: 'none',
           flexShrink: 0,
+          opacity: isOutOfFuel ? 0.7 : 1,
         }}
         {...createPointerHandlers('thrust')}
       >
-        <ArrowUpIcon className="w-4 h-4 stroke-[2.5] flex-shrink-0" />
+        <ArrowUpIcon size={18} />
         <span style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.08em' }}>
           {isOutOfFuel ? 'NO FUEL' : 'THRUST'}
         </span>
@@ -323,8 +397,12 @@ export function TimemachineControls({
             padding: '2px 8px',
             borderRadius: '4px',
             border: '1.5px solid #2A2A2A',
-            backgroundColor: isThrustActive ? 'rgba(0, 0, 0, 0.15)' : '#F1F5F9',
-            color: isThrustActive ? 'inherit' : '#334155',
+            backgroundColor: isOutOfFuel
+              ? 'rgba(0, 0, 0, 0.08)'
+              : isThrustHighlighted
+              ? 'rgba(0, 0, 0, 0.15)'
+              : '#F1F5F9',
+            color: isOutOfFuel ? '#94A3B8' : isThrustHighlighted ? 'inherit' : '#334155',
           }}
         >
           SPACE
@@ -337,7 +415,7 @@ export function TimemachineControls({
         aria-label="Accelerate Right"
         data-testid="control-btn-right"
         data-active={isRightActive}
-        disabled={disabled}
+        disabled={disabled || isOutOfFuel}
         style={{
           width: '56px',
           height: '48px',
@@ -350,18 +428,23 @@ export function TimemachineControls({
           gap: '2px',
           borderRadius: '6px',
           border: '2px solid #2A2A2A',
-          backgroundColor: isRightActive ? '#15868F' : '#FFFFFF',
-          color: isRightActive ? '#FFFFFF' : '#111827',
+          backgroundColor: isOutOfFuel
+            ? '#E2E8F0'
+            : isRightHighlighted
+            ? '#F59E0B'
+            : '#FFFFFF',
+          color: isOutOfFuel ? '#94A3B8' : isRightHighlighted ? '#000000' : '#111827',
           boxShadow: isRightActive ? '0px 0px 0px 0px #2A2A2A' : '3px 3px 0px 0px #2A2A2A',
           transform: isRightActive ? 'translate(2px, 2px)' : 'translate(0px, 0px)',
           transition: 'transform 0.06s ease, box-shadow 0.06s ease, background-color 0.06s ease',
-          cursor: disabled ? 'not-allowed' : 'pointer',
+          cursor: disabled || isOutOfFuel ? 'not-allowed' : 'pointer',
           outline: 'none',
           flexShrink: 0,
+          opacity: isOutOfFuel ? 0.7 : 1,
         }}
         {...createPointerHandlers('right')}
       >
-        <ArrowRightIcon className="w-5 h-5 stroke-[2.5]" />
+        <ArrowRightIcon size={18} />
         <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.05em' }}>RIGHT</span>
       </button>
     </nav>

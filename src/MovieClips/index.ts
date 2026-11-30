@@ -13,4 +13,5 @@ export * from './SoundFX';
 export * from './Ident';
 export * from './Govmint';
 export * from './Timemachine';
+export * from './Battletank';
 

@@ -16,6 +16,7 @@ import { SoundFX } from './MovieClips/SoundFX';
 import { Ident } from './MovieClips/Ident';
 import { Govmint } from './MovieClips/Govmint';
 import { Timemachine } from './MovieClips/Timemachine';
+import { Battletank } from './MovieClips/Battletank';
 import { getActionScript, corkScrew } from './ActionScript';
 import type { FlashHandle, FlashProps, PromptSceneElement } from './types';
 
@@ -230,6 +231,18 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
             />
           </div>
         );
+      case 'battletank':
+      case 'Battletank':
+        return (
+          <div key={el.id} data-element-id={el.id} style={{ width: '100%', height: '100%', position: 'relative' }}>
+            <Battletank
+              loop={loop}
+              autoPlay={autoPlay}
+              speed={speed}
+              onComplete={onComplete}
+            />
+          </div>
+        );
       default:
         return null;
     }
@@ -317,6 +330,16 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
             onDark={onDark}
             inverted={inverted}
             tone={tone}
+          />
+        );
+      case 'battletank':
+      case 'Battletank':
+        return (
+          <Battletank
+            loop={loop}
+            autoPlay={autoPlay}
+            speed={speed}
+            onComplete={onComplete}
           />
         );
       case 'flash-story':

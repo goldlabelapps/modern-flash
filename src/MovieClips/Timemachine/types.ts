@@ -37,6 +37,11 @@ export interface TimemachineColors {
    * Default: '#1E293B' (light mode) / '#EDF6F5' (dark mode).
    */
   puff?: string;
+  /**
+   * Lateral speed zoom streaks and windlines.
+   * Default: '#64748B' (light mode) / '#CDE4E4' (dark mode).
+   */
+  zoom?: string;
 }
 
 export type ResolvedTimemachineColors = Required<TimemachineColors>;
@@ -78,6 +83,7 @@ export const TIMEMACHINE_PALETTES: Record<TimemachineTheme, ResolvedTimemachineC
     accent: '#F4E92A',
     buttonAlt: '#FFFFFE',
     puff: '#1E293B',
+    zoom: '#64748B',
   },
   dark: {
     primary: '#FFFFFE',
@@ -87,6 +93,7 @@ export const TIMEMACHINE_PALETTES: Record<TimemachineTheme, ResolvedTimemachineC
     accent: '#F4E92A',
     buttonAlt: '#000000',
     puff: '#EDF6F5',
+    zoom: '#CDE4E4',
   },
 };
 
@@ -137,6 +144,7 @@ export function resolveTimemachineColors(
     if (opts.accent) overrides.accent = opts.accent;
     if (opts.buttonAlt) overrides.buttonAlt = opts.buttonAlt;
     if (opts.puff) overrides.puff = opts.puff;
+    if (opts.zoom) overrides.zoom = opts.zoom;
   }
 
   if (typeof colorsOverride === 'string') {
@@ -156,6 +164,7 @@ export function resolveTimemachineColors(
   const accent = overrides.accent ?? base.accent;
   const buttonAlt = overrides.buttonAlt ?? base.buttonAlt;
   const puff = overrides.puff ?? base.puff;
+  const zoom = overrides.zoom ?? base.zoom;
 
   return {
     primary,
@@ -165,5 +174,6 @@ export function resolveTimemachineColors(
     accent,
     buttonAlt,
     puff,
+    zoom,
   };
 }

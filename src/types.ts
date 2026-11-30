@@ -78,7 +78,9 @@ export type BuiltinMovie =
   | 'govmint'
   | 'Govmint'
   | 'timemachine'
-  | 'Timemachine';
+  | 'Timemachine'
+  | 'battletank'
+  | 'Battletank';
 
 export type { StarWarsProps, StarWarsProps as MacromediaProps } from './MovieClips/StarWars';
 export type { FlashStoryProps } from './MovieClips/FlashStory';
@@ -97,6 +99,7 @@ export type {
   ResolvedTimemachineColors,
   TimemachineThemeOptions,
 } from './MovieClips/Timemachine';
+export type { BattletankProps } from './MovieClips/Battletank';
 export type { HomeBtnProps } from './components/HomeBtn';
 
 /**
@@ -201,7 +204,9 @@ export interface PromptSceneElement {
     | 'flash-story'
     | 'story'
     | 'timemachine'
-    | 'Timemachine';
+    | 'Timemachine'
+    | 'battletank'
+    | 'Battletank';
   x?: number;
   y?: number;
   scale?: number;

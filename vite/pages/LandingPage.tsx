@@ -26,7 +26,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         return pathSlug;
       }
     }
-    return 'timemachine';
+    return 'battletank';
   })();
 
   // Close dialog on Escape key
@@ -119,7 +119,34 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         </div>
       </main>
 
-      {/* Horizontally Centred Floating Action Button (FAB) Toggle hidden for cinematic cut screen */}
+      {/* Studio FAB Trigger */}
+      <button
+        onClick={() => setIsDialogOpen(true)}
+        aria-label="Open Studio Menu"
+        style={{
+          position: 'fixed',
+          bottom: 12,
+          right: 12,
+          zIndex: 75,
+          background: '#0d1527',
+          color: '#38bdf8',
+          border: '2px solid #2A2A2A',
+          boxShadow: '3px 3px 0px 0px #2A2A2A',
+          borderRadius: 6,
+          padding: '6px 12px',
+          fontSize: 11,
+          fontWeight: 800,
+          letterSpacing: '0.04em',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 6,
+        }}
+        className="active:scale-95"
+      >
+        <span>⚡</span>
+        <span>STUDIO</span>
+      </button>
 
       {/* Popover Dialog Backdrop */}
       {isDialogOpen && (
@@ -245,6 +272,58 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
             >
               ✕
             </button>
+          </div>
+
+          {/* Active Movie Selector */}
+          <div
+            style={{
+              background: '#070b14',
+              borderRadius: 8,
+              border: '1px solid #1e293b',
+              padding: '14px 16px',
+            }}
+          >
+            <div
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                color: '#64748b',
+                marginBottom: 10,
+              }}
+            >
+              Select Active Movie Clip
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+              {[
+                { id: 'battletank', label: 'Battletank 🛡️' },
+                { id: 'timemachine', label: 'Timemachine ⏳' },
+                { id: 'poker-dice', label: 'Poker Dice 🎲' },
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => {
+                    setIsDialogOpen(false);
+                    if (onNavigate) onNavigate(`/${m.id}`);
+                    else window.location.pathname = `/${m.id}`;
+                  }}
+                  style={{
+                    background: activeMovie === m.id ? '#15868F' : '#0f172a',
+                    color: activeMovie === m.id ? '#ffffff' : '#94a3b8',
+                    border: activeMovie === m.id ? '2px solid #2A2A2A' : '1px solid #1e293b',
+                    borderRadius: 6,
+                    padding: '8px 6px',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    textAlign: 'center',
+                  }}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Interactive Playback Controls */}

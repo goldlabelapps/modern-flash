@@ -5,6 +5,7 @@ import { parsePrompt } from '../../src/PromptEngine';
 import type { FlashHandle, PromptScene } from '../../src/types';
 
 const PRESET_PROMPTS = [
+  'Battletank: Turn-based 2-tank combat across divided battlefield with ballistic physics',
   'The Story of Flash: Iconic lightning bolt vector animation',
   'Flash Engine with 1990s starburst emblem and laser beam',
   'Deal Ace of Spades with a 3D flip on dark slate stage',

@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-import { resolveTimemachineColors, type TimemachineColors, type ResolvedTimemachineColors } from './types';
+import {
+  resolveTimemachineColors,
+  type TimemachineColors,
+  type ResolvedTimemachineColors,
+} from './types';
 
 export interface ZapsMovieClipProps {
   playAnimationInTest?: boolean;
@@ -13,7 +17,6 @@ export interface ZapsMovieClipProps {
  * Features:
  * - High-voltage electrical lightning sparks around the antenna
  * - Crackling opacity flicker and scale jitter
- * - High-energy surge when active
  * - Dynamic color palette support (light / dark / custom vars)
  */
 export function ZapsMovieClip({
@@ -59,25 +62,13 @@ export function ZapsMovieClip({
       ref={zapsRef}
       id="zaps"
       data-testid="zaps-movie-clip"
-      transform="translate(184.928, 23.1097) rotate(-19) translate(-184.928, -23.1097)translate(165.2076, 5.7101)"
+      transform="translate(126.8324, 0)"
       fill={resolved.zap ?? resolved.primary}
       className="will-change-transform"
     >
-      <polyline
-        id="Fill-81"
-        data-testid="zap-ray-1"
-        points="25.9275154 28.5109495 21.9299285 13.0616453 16.8937264 17.3849229 11.175933 1.0612418 14.1835897 0 17.9702078 13.7226936 23.888151 9.32434589 26.625335 28.2987012 25.9275154 28.5109495"
-      />
-      <polyline
-        id="Fill-82"
-        data-testid="zap-ray-2"
-        points="32.3593568 28.671351 31.7589073 28.5347127 35.3291473 15.5184335 29.8060942 16.577515 32.4837742 2.19377312 35.1398164 2.679298 32.1375691 14.3410762 38.336804 13.5936163 32.3593568 28.671351"
-      />
-      <polyline
-        id="Fill-83"
-        data-testid="zap-ray-3"
-        points="20.9562267 33.37916 12.4038791 23.1977196 10.164365 28.252795 3.55271368e-15 18.0324694 1.88249016 16.1557187 9.66128572 25.1144357 12.5282966 19.6877906 21.4052114 32.9735658 20.9562267 33.37916"
-      />
+      <polyline id="Fill-81" data-testid="Fill-81" points="18.2269014 20.4352258 15.4166197 9.36193548 11.8761972 12.4606452 7.85661972 0.760645161 9.97098592 0 12.6329577 9.83574194 16.7932394 6.68322581 18.7174648 20.2830968 18.2269014 20.4352258" fillRule="nonzero" />
+      <polyline id="Fill-82" data-testid="Fill-82" points="22.7484507 20.5501935 22.326338 20.4522581 24.8361972 11.1228387 20.9535211 11.8819355 22.8359155 1.5723871 24.7030986 1.9203871 22.5925352 10.2789677 26.9505634 9.74322581 22.7484507 20.5501935" fillRule="nonzero" />
+      <polyline id="Fill-83" data-testid="Fill-83" points="14.7321127 23.9245161 8.71985915 16.6269677 7.14549296 20.2501935 0 12.9247742 1.32338028 11.5796129 6.79183099 18.0007742 8.80732394 14.1112258 15.0477465 23.6338065 14.7321127 23.9245161" fillRule="nonzero" />
     </g>
   );
 }
