@@ -17,7 +17,7 @@ export interface GovmintProps {
   badgeText?: string;
   /** Standard status label. Default: 'WCAG 2.2 AA Verified • Open Source'. */
   statusText?: string;
-  /** Call-to-action button label. Default: 'View Repository'. */
+  /** Call-to-action button label. Default: 'Repository'. */
   ctaLabel?: string;
   /** Call-to-action destination URL. Default: 'https://github.com/goldlabelapps/government-standard'. */
   href?: string;

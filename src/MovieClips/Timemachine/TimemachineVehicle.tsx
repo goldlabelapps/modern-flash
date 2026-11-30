@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { CogsMovieClip } from './CogsMovieClip';
 import { ClocksMovieClip } from './ClocksMovieClip';
 import { ZapsMovieClip } from './ZapsMovieClip';
+import { PuffsMovieClip } from './PuffsMovieClip';
 import {
   resolveTimemachineColors,
   type TimemachineTheme,
@@ -30,6 +31,12 @@ export interface TimemachineVehicleProps {
   inverted?: boolean;
   /** Literal graphic ink tone: 'light' (white line art) or 'dark' (black line art). */
   tone?: TimemachineTone;
+  /** Active state for bottom vertical thrust cloud (Space / Up / Touch Thrust). */
+  isThrusting?: boolean;
+  /** Active state for leftward steering puff (Left arrow / A / Touch Left). */
+  isSteeringLeft?: boolean;
+  /** Active state for rightward steering puff (Right arrow / D / Touch Right). */
+  isSteeringRight?: boolean;
 }
 
 /**
@@ -54,6 +61,9 @@ export function TimemachineVehicle({
   onDark,
   inverted,
   tone,
+  isThrusting = false,
+  isSteeringLeft = false,
+  isSteeringRight = false,
 }: TimemachineVehicleProps) {
   const resolved = resolveTimemachineColors({
     theme,
@@ -129,6 +139,7 @@ export function TimemachineVehicle({
           '--tm-secondary': resolved.secondary,
           '--tm-tertiary': resolved.tertiary,
           '--tm-zap': resolved.zap,
+          '--tm-puff': resolved.puff,
           '--tm-accent': resolved.accent,
           '--tm-button-alt': resolved.buttonAlt,
           ...style,
@@ -293,6 +304,15 @@ export function TimemachineVehicle({
 
       {/* 6. Zaps Layer (antenna crackling lightning discharge) */}
       <ZapsMovieClip playAnimationInTest={playAnimationInTest} colors={resolved} />
+
+      {/* 7. Puffs Layer (bottom vertical thrust cloud & lateral steering puffs) */}
+      <PuffsMovieClip
+        playAnimationInTest={playAnimationInTest}
+        colors={resolved}
+        isThrusting={isThrusting}
+        isSteeringLeft={isSteeringLeft}
+        isSteeringRight={isSteeringRight}
+      />
     </g>
   );
 }

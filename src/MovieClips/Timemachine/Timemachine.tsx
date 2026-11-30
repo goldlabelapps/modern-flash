@@ -123,6 +123,8 @@ export function Timemachine({
     status: 'flying' as 'flying' | 'landed' | 'crashed',
     worldScrollX: 0,
     isThrusting: false,
+    isSteeringLeft: false,
+    isSteeringRight: false,
     shipLeft: 50, // %
     shipTop: 35, // %
     rotation: 0,
@@ -175,6 +177,8 @@ export function Timemachine({
       status: 'flying',
       worldScrollX: 0,
       isThrusting: false,
+      isSteeringLeft: false,
+      isSteeringRight: false,
       shipLeft: 50,
       shipTop: 32,
       rotation: 0,
@@ -284,6 +288,8 @@ export function Timemachine({
         // 5. Update UI HUD State
         const altitude = Math.max(0, Math.round(groundY - p.shipY));
         const rotation = (p.sideVelocity / MAX_SIDE_VELOCITY) * 12;
+        const isSteeringLeft = Boolean(ctrl.left && p.status === 'flying');
+        const isSteeringRight = Boolean(ctrl.right && p.status === 'flying');
 
         setHudState({
           sideVelocity: Math.round(p.sideVelocity * 10) / 10,
@@ -293,6 +299,8 @@ export function Timemachine({
           status: p.status,
           worldScrollX: p.worldScrollX,
           isThrusting: thrusting,
+          isSteeringLeft,
+          isSteeringRight,
           shipLeft: (p.shipX / p.stageWidth) * 100,
           shipTop: (p.shipY / p.stageHeight) * 100,
           rotation,
@@ -509,7 +517,10 @@ export function Timemachine({
           >
             <g transform="translate(-40, -12)">
               <TimemachineVehicle
-                playAnimationInTest={playAnimationInTest || hudState.isThrusting}
+                playAnimationInTest={playAnimationInTest}
+                isThrusting={hudState.isThrusting}
+                isSteeringLeft={hudState.isSteeringLeft}
+                isSteeringRight={hudState.isSteeringRight}
                 theme={theme}
                 mode={mode}
                 colors={colors}
@@ -586,7 +597,7 @@ export function Timemachine({
           </div>
         )}
 
-        {/* 5. Minimalist 3-Button On-Screen Control Cluster (Left, Thrust, Right) */}
+        {/* 5. Minimalist 3-Button On-Screen Control Cluster (Left, Spacebar, Right in single row) */}
         {interactive && (
           <div
             style={{
@@ -596,6 +607,11 @@ export function Timemachine({
               transform: 'translateX(-50%)',
               zIndex: 35,
               pointerEvents: 'auto',
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'center',
+              width: 'auto',
+              maxWidth: 'calc(100% - 32px)',
             }}
           >
             <TimemachineControls

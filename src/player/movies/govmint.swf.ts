@@ -30,7 +30,7 @@ export const manifest: FlashMovieManifest = {
     fps: 60,
   },
   defaultProps: {
-    ctaLabel: 'View Repository',
+    ctaLabel: 'Repository',
     href: 'https://github.com/goldlabelapps/government-standard',
     target: '_blank',
     autoPlay: true,

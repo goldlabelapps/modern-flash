@@ -442,30 +442,48 @@ export function Moonscape({
         >
           <defs>
             <g id="lunar-surface-segment">
-              {/* Main Regolith Ground Horizon */}
+              {/* 1. Solid Regolith Ground Fill (Overlapped & Zero-Stroked to eliminate vertical seam line) */}
               <path
-                d="M0,32
-                   C120,18 220,48 340,34
-                   C460,20 560,50 680,28
-                   C780,12 880,44 960,24
-                   L1000,32
-                   L1000,120
-                   L0,120 Z"
+                d="M-4,32
+                   C40,32 120,18 220,44
+                   C280,48 340,34 400,26
+                   C460,18 540,50 640,42
+                   C720,32 780,14 850,22
+                   C910,28 960,32 1004,32
+                   L1004,140
+                   L-4,140 Z"
                 fill="#CBD5E1"
-                stroke="#000000"
-                strokeWidth="2.5"
+                stroke="none"
               />
 
-              {/* High-Albedo Crest Highlight along Lunar Ridge */}
+              {/* 2. Dark Horizon Line (Open path along top lunar ridge only - no vertical side strokes) */}
               <path
-                d="M0,33
-                   C120,19 220,49 340,35
-                   C460,21 560,51 680,29
-                   C780,13 880,45 960,25
-                   L1000,33"
+                d="M-4,32
+                   C40,32 120,18 220,44
+                   C280,48 340,34 400,26
+                   C460,18 540,50 640,42
+                   C720,32 780,14 850,22
+                   C910,28 960,32 1004,32"
+                fill="none"
+                stroke="#000000"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+
+              {/* 3. High-Albedo Crest Highlight along Lunar Ridge (Open path) */}
+              <path
+                d="M-4,33
+                   C40,33 120,19 220,45
+                   C280,49 340,35 400,27
+                   C460,19 540,51 640,43
+                   C720,33 780,15 850,23
+                   C910,29 960,33 1004,33"
                 fill="none"
                 stroke="#FFFFFE"
                 strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
 
               {/* Clean Vector Crater Silhouettes embedded directly into the single layer */}
@@ -501,10 +519,12 @@ export function Moonscape({
             </g>
           </defs>
 
-          {/* Parallax Ground Tiles */}
+          {/* Parallax Ground Tiles (Quadruple tiling guarantees zero gaps across any aspect ratio) */}
           <g transform={`translate(${groundParallaxOffset}, 0)`}>
+            <use href="#lunar-surface-segment" x="-1000" />
             <use href="#lunar-surface-segment" x="0" />
             <use href="#lunar-surface-segment" x="1000" />
+            <use href="#lunar-surface-segment" x="2000" />
           </g>
         </svg>
       </div>

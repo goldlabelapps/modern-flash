@@ -32,6 +32,11 @@ export interface TimemachineColors {
    * Default: '#FFFFFE' (light mode) / '#000000' (dark mode).
    */
   buttonAlt?: string;
+  /**
+   * Thrust exhaust smoke and directional steering puffs.
+   * Default: '#1E293B' (light mode) / '#EDF6F5' (dark mode).
+   */
+  puff?: string;
 }
 
 export type ResolvedTimemachineColors = Required<TimemachineColors>;
@@ -72,6 +77,7 @@ export const TIMEMACHINE_PALETTES: Record<TimemachineTheme, ResolvedTimemachineC
     zap: '#000000',
     accent: '#F4E92A',
     buttonAlt: '#FFFFFE',
+    puff: '#1E293B',
   },
   dark: {
     primary: '#FFFFFE',
@@ -80,6 +86,7 @@ export const TIMEMACHINE_PALETTES: Record<TimemachineTheme, ResolvedTimemachineC
     zap: '#FFFFFE',
     accent: '#F4E92A',
     buttonAlt: '#000000',
+    puff: '#EDF6F5',
   },
 };
 
@@ -129,6 +136,7 @@ export function resolveTimemachineColors(
     if (opts.zap) overrides.zap = opts.zap;
     if (opts.accent) overrides.accent = opts.accent;
     if (opts.buttonAlt) overrides.buttonAlt = opts.buttonAlt;
+    if (opts.puff) overrides.puff = opts.puff;
   }
 
   if (typeof colorsOverride === 'string') {
@@ -147,6 +155,7 @@ export function resolveTimemachineColors(
   const zap = overrides.zap ?? overrides.primary ?? base.zap;
   const accent = overrides.accent ?? base.accent;
   const buttonAlt = overrides.buttonAlt ?? base.buttonAlt;
+  const puff = overrides.puff ?? base.puff;
 
   return {
     primary,
@@ -155,5 +164,6 @@ export function resolveTimemachineColors(
     zap,
     accent,
     buttonAlt,
+    puff,
   };
 }

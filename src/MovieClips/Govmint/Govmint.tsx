@@ -13,7 +13,7 @@ import type { GovmintProps } from './types';
 export const Govmint: FC<GovmintProps> = ({
   width = '100%',
   height = '100%',
-  ctaLabel = 'View Repository',
+  ctaLabel = 'Repository',
   href = 'https://github.com/goldlabelapps/government-standard',
   target = '_blank',
   autoPlay = true,
@@ -24,26 +24,31 @@ export const Govmint: FC<GovmintProps> = ({
   style,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const crownRef = useRef<HTMLDivElement>(null);
-  const ctaRef = useRef<HTMLAnchorElement>(null);
-  const scanlineRef = useRef<HTMLDivElement>(null);
+  const crownWrapperRef = useRef<HTMLDivElement>(null);
+  const sheenRef = useRef<HTMLDivElement>(null);
+  const sheenBarRef = useRef<HTMLDivElement>(null);
+  const sparkleRef = useRef<SVGSVGElement>(null);
+  const ctaWrapperRef = useRef<HTMLDivElement>(null);
+  const ctaBtnRef = useRef<HTMLAnchorElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
-    const crown = crownRef.current;
-    const cta = ctaRef.current;
-    const scanline = scanlineRef.current;
+    const crownWrapper = crownWrapperRef.current;
+    const sheen = sheenRef.current;
+    const sheenBar = sheenBarRef.current;
+    const sparkle = sparkleRef.current;
+    const ctaWrapper = ctaWrapperRef.current;
 
-    if (!container || !crown || !cta) {
+    if (!container || !crownWrapper || !ctaWrapper) {
       return;
     }
 
     if (prefersReducedMotion()) {
-      gsap.set([crown, cta], { opacity: 1, scale: 1, y: 0 });
-      if (scanline) {
-        gsap.set(scanline, { opacity: 0 });
-      }
+      gsap.set(crownWrapper, { opacity: 1, scale: 1, y: 0, rotation: 0 });
+      gsap.set(ctaWrapper, { opacity: 1, scale: 1, y: 0 });
+      if (sheen) gsap.set(sheen, { opacity: 0 });
+      if (sparkle) gsap.set(sparkle, { opacity: 0 });
       onComplete?.();
       return;
     }
@@ -52,7 +57,7 @@ export const Govmint: FC<GovmintProps> = ({
     const tl = gsap.timeline({
       paused: !autoPlay,
       repeat: loop ? -1 : 0,
-      repeatDelay: 4.5,
+      repeatDelay: 2.5,
       onComplete: () => {
         onComplete?.();
       },
@@ -60,65 +65,170 @@ export const Govmint: FC<GovmintProps> = ({
 
     tl.timeScale(speed);
 
-    // Initial state
-    gsap.set(crown, { opacity: 0, scale: 0.72, y: -12 });
-    gsap.set(cta, { opacity: 0, scale: 0.95 });
-
-    if (scanline) {
-      gsap.set(scanline, { left: '-15%', opacity: 0 });
+    // Initial state: Crown drops straight into its bounce without delay; CTA held off-screen below
+    gsap.set(crownWrapper, {
+      opacity: 0,
+      scale: 1.45,
+      y: -36,
+      transformOrigin: '50% 85%',
+    });
+    gsap.set(ctaWrapper, {
+      opacity: 0,
+      y: 180,
+      scale: 0.92,
+    });
+    if (sheen) {
+      gsap.set(sheen, { opacity: 0 });
+    }
+    if (sheenBar) {
+      gsap.set(sheenBar, { xPercent: -220 });
+    }
+    if (sparkle) {
+      gsap.set(sparkle, { scale: 0, rotation: -45, opacity: 0 });
     }
 
-    // Sequence Choreography
-    tl.to(crown, {
+    // 1. Immediate entrance straight into the bounce (no delay, no pre-animation)
+    tl.to(crownWrapper, {
       opacity: 1,
       scale: 1,
       y: 0,
-      duration: 0.85,
-      ease: 'back.out(1.4)',
-    }).to(
-      cta,
-      {
-        opacity: 1,
-        scale: 1,
-        duration: 0.45,
-        ease: 'back.out(1.2)',
-      },
-      '-=0.25',
-    );
+      duration: 0.16,
+      ease: 'power2.in',
+    });
 
-    // Subtle scanline sweep across the viewport
-    if (scanline) {
+    // 2. The bounce impact: Squash on base
+    tl.to(crownWrapper, {
+      scaleX: 1.44,
+      scaleY: 0.62,
+      y: 10,
+      duration: 0.08,
+      ease: 'power2.out',
+    });
+
+    // 3. Elastic Rebound overshoot
+    tl.to(crownWrapper, {
+      scaleX: 0.88,
+      scaleY: 1.16,
+      y: -14,
+      duration: 0.16,
+      ease: 'power1.out',
+    });
+
+    // 4. Elastic settle to standard resting geometry
+    tl.to(crownWrapper, {
+      scaleX: 1,
+      scaleY: 1,
+      y: 0,
+      duration: 0.65,
+      ease: 'elastic.out(1.4, 0.28)',
+    });
+
+    // 5. Flash Sheen wipe diagonally across the crown
+    if (sheen && sheenBar) {
       tl.to(
-        scanline,
+        sheen,
         {
-          left: '115%',
-          opacity: 0.65,
-          duration: 1.4,
-          ease: 'power1.inOut',
+          opacity: 1,
+          duration: 0.04,
         },
-        '+=0.2',
-      ).to(
-        scanline,
-        {
-          opacity: 0,
-          duration: 0.2,
-        },
-        '-=0.2',
-      );
+        '-=0.35',
+      )
+        .to(
+          sheenBar,
+          {
+            xPercent: 320,
+            duration: 0.5,
+            ease: 'power2.inOut',
+          },
+          '<',
+        )
+        .to(
+          sheen,
+          {
+            opacity: 0,
+            duration: 0.08,
+          },
+          '-=0.08',
+        );
     }
 
-    // Idle pulse on crown heraldry
+    // 6. Vector sparkle star glints at the top cross of the crown
+    if (sparkle) {
+      tl.to(
+        sparkle,
+        {
+          opacity: 1,
+          scale: 1.35,
+          rotation: 45,
+          duration: 0.2,
+          ease: 'back.out(2)',
+        },
+        '-=0.22',
+      ).to(sparkle, {
+        opacity: 0,
+        scale: 0,
+        rotation: 90,
+        duration: 0.18,
+        ease: 'power2.in',
+      });
+    }
+
+    // 7. Crown floats upward into optical lockup position as the CTA launches in
     tl.to(
-      crown,
+      crownWrapper,
       {
-        scale: 1.04,
-        duration: 0.4,
-        yoyo: true,
-        repeat: 1,
-        ease: 'sine.inOut',
+        y: -6,
+        duration: 0.6,
+        ease: 'power2.out',
       },
-      '+=0.8',
+      '+=0.08',
     );
+
+    // 8. Repo CTA button launches in from off-screen below into center alignment
+    tl.to(
+      ctaWrapper,
+      {
+        y: 0,
+        opacity: 1,
+        scale: 1,
+        duration: 0.65,
+        ease: 'back.out(1.6)',
+      },
+      '<+=0.06',
+    );
+
+    // 9. Ambient floating loop for the crown while resting
+    tl.to(crownWrapper, {
+      y: -14,
+      duration: 1.8,
+      yoyo: true,
+      repeat: 1,
+      ease: 'sine.inOut',
+    });
+
+    // 10. Clean exit transition before loop restart if looping
+    if (loop) {
+      tl.to(
+        ctaWrapper,
+        {
+          y: 180,
+          opacity: 0,
+          duration: 0.42,
+          ease: 'power2.in',
+        },
+        '+=3.2',
+      );
+      tl.to(
+        crownWrapper,
+        {
+          scale: 0.72,
+          opacity: 0,
+          duration: 0.38,
+          ease: 'power2.in',
+        },
+        '<+=0.08',
+      );
+    }
 
     timelineRef.current = tl;
 
@@ -141,10 +251,11 @@ export const Govmint: FC<GovmintProps> = ({
     border: 'none',
     boxShadow: 'none',
     display: 'flex',
+    flexDirection: 'column',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '1.5rem 3rem',
-    gap: '1.5rem',
+    justifyContent: 'center',
+    padding: '1.5rem',
+    gap: '1.25rem',
     ...style,
   };
 
@@ -169,38 +280,95 @@ export const Govmint: FC<GovmintProps> = ({
         aria-hidden="true"
       />
 
-      {/* GSAP Ambient scanline bar */}
+      {/* Heraldic Crown Center-Stage Lockup */}
       <div
-        ref={scanlineRef}
+        ref={crownWrapperRef}
         style={{
-          position: 'absolute',
-          top: 0,
-          bottom: 0,
-          width: '60px',
-          background: 'linear-gradient(90deg, transparent 0%, rgba(29, 112, 184, 0.12) 50%, transparent 100%)',
-          pointerEvents: 'none',
-          zIndex: 2,
+          position: 'relative',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 3,
+          flexShrink: 0,
+          willChange: 'transform, opacity',
         }}
-        aria-hidden="true"
-      />
+      >
+        {/* Heraldic Crown SVG */}
+        <Crown size={92} color="#1D70B8" />
 
-      {/* Heraldic Crown */}
-      <div ref={crownRef} style={{ zIndex: 3, flexShrink: 0 }}>
-        <Crown size={88} color="#1D70B8" />
+        {/* Flash Vector Sheen Sweep Band */}
+        <div
+          ref={sheenRef}
+          style={{
+            position: 'absolute',
+            inset: '-10% -20%',
+            overflow: 'hidden',
+            pointerEvents: 'none',
+            opacity: 0,
+            mixBlendMode: 'screen',
+          }}
+          aria-hidden="true"
+        >
+          <div
+            ref={sheenBarRef}
+            style={{
+              position: 'absolute',
+              top: '-50%',
+              left: '-50%',
+              width: '45%',
+              height: '200%',
+              background: 'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%)',
+              transform: 'rotate(25deg)',
+            }}
+          />
+        </div>
+
+        {/* Flash 4-pointed vector sparkle star on crown cross */}
+        <svg
+          ref={sparkleRef}
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="#005EA5"
+          style={{
+            position: 'absolute',
+            top: '-6px',
+            left: '50%',
+            marginLeft: '-12px',
+            pointerEvents: 'none',
+            opacity: 0,
+            transformOrigin: '50% 50%',
+          }}
+          aria-hidden="true"
+        >
+          <path d="M12 0 C12 7 12 7 19 12 C12 17 12 17 12 24 C12 17 12 17 5 12 C12 7 12 7 12 0 Z" />
+          <circle cx="12" cy="12" r="2.5" fill="#FFFFFF" />
+        </svg>
       </div>
 
-      {/* Action CTA */}
-      <div style={{ zIndex: 3, flexShrink: 0 }}>
+      {/* Action CTA Wrapper: Kept off-screen initially, launched in center below crown */}
+      <div
+        ref={ctaWrapperRef}
+        style={{
+          zIndex: 3,
+          flexShrink: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          willChange: 'transform, opacity',
+        }}
+      >
         <a
-          ref={ctaRef}
+          ref={ctaBtnRef}
           href={href}
           target={target}
           rel={target === '_blank' ? 'noopener noreferrer' : undefined}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '0.6rem',
-            padding: '0.75rem 1.35rem',
+            gap: '0.65rem',
+            padding: '0.8rem 1.6rem',
+            minHeight: '44px',
             backgroundColor: '#00703C',
             color: '#FFFFFF',
             fontSize: '1rem',
@@ -208,15 +376,28 @@ export const Govmint: FC<GovmintProps> = ({
             textDecoration: 'none',
             borderRadius: '2px',
             border: 'none',
-            boxShadow: '0 2px 0 #002D18',
+            boxShadow: '0 3px 0 #002D18',
             cursor: 'pointer',
-            transition: 'background-color 0.15s ease',
+            transformOrigin: 'center center',
+            transition: 'transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease',
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.backgroundColor = '#005A30';
+            e.currentTarget.style.transform = 'scale(1.03) translateY(-1px)';
+            e.currentTarget.style.boxShadow = '0 4px 0 #002D18';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.backgroundColor = '#00703C';
+            e.currentTarget.style.transform = 'scale(1) translateY(0)';
+            e.currentTarget.style.boxShadow = '0 3px 0 #002D18';
+          }}
+          onMouseDown={(e) => {
+            e.currentTarget.style.transform = 'scale(0.97) translateY(2px)';
+            e.currentTarget.style.boxShadow = '0 1px 0 #002D18';
+          }}
+          onMouseUp={(e) => {
+            e.currentTarget.style.transform = 'scale(1.03) translateY(-1px)';
+            e.currentTarget.style.boxShadow = '0 4px 0 #002D18';
           }}
         >
           <svg

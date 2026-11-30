@@ -5,5 +5,6 @@ export * from './TimemachineClouds';
 export * from './ClocksMovieClip';
 export * from './CogsMovieClip';
 export * from './ZapsMovieClip';
+export * from './PuffsMovieClip';
 export * from './Moonscape';
 export * from './types';

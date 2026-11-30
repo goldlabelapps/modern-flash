@@ -229,14 +229,21 @@ export function TimemachineControls({
     <nav
       aria-label="Timemachine 3-button controls"
       data-testid="timemachine-controls"
-      className={`inline-flex items-center justify-center gap-3 select-none touch-none ${className}`.trim()}
+      className={`inline-flex flex-row items-center justify-center flex-nowrap select-none touch-none ${className}`.trim()}
       style={{
         userSelect: 'none',
         touchAction: 'none',
+        display: 'flex',
+        flexDirection: 'row',
+        flexWrap: 'nowrap',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '10px',
+        maxWidth: '100%',
         ...style,
       }}
     >
-      {/* 1. Left Button */}
+      {/* 1. Left Key */}
       <button
         type="button"
         aria-label="Accelerate Left"
@@ -244,7 +251,7 @@ export function TimemachineControls({
         data-active={isLeftActive}
         disabled={disabled}
         style={{
-          width: '52px',
+          width: '56px',
           height: '48px',
           minWidth: '44px',
           minHeight: '44px',
@@ -252,6 +259,7 @@ export function TimemachineControls({
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
+          gap: '2px',
           borderRadius: '6px',
           border: '2px solid #2A2A2A',
           backgroundColor: isLeftActive ? '#15868F' : '#FFFFFF',
@@ -261,14 +269,15 @@ export function TimemachineControls({
           transition: 'transform 0.06s ease, box-shadow 0.06s ease, background-color 0.06s ease',
           cursor: disabled ? 'not-allowed' : 'pointer',
           outline: 'none',
+          flexShrink: 0,
         }}
         {...createPointerHandlers('left')}
       >
         <ArrowLeftIcon className="w-5 h-5 stroke-[2.5]" />
-        <span style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '0.05em' }}>LEFT</span>
+        <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.05em' }}>LEFT</span>
       </button>
 
-      {/* 2. Centre Spacebar / Thrust Button */}
+      {/* 2. Centre Spacebar / Thrust Key (Elongated Keycap in Middle) */}
       <button
         type="button"
         aria-label="Vertical Thrust"
@@ -278,12 +287,13 @@ export function TimemachineControls({
         style={{
           height: '48px',
           minHeight: '44px',
-          minWidth: '124px',
+          width: 'clamp(180px, 36vw, 260px)',
+          minWidth: '180px',
           padding: '0 16px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '6px',
+          gap: '8px',
           borderRadius: '6px',
           border: '2px solid #2A2A2A',
           backgroundColor: isThrustActive
@@ -297,21 +307,31 @@ export function TimemachineControls({
           transition: 'transform 0.06s ease, box-shadow 0.06s ease, background-color 0.06s ease',
           cursor: disabled ? 'not-allowed' : 'pointer',
           outline: 'none',
+          flexShrink: 0,
         }}
         {...createPointerHandlers('thrust')}
       >
-        <ArrowUpIcon className="w-5 h-5 stroke-[2.5]" />
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.1 }}>
-          <span style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.08em' }}>
-            {isOutOfFuel ? 'NO FUEL' : 'THRUST'}
-          </span>
-          <span style={{ fontSize: '8px', fontWeight: 600, opacity: 0.8, letterSpacing: '0.04em' }}>
-            SPACEBAR
-          </span>
-        </div>
+        <ArrowUpIcon className="w-4 h-4 stroke-[2.5] flex-shrink-0" />
+        <span style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.08em' }}>
+          {isOutOfFuel ? 'NO FUEL' : 'THRUST'}
+        </span>
+        <span
+          style={{
+            fontSize: '9px',
+            fontWeight: 700,
+            letterSpacing: '0.06em',
+            padding: '2px 8px',
+            borderRadius: '4px',
+            border: '1.5px solid #2A2A2A',
+            backgroundColor: isThrustActive ? 'rgba(0, 0, 0, 0.15)' : '#F1F5F9',
+            color: isThrustActive ? 'inherit' : '#334155',
+          }}
+        >
+          SPACE
+        </span>
       </button>
 
-      {/* 3. Right Button */}
+      {/* 3. Right Key */}
       <button
         type="button"
         aria-label="Accelerate Right"
@@ -319,7 +339,7 @@ export function TimemachineControls({
         data-active={isRightActive}
         disabled={disabled}
         style={{
-          width: '52px',
+          width: '56px',
           height: '48px',
           minWidth: '44px',
           minHeight: '44px',
@@ -327,6 +347,7 @@ export function TimemachineControls({
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
+          gap: '2px',
           borderRadius: '6px',
           border: '2px solid #2A2A2A',
           backgroundColor: isRightActive ? '#15868F' : '#FFFFFF',
@@ -336,11 +357,12 @@ export function TimemachineControls({
           transition: 'transform 0.06s ease, box-shadow 0.06s ease, background-color 0.06s ease',
           cursor: disabled ? 'not-allowed' : 'pointer',
           outline: 'none',
+          flexShrink: 0,
         }}
         {...createPointerHandlers('right')}
       >
         <ArrowRightIcon className="w-5 h-5 stroke-[2.5]" />
-        <span style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '0.05em' }}>RIGHT</span>
+        <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.05em' }}>RIGHT</span>
       </button>
     </nav>
   );
