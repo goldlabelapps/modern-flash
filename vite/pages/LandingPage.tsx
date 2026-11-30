@@ -295,8 +295,9 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
             >
               Select Active Movie Clip
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
               {[
+                { id: 'goldlabel', label: 'Goldlabel° ✨' },
                 { id: 'battletank', label: 'Battletank 🛡️' },
                 { id: 'timemachine', label: 'Time Machine ⏳' },
                 { id: 'poker-dice', label: 'Poker Dice 🎲' },
