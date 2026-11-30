@@ -9,6 +9,10 @@ export interface GovmintProps {
   headline?: string;
   /** Supporting portal tagline. Default: 'Architectural specification and open-source standards powering this site.'. */
   tagline?: string;
+  /** Agent status text displayed above the headline. Default: 'Implementing government standards'. */
+  agentMessage?: string;
+  /** Backward-compatible alias for agentMessage. */
+  agentText?: string;
   /** Security / classification badge text. Default: 'OPEN SPECIFICATION'. */
   badgeText?: string;
   /** Standard status label. Default: 'WCAG 2.2 AA Verified • Open Source'. */

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type FC } from 'react';
 import { gsap } from 'gsap';
 import { Crown } from './Crown';
+import { AgentText } from '../Typography';
 import { prefersReducedMotion } from '../../themes/apple/sproing';
 import type { GovmintProps } from './types';
 
@@ -15,8 +16,8 @@ export const Govmint: FC<GovmintProps> = ({
   height = '100%',
   headline = 'Government Standard',
   tagline = 'Architectural specification and open-source standards powering this site.',
-  badgeText = 'OPEN SPECIFICATION',
-  statusText = 'WCAG 2.2 AA Verified • Open Source',
+  agentMessage,
+  agentText,
   ctaLabel = 'View Repository',
   href = 'https://github.com/goldlabelapps/government-standard',
   target = '_blank',
@@ -232,47 +233,19 @@ export const Govmint: FC<GovmintProps> = ({
 
         {/* Text Block */}
         <div ref={textRef} style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', minWidth: 0 }}>
-          {/* Classification Pill */}
-          <div ref={badgeRef} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                backgroundColor: '#0B0C0C',
-                color: '#FFFFFF',
-                padding: '0.2rem 0.55rem',
-                borderRadius: '2px',
-                lineHeight: 1.2,
-              }}
-            >
-              <span
-                style={{
-                  width: '6px',
-                  height: '6px',
-                  borderRadius: '50%',
-                  backgroundColor: '#FFDD00',
-                  display: 'inline-block',
-                }}
-              />
-              {badgeText}
-            </span>
-
-            {statusText ? (
-              <span
-                style={{
-                  fontSize: '0.8rem',
-                  color: '#505A5F',
-                  letterSpacing: '0.04em',
-                }}
-              >
-                {statusText}
-              </span>
-            ) : null}
+          {/* Agent Text Telemetry */}
+          <div ref={badgeRef} style={{ display: 'flex', alignItems: 'center' }}>
+            <AgentText
+              title={agentMessage ?? agentText ?? 'Implementing government standards'}
+              mode="light"
+              sheen={false}
+              textColor="#505A5F"
+              fontSize="0.85rem"
+              fontFamily="inherit"
+              showCounter={false}
+              showChevron={false}
+              style={{ padding: 0 }}
+            />
           </div>
 
           {/* Headline */}

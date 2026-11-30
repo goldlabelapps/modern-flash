@@ -32,8 +32,7 @@ export const manifest: FlashMovieManifest = {
   defaultProps: {
     headline: 'Government Standard',
     tagline: 'Architectural specification and open-source standards powering this site.',
-    badgeText: 'OPEN SPECIFICATION',
-    statusText: 'WCAG 2.2 AA Verified • Open Source',
+    agentMessage: 'Implementing government standards',
     ctaLabel: 'View Repository',
     href: 'https://github.com/goldlabelapps/government-standard',
     target: '_blank',
