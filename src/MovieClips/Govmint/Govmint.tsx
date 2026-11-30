@@ -1,23 +1,18 @@
 import { useEffect, useRef, type CSSProperties, type FC } from 'react';
 import { gsap } from 'gsap';
 import { Crown } from './Crown';
-import { AgentText } from '../Typography';
 import { prefersReducedMotion } from '../../themes/apple/sproing';
 import type { GovmintProps } from './types';
 
 /**
  * Govmint Flash MovieClip
  *
- * Vector-orchestrated government clearance portal ident with Tudor Crown heraldry,
- * high-contrast GDS tokens, and GSAP timeline choreography.
+ * Vector-orchestrated government clearance portal banner with Tudor Crown heraldry
+ * and repository call to action.
  */
 export const Govmint: FC<GovmintProps> = ({
   width = '100%',
   height = '100%',
-  headline = 'Government Standard',
-  tagline = 'Architectural specification and open-source standards powering this site.',
-  agentMessage,
-  agentText,
   ctaLabel = 'View Repository',
   href = 'https://github.com/goldlabelapps/government-standard',
   target = '_blank',
@@ -30,8 +25,6 @@ export const Govmint: FC<GovmintProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const crownRef = useRef<HTMLDivElement>(null);
-  const badgeRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLAnchorElement>(null);
   const scanlineRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
@@ -39,17 +32,15 @@ export const Govmint: FC<GovmintProps> = ({
   useEffect(() => {
     const container = containerRef.current;
     const crown = crownRef.current;
-    const badge = badgeRef.current;
-    const text = textRef.current;
     const cta = ctaRef.current;
     const scanline = scanlineRef.current;
 
-    if (!container || !crown || !badge || !text || !cta) {
+    if (!container || !crown || !cta) {
       return;
     }
 
     if (prefersReducedMotion()) {
-      gsap.set([crown, badge, text, cta], { opacity: 1, scale: 1, y: 0 });
+      gsap.set([crown, cta], { opacity: 1, scale: 1, y: 0 });
       if (scanline) {
         gsap.set(scanline, { opacity: 0 });
       }
@@ -71,8 +62,6 @@ export const Govmint: FC<GovmintProps> = ({
 
     // Initial state
     gsap.set(crown, { opacity: 0, scale: 0.72, y: -12 });
-    gsap.set(badge, { opacity: 0, y: -8 });
-    gsap.set(text, { opacity: 0, y: 14 });
     gsap.set(cta, { opacity: 0, scale: 0.95 });
 
     if (scanline) {
@@ -86,37 +75,16 @@ export const Govmint: FC<GovmintProps> = ({
       y: 0,
       duration: 0.85,
       ease: 'back.out(1.4)',
-    })
-      .to(
-        badge,
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.45,
-          ease: 'power2.out',
-        },
-        '-=0.45',
-      )
-      .to(
-        text,
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.55,
-          ease: 'power2.out',
-        },
-        '-=0.35',
-      )
-      .to(
-        cta,
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 0.45,
-          ease: 'back.out(1.2)',
-        },
-        '-=0.25',
-      );
+    }).to(
+      cta,
+      {
+        opacity: 1,
+        scale: 1,
+        duration: 0.45,
+        ease: 'back.out(1.2)',
+      },
+      '-=0.25',
+    );
 
     // Subtle scanline sweep across the viewport
     if (scanline) {
@@ -175,7 +143,7 @@ export const Govmint: FC<GovmintProps> = ({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: '1.5rem 2rem',
+    padding: '1.5rem 3rem',
     gap: '1.5rem',
     ...style,
   };
@@ -216,65 +184,9 @@ export const Govmint: FC<GovmintProps> = ({
         aria-hidden="true"
       />
 
-      {/* Main Content Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '1.5rem',
-          zIndex: 3,
-          minWidth: 0,
-        }}
-      >
-        {/* Heraldic Crown */}
-        <div ref={crownRef} style={{ flexShrink: 0 }}>
-          <Crown size={64} color="#1D70B8" />
-        </div>
-
-        {/* Text Block */}
-        <div ref={textRef} style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', minWidth: 0 }}>
-          {/* Agent Text Telemetry */}
-          <div ref={badgeRef} style={{ display: 'flex', alignItems: 'center' }}>
-            <AgentText
-              title={agentMessage ?? agentText ?? 'Implementing government standards'}
-              mode="light"
-              sheen={false}
-              textColor="#505A5F"
-              fontSize="0.85rem"
-              fontFamily="inherit"
-              showCounter={false}
-              showChevron={false}
-              style={{ padding: 0 }}
-            />
-          </div>
-
-          {/* Headline */}
-          <h2
-            style={{
-              margin: 0,
-              fontSize: '1.85rem',
-              fontWeight: 700,
-              color: '#0B0C0C',
-              letterSpacing: '-0.02em',
-              lineHeight: 1.15,
-            }}
-          >
-            {headline}
-          </h2>
-
-          {/* Supporting Tagline */}
-          <p
-            style={{
-              margin: 0,
-              fontSize: '0.95rem',
-              color: '#505A5F',
-              lineHeight: 1.35,
-              maxWidth: '540px',
-            }}
-          >
-            {tagline}
-          </p>
-        </div>
+      {/* Heraldic Crown */}
+      <div ref={crownRef} style={{ zIndex: 3, flexShrink: 0 }}>
+        <Crown size={88} color="#1D70B8" />
       </div>
 
       {/* Action CTA */}

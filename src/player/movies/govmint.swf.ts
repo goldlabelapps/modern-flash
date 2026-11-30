@@ -30,9 +30,6 @@ export const manifest: FlashMovieManifest = {
     fps: 60,
   },
   defaultProps: {
-    headline: 'Government Standard',
-    tagline: 'Architectural specification and open-source standards powering this site.',
-    agentMessage: 'Implementing government standards',
     ctaLabel: 'View Repository',
     href: 'https://github.com/goldlabelapps/government-standard',
     target: '_blank',
