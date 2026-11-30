@@ -45,7 +45,7 @@ export function GameSplash({
   const isExitingRef = useRef(false);
   const [focusTarget, setFocusTarget] = useState<'start' | 'home'>('start');
 
-  // GSAP 3D flip-in entrance on mount
+  // Lightweight entrance on mount
   useEffect(() => {
     const card = cardRef.current;
     if (!card) {
@@ -56,34 +56,31 @@ export function GameSplash({
     tl.fromTo(
       card,
       {
-        rotateY: -92,
-        scale: 0.86,
+        scale: 0.97,
         opacity: 0,
-        transformPerspective: 1200,
       },
       {
-        rotateY: 0,
         scale: 1,
         opacity: 1,
-        duration: 0.65,
-        ease: 'back.out(1.35)',
-        clearProps: 'transform',
+        duration: 0.24,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
       },
     );
 
     if (contentRef.current) {
       tl.fromTo(
         contentRef.current.children,
-        { opacity: 0, y: 10 },
+        { opacity: 0, y: 6 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.32,
-          stagger: 0.055,
+          duration: 0.18,
+          stagger: 0.025,
           ease: 'power2.out',
-          clearProps: 'transform',
+          clearProps: 'transform,opacity',
         },
-        '-=0.35',
+        '-=0.12',
       );
     }
 
@@ -97,7 +94,7 @@ export function GameSplash({
     onHomeFocusChange?.(focusTarget === 'home');
   }, [focusTarget, onHomeFocusChange]);
 
-  const handleFlipOut = (callback: () => void, direction: 'back' | 'forward' = 'back') => {
+  const handleFlipOut = (callback: () => void, _direction: 'back' | 'forward' = 'back') => {
     if (isExitingRef.current) {
       return;
     }
@@ -110,12 +107,10 @@ export function GameSplash({
     }
 
     gsap.to(card, {
-      rotateY: direction === 'back' ? -92 : 90,
-      scale: 0.86,
       opacity: 0,
-      transformPerspective: 1200,
-      duration: 0.45,
-      ease: 'power3.in',
+      scale: 0.98,
+      duration: 0.18,
+      ease: 'power2.out',
       onComplete: callback,
     });
   };
@@ -172,14 +167,13 @@ export function GameSplash({
         justifyContent: 'center',
         padding: '16px 20px 32px',
         boxSizing: 'border-box',
-        perspective: '1200px',
       }}
     >
       <section
         ref={cardRef}
         aria-label="Poker Dice Rules"
         style={{
-          width: 'min(480px, 100%)',
+          width: 'min(600px, 100%)',
           maxHeight: '100%',
           padding: 'clamp(18px, 3vw, 28px)',
           borderRadius: appleTheme.radii.lg,
@@ -193,8 +187,6 @@ export function GameSplash({
           boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
-          transformStyle: 'preserve-3d',
-          backfaceVisibility: 'hidden',
         }}
       >
         <div

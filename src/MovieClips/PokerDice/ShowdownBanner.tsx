@@ -6,6 +6,7 @@ export interface ShowdownBannerProps {
   outcome: 'p1' | 'p2' | 'tie';
   isKnockout?: boolean;
   onNextRound: () => void;
+  onExit?: () => void;
 }
 
 /**
@@ -18,6 +19,7 @@ export function ShowdownBanner({
   outcome,
   isKnockout = false,
   onNextRound,
+  onExit,
 }: ShowdownBannerProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const graphicRef = useRef<SVGSVGElement | null>(null);
@@ -225,20 +227,37 @@ export function ShowdownBanner({
               : 'DRAW'}
       </div>
 
-      {/* Action Button */}
-      <AppleButton
-        variant="primary"
-        size="md"
-        label={isKnockout ? 'New Match' : 'Next Round'}
-        onClick={onNextRound}
-        style={{
-          marginTop: '6px',
-          minWidth: '140px',
-          background: isWin ? '#FCFF20' : '#15868F',
-          color: isWin ? '#18181B' : '#FFFFFF',
-          fontWeight: 800,
-        }}
-      />
+      {/* Action Buttons */}
+      <div style={{ display: 'flex', gap: '8px', marginTop: '6px', alignItems: 'center' }}>
+        {onExit && (
+          <AppleButton
+            variant="outline"
+            size="md"
+            label="Exit"
+            onClick={onExit}
+            style={{
+              background: 'transparent',
+              border: '1.5px solid rgba(255, 255, 255, 0.35)',
+              color: '#FFFFFF',
+              boxShadow: 'none',
+              minWidth: '90px',
+              fontWeight: 700,
+            }}
+          />
+        )}
+        <AppleButton
+          variant="primary"
+          size="md"
+          label={isKnockout ? 'New Match' : 'Next Round'}
+          onClick={onNextRound}
+          style={{
+            minWidth: '130px',
+            background: isWin ? '#FCFF20' : '#15868F',
+            color: isWin ? '#18181B' : '#FFFFFF',
+            fontWeight: 800,
+          }}
+        />
+      </div>
     </div>
   );
 }

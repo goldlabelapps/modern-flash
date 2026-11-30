@@ -80,8 +80,17 @@ All `AppleButton` interactions (`src/themes/apple/Button.tsx`) must drive rollov
 Whenever `Ident` (`src/MovieClips/Ident/`) or any MovieClip under `src/` is modified, agents must run `pnpm run sync` (which executes `scripts/sync-flash.sh`) before reporting completion:
 - Rebuilds `dist/index.js` and TypeScript declarations so Next.js (`:3830`) picks up the change immediately.
 - Rebuilds `dist/flash-bundle.min.js` for standalone and WordPress consumers.
-- Copies `dist/flash-bundle.min.js` into `../modern-wordpress/wp-content/themes/mwp_baseline/assets/js/flash-bundle.min.js` (for `:8080`) and verifies SHA-256 parity.
+- Rebuilds `dist/flash-player.min.js` (`pnpm run build:player`) and compiled movie assets `dist/movies/ident.swf.js` (`pnpm run build:movies`).
+- Synchronises all standalone artifacts into `mwp/plugins/modern-flash/dist/` with SHA-256 verification.
 - Production releases (`scripts/deploy.sh` and `../modern-wordpress/bin/deploy`) invoke `scripts/sync-flash.sh` automatically so deployed WordPress and Next.js stages never drift out of sync.
+
+## Flash Player Runtime & SWF Export Invariant
+
+Modern Flash enforces a decoupled runtime player and compiled movie asset contract:
+- **Host Engine Isolation**: The `<flash-player>` Web Component (`dist/flash-player.min.js`, 8.43 KB) encapsulates its stage inside a Shadow DOM boundary, preventing host style leakage and eliminating CSS conflicts across external consumer applications (such as Goldlabel).
+- **Compiled SWF Movie Modules**: Interactive animations export as standalone ES modules (`dist/movies/*.swf.js`) implementing the `FlashMovieDefinition` lifecycle (`manifest` + `mount`).
+- **Dynamic Property Binding**: Host applications can override movie branding properties (`headline`, `tagline`, `ctaLabel`, `href`, `target`) via declarative HTML attributes or `player.setProps()` without recompilation.
+- **Strict Scale-Mode Viewports**: All stage viewports conform to standard scale modes (`showAll` letterbox containment, `exactFit` stretch, `noScale` 1:1 centered geometry).
 
 ## Defensive Security & Supply Chain Baselines
 

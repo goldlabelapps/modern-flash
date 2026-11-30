@@ -132,6 +132,7 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
     const [triggerHovered, setTriggerHovered] = useState(false);
     const [focusTarget, setFocusTarget] = useState<'home' | 'settings'>('settings');
     const [hasPlayed, setHasPlayed] = useState(false);
+    const [gameSessionId, setGameSessionId] = useState(0);
     const [stageMode, setStageMode] = useState<
       'showcase' | 'splash' | 'playing'
     >(showControls ? 'splash' : 'showcase');
@@ -319,6 +320,11 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
         onComplete?.();
       }
     }, [hasPlayed, onComplete]);
+
+    const handleExitGame = useCallback(() => {
+      setHasPlayed(false);
+      setStageMode('splash');
+    }, []);
 
     useImperativeHandle(
       ref,
@@ -625,6 +631,7 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
             onBack={handleSplashBack}
             onStart={() => {
               setHasPlayed(true);
+              setGameSessionId((prev) => prev + 1);
               setStageMode('playing');
               onPlay?.();
             }}
@@ -633,7 +640,9 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
           />
         ) : stageMode === 'playing' ? (
           <PokerDiceGame
-            onShowRules={() => setStageMode('splash')}
+            key={`poker-dice-game-${gameSessionId}`}
+            onExitToSplash={handleExitGame}
+            onShowRules={handleExitGame}
             onHomeFocusChange={onHomeFocusChange}
             onExit={onComplete}
           />

@@ -148,10 +148,20 @@ export const HomeBtn = forwardRef<HTMLButtonElement, HomeBtnProps>(function Home
     setIsHovered(true);
     if (soundEnabled) {
       try {
-        playSound('ui/hover-01', { volume: 0.18 });
+        playSound('ui/hover-02', { volume: 0.16 });
       } catch {}
     }
     onMouseEnter?.(e);
+  };
+
+  const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
+    if (disabled) return;
+    if (soundEnabled) {
+      try {
+        playSound('ui/click-01', { volume: 0.35 });
+      } catch {}
+    }
+    onClick?.(e);
   };
 
   const handlePointerLeave = (e: MouseEvent<HTMLButtonElement>) => {
@@ -170,7 +180,7 @@ export const HomeBtn = forwardRef<HTMLButtonElement, HomeBtnProps>(function Home
       disabled={disabled}
       className={`flash-home-btn ${className ?? ''}`.trim()}
       style={baseStyle}
-      onClick={disabled ? undefined : onClick}
+      onClick={disabled ? undefined : handleClick}
       onMouseEnter={handlePointerEnter}
       onMouseLeave={handlePointerLeave}
       onMouseDown={() => !disabled && setIsActive(true)}

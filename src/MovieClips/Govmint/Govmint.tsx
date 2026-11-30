@@ -1,0 +1,360 @@
+import { useEffect, useRef, type CSSProperties, type FC } from 'react';
+import { gsap } from 'gsap';
+import { Crown } from './Crown';
+import { prefersReducedMotion } from '../../themes/apple/sproing';
+import type { GovmintProps } from './types';
+
+/**
+ * Govmint Flash MovieClip
+ *
+ * Vector-orchestrated government clearance portal ident with Tudor Crown heraldry,
+ * high-contrast GDS tokens, and GSAP timeline choreography.
+ */
+export const Govmint: FC<GovmintProps> = ({
+  width = '100%',
+  height = '100%',
+  headline = 'Govmint',
+  tagline = 'HM Government Baseline Architecture & Verification Portal',
+  badgeText = 'OFFICIAL',
+  statusText = 'BPSS Standard • WCAG 2.2 AA',
+  ctaLabel = 'Access Portal',
+  href = '/bpss-gates/',
+  target = '_self',
+  autoPlay = true,
+  loop = true,
+  speed = 1,
+  onComplete,
+  className,
+  style,
+}) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const crownRef = useRef<HTMLDivElement>(null);
+  const badgeRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
+  const ctaRef = useRef<HTMLAnchorElement>(null);
+  const scanlineRef = useRef<HTMLDivElement>(null);
+  const timelineRef = useRef<gsap.core.Timeline | null>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const crown = crownRef.current;
+    const badge = badgeRef.current;
+    const text = textRef.current;
+    const cta = ctaRef.current;
+    const scanline = scanlineRef.current;
+
+    if (!container || !crown || !badge || !text || !cta) {
+      return;
+    }
+
+    if (prefersReducedMotion()) {
+      gsap.set([crown, badge, text, cta], { opacity: 1, scale: 1, y: 0 });
+      if (scanline) {
+        gsap.set(scanline, { opacity: 0 });
+      }
+      onComplete?.();
+      return;
+    }
+
+    // Master GSAP timeline
+    const tl = gsap.timeline({
+      paused: !autoPlay,
+      repeat: loop ? -1 : 0,
+      repeatDelay: 4.5,
+      onComplete: () => {
+        onComplete?.();
+      },
+    });
+
+    tl.timeScale(speed);
+
+    // Initial state
+    gsap.set(crown, { opacity: 0, scale: 0.72, y: -12 });
+    gsap.set(badge, { opacity: 0, y: -8 });
+    gsap.set(text, { opacity: 0, y: 14 });
+    gsap.set(cta, { opacity: 0, scale: 0.95 });
+
+    if (scanline) {
+      gsap.set(scanline, { left: '-15%', opacity: 0 });
+    }
+
+    // Sequence Choreography
+    tl.to(crown, {
+      opacity: 1,
+      scale: 1,
+      y: 0,
+      duration: 0.85,
+      ease: 'back.out(1.4)',
+    })
+      .to(
+        badge,
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.45,
+          ease: 'power2.out',
+        },
+        '-=0.45',
+      )
+      .to(
+        text,
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.55,
+          ease: 'power2.out',
+        },
+        '-=0.35',
+      )
+      .to(
+        cta,
+        {
+          opacity: 1,
+          scale: 1,
+          duration: 0.45,
+          ease: 'back.out(1.2)',
+        },
+        '-=0.25',
+      );
+
+    // Subtle scanline sweep across the viewport
+    if (scanline) {
+      tl.to(
+        scanline,
+        {
+          left: '115%',
+          opacity: 0.65,
+          duration: 1.4,
+          ease: 'power1.inOut',
+        },
+        '+=0.2',
+      ).to(
+        scanline,
+        {
+          opacity: 0,
+          duration: 0.2,
+        },
+        '-=0.2',
+      );
+    }
+
+    // Idle pulse on crown heraldry
+    tl.to(
+      crown,
+      {
+        scale: 1.04,
+        duration: 0.4,
+        yoyo: true,
+        repeat: 1,
+        ease: 'sine.inOut',
+      },
+      '+=0.8',
+    );
+
+    timelineRef.current = tl;
+
+    return () => {
+      tl.kill();
+      timelineRef.current = null;
+    };
+  }, [autoPlay, loop, speed, onComplete]);
+
+  const containerStyle: CSSProperties = {
+    position: 'relative',
+    width: typeof width === 'number' ? `${width}px` : width,
+    height: typeof height === 'number' ? `${height}px` : height,
+    minHeight: '220px',
+    backgroundColor: '#0B0C0C',
+    color: '#FFFFFF',
+    fontFamily: '"GDS Transport", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    overflow: 'hidden',
+    boxSizing: 'border-box',
+    border: '2px solid #282D33',
+    borderRadius: '4px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '1.5rem 2rem',
+    gap: '1.5rem',
+    ...style,
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      className={`flash-govmint ${className || ''}`}
+      style={containerStyle}
+      data-movieclip="govmint"
+    >
+      {/* Background vector grid & ambient radial shading */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          backgroundImage:
+            'radial-gradient(ellipse at 25% 30%, rgba(29, 112, 184, 0.14) 0%, transparent 65%), linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px)',
+          backgroundSize: '100% 100%, 24px 24px, 24px 24px',
+          zIndex: 1,
+        }}
+        aria-hidden="true"
+      />
+
+      {/* GSAP Ambient scanline bar */}
+      <div
+        ref={scanlineRef}
+        style={{
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          width: '60px',
+          background: 'linear-gradient(90deg, transparent 0%, rgba(255, 221, 0, 0.18) 50%, transparent 100%)',
+          pointerEvents: 'none',
+          zIndex: 2,
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Main Content Row */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '1.5rem',
+          zIndex: 3,
+          minWidth: 0,
+        }}
+      >
+        {/* Heraldic Crown */}
+        <div ref={crownRef} style={{ flexShrink: 0 }}>
+          <Crown size={64} />
+        </div>
+
+        {/* Text Block */}
+        <div ref={textRef} style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', minWidth: 0 }}>
+          {/* Classification Pill */}
+          <div ref={badgeRef} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                backgroundColor: '#1D70B8',
+                color: '#FFFFFF',
+                padding: '0.15rem 0.5rem',
+                borderRadius: '2px',
+                lineHeight: 1.2,
+              }}
+            >
+              <span
+                style={{
+                  width: '6px',
+                  height: '6px',
+                  borderRadius: '50%',
+                  backgroundColor: '#FFDD00',
+                  display: 'inline-block',
+                }}
+              />
+              {badgeText}
+            </span>
+
+            {statusText ? (
+              <span
+                style={{
+                  fontSize: '0.78rem',
+                  color: '#B1B4B6',
+                  letterSpacing: '0.04em',
+                }}
+              >
+                {statusText}
+              </span>
+            ) : null}
+          </div>
+
+          {/* Headline */}
+          <h2
+            style={{
+              margin: 0,
+              fontSize: '1.85rem',
+              fontWeight: 700,
+              color: '#FFFFFF',
+              letterSpacing: '-0.02em',
+              lineHeight: 1.15,
+            }}
+          >
+            {headline}
+          </h2>
+
+          {/* Supporting Tagline */}
+          <p
+            style={{
+              margin: 0,
+              fontSize: '0.95rem',
+              color: '#B1B4B6',
+              lineHeight: 1.35,
+              maxWidth: '540px',
+            }}
+          >
+            {tagline}
+          </p>
+        </div>
+      </div>
+
+      {/* Action CTA */}
+      <div style={{ zIndex: 3, flexShrink: 0 }}>
+        <a
+          ref={ctaRef}
+          href={href}
+          target={target}
+          rel={target === '_blank' ? 'noopener noreferrer' : undefined}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            padding: '0.65rem 1.25rem',
+            backgroundColor: '#00703C',
+            color: '#FFFFFF',
+            fontSize: '1rem',
+            fontWeight: 700,
+            textDecoration: 'none',
+            borderRadius: '2px',
+            border: 'none',
+            boxShadow: '0 2px 0 #002D18',
+            cursor: 'pointer',
+            transition: 'background-color 0.15s ease',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = '#005A30';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = '#00703C';
+          }}
+        >
+          <span>{ctaLabel}</span>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M6 3L11 8L6 13"
+              stroke="#FFFFFF"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </a>
+      </div>
+    </div>
+  );
+};
+
+export default Govmint;

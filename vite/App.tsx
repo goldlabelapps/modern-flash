@@ -41,6 +41,6 @@ export default function App() {
     return <ExamplesPage onNavigate={navigate} />;
   }
 
-  // Default studio view with Flash movie under active development (Ident)
-  return <LandingPage onNavigate={navigate} movie="Ident" />;
+  // Default studio view with Flash movie under active development (timemachine)
+  return <LandingPage onNavigate={navigate} movie="timemachine" />;
 }

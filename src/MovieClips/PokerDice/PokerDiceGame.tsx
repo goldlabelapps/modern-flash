@@ -21,6 +21,8 @@ export interface PokerDiceGameProps {
   onShowRules?: () => void;
   /** Exit Poker Dice completely (e.g. Home button). */
   onExit?: () => void;
+  /** Exit the game back to the splash screen and reset all game data. */
+  onExitToSplash?: () => void;
   /** Notifies parent when the top HomeBtn should appear keyboard-focused. */
   onHomeFocusChange?: (focused: boolean) => void;
 }
@@ -51,6 +53,7 @@ type TurnStage =
 export function PokerDiceGame({
   onShowRules,
   onExit,
+  onExitToSplash,
   onHomeFocusChange,
 }: PokerDiceGameProps) {
   const boardRef = useRef<HTMLDivElement | null>(null);
@@ -442,7 +445,7 @@ export function PokerDiceGame({
     // Game start sound fanfare
     playSound('jingles/start', { volume: 0.45 });
 
-    // Scramble all 10 dice into random 3D orientations on new round start
+    // Set starting faces for all 10 dice
     const ALL_FACES: CubeFaceId[] = ['front', 'back', 'right', 'left', 'top', 'bottom'];
     const randomFace = () => ALL_FACES[Math.floor(Math.random() * ALL_FACES.length)];
     const newP1 = Array.from({ length: DICE_COUNT }, () => randomFace());
@@ -451,25 +454,6 @@ export function PokerDiceGame({
     setP2Faces(newP2);
     p1FacesRef.current = newP1;
     p2FacesRef.current = newP2;
-
-    for (let i = 0; i < DICE_COUNT; i += 1) {
-      const p1Handle = p1DiceRefs.current[i];
-      if (p1Handle) {
-        const yawDir = i % 2 === 0 ? 1 : -1;
-        const rx = -24 - Math.random() * 10;
-        const ry = yawDir * (24 + Math.random() * 12);
-        const rz = (Math.random() - 0.5) * 16;
-        p1Handle.spinTo({ rx, ry, rz }, 0.55 + i * 0.04);
-      }
-      const p2Handle = p2DiceRefs.current[i];
-      if (p2Handle) {
-        const yawDir = i % 2 === 0 ? -1 : 1;
-        const rx = -24 - Math.random() * 10;
-        const ry = yawDir * (24 + Math.random() * 12);
-        const rz = (Math.random() - 0.5) * 16;
-        p2Handle.spinTo({ rx, ry, rz }, 0.55 + i * 0.04);
-      }
-    }
 
     // Wait for player to click Roll
     setStage('p1-ready');
@@ -495,9 +479,16 @@ export function PokerDiceGame({
     });
   }, [executeRoll, stage]);
 
-  // Initial deal on mount
+  // Initial deal on mount & gentle table fade-in
   useEffect(() => {
     startNewRound();
+    if (boardRef.current) {
+      gsap.fromTo(
+        boardRef.current,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.22, ease: 'power2.out', clearProps: 'opacity' },
+      );
+    }
     return () => {
       clearPendingTimers();
     };
@@ -562,6 +553,19 @@ export function PokerDiceGame({
     passTurnToComputer();
   }, [passTurnToComputer, stage]);
 
+  // Stops the game completely and returns to splash without retaining data
+  const handleExitGame = useCallback(() => {
+    clearPendingTimers();
+    playSound('ui/confirm-01', { volume: 0.3 });
+    if (onExitToSplash) {
+      onExitToSplash();
+    } else if (onShowRules) {
+      onShowRules();
+    } else if (onExit) {
+      onExit();
+    }
+  }, [clearPendingTimers, onExit, onExitToSplash, onShowRules]);
+
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -599,13 +603,8 @@ export function PokerDiceGame({
           }
           break;
         case 'Escape':
-          if (onExit) {
-            event.preventDefault();
-            onExit();
-          } else if (onShowRules) {
-            event.preventDefault();
-            onShowRules();
-          }
+          event.preventDefault();
+          handleExitGame();
           break;
         default:
           break;
@@ -615,13 +614,12 @@ export function PokerDiceGame({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
+    handleExitGame,
     handleInitialDeal,
     handlePlayer1Roll,
     handlePlayer1Stand,
     handleToggleHold,
     isKnockout,
-    onExit,
-    onShowRules,
     stage,
     startNewRound,
   ]);
@@ -647,7 +645,7 @@ export function PokerDiceGame({
         userSelect: 'none',
         fontFamily: appleTheme.typography.fontFamily,
         color: '#FFFFFF',
-        padding: '100px clamp(6px, 1.5vw, 16px) 12px',
+        padding: '94px clamp(6px, 1.5vw, 16px) 24px',
         gap: '8px',
         position: 'relative',
       }}
@@ -660,6 +658,7 @@ export function PokerDiceGame({
         <ShowdownBanner
           outcome={roundWinner}
           isKnockout={isKnockout}
+          onExit={handleExitGame}
           onNextRound={() => {
             if (isKnockout) {
               setMomentum(0);
@@ -682,14 +681,9 @@ export function PokerDiceGame({
         style={{
           flexShrink: 0,
           width: '100%',
-          maxWidth: '780px',
+          maxWidth: '600px',
           margin: '0 auto',
-          padding: '6px 14px',
-          borderRadius: appleTheme.radii.lg,
-          background: 'rgba(20, 20, 24, 0.85)',
-          border: '1px solid rgba(255, 255, 255, 0.12)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
+          padding: '2px 4px',
           boxSizing: 'border-box',
           position: 'relative',
           zIndex: 2,
@@ -711,6 +705,8 @@ export function PokerDiceGame({
           flex: 1,
           minHeight: 0,
           width: '100%',
+          maxWidth: '600px',
+          margin: '0 auto',
           display: 'grid',
           gridTemplateColumns: '1fr 1fr',
           gap: 'clamp(8px, 1.8vw, 16px)',
@@ -864,7 +860,7 @@ export function PokerDiceGame({
                   <div
                     style={{
                       height: '100%',
-                      maxHeight: 'calc((100dvh - 160px) / 5)',
+                      maxHeight: 'calc((100dvh - 200px) / 5)',
                       aspectRatio: '1 / 1',
                       pointerEvents: 'none',
                       display: 'flex',
@@ -1031,7 +1027,7 @@ export function PokerDiceGame({
                   <div
                     style={{
                       height: '100%',
-                      maxHeight: 'calc((100dvh - 160px) / 5)',
+                      maxHeight: 'calc((100dvh - 200px) / 5)',
                       aspectRatio: '1 / 1',
                       pointerEvents: 'none',
                       display: 'flex',
@@ -1072,24 +1068,55 @@ export function PokerDiceGame({
           justifyContent: 'center',
           gap: '10px',
           paddingTop: '2px',
+          paddingBottom: '14px',
           position: 'relative',
           zIndex: 2,
         }}
       >
         {stage === 'p1-ready' && (
-          <div ref={rollBtnRef} style={{ display: 'inline-flex' }}>
+          <>
             <AppleButton
-              variant="primary"
+              variant="outline"
               size="md"
-              label="Roll"
-              onClick={handleInitialDeal}
-              style={{ minWidth: '130px', fontWeight: 800 }}
+              label="Exit"
+              onClick={handleExitGame}
+              style={{
+                background: 'transparent',
+                border: '1.5px solid rgba(255, 255, 255, 0.35)',
+                color: '#FFFFFF',
+                boxShadow: 'none',
+                minWidth: '90px',
+                fontWeight: 700,
+              }}
             />
-          </div>
+            <div ref={rollBtnRef} style={{ display: 'inline-flex' }}>
+              <AppleButton
+                variant="primary"
+                size="md"
+                label="Roll"
+                onClick={handleInitialDeal}
+                style={{ minWidth: '130px', fontWeight: 800 }}
+              />
+            </div>
+          </>
         )}
 
         {stage === 'p1-decision' && rollsRemaining > 0 && !p1Stood && (
           <>
+            <AppleButton
+              variant="outline"
+              size="md"
+              label="Exit"
+              onClick={handleExitGame}
+              style={{
+                background: 'transparent',
+                border: '1.5px solid rgba(255, 255, 255, 0.35)',
+                color: '#FFFFFF',
+                boxShadow: 'none',
+                minWidth: '90px',
+                fontWeight: 700,
+              }}
+            />
             <AppleButton
               variant="outline"
               size="md"

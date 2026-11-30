@@ -8,8 +8,10 @@ import * as PlayingCards from './MovieClips/PlayingCards';
 import { FlashStory } from './MovieClips/FlashStory';
 import { GameMenu } from './MovieClips/GameMenu';
 import { PokerDice } from './MovieClips/PokerDice';
+import { Timemachine } from './MovieClips/Timemachine';
 import { SoundFX } from './MovieClips/SoundFX';
 import { Ident, IdentChar, Sky } from './MovieClips/Ident';
+import { Govmint } from './MovieClips/Govmint';
 import { HomeBtn } from './components/HomeBtn';
 import { soundManager, FlashSound, playSound, stopAllSounds, SOUND_MANIFEST, SOUND_CATALOG } from './Sound';
 import { themes, getTheme, appleTheme, AppleButton } from './themes';
@@ -91,10 +93,12 @@ if (typeof window !== 'undefined') {
     FlashStory,
     GameMenu,
     PokerDice,
+    Timemachine,
     SoundFX,
     Ident,
     IdentChar,
     Sky,
+    Govmint,
     HomeBtn,
     parsePrompt,
     actionScripts,
@@ -122,10 +126,12 @@ export {
   FlashStory,
   GameMenu,
   PokerDice,
+  Timemachine,
   SoundFX,
   Ident,
   IdentChar,
   Sky,
+  Govmint,
   HomeBtn,
   parsePrompt,
   actionScripts,

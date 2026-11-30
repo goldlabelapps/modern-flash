@@ -14,6 +14,8 @@ export interface KnockoutBarProps {
   p2Wins?: number;
   /** Current round number. */
   roundNumber?: number;
+  /** Called when the player clicks Exit to stop the game and return to splash. */
+  onExit?: () => void;
 }
 
 /**
@@ -28,17 +30,17 @@ export function KnockoutBar({
   winner,
   p1Wins,
   p2Wins,
-  roundNumber,
+  roundNumber: _roundNumber,
+  onExit: _onExit,
 }: KnockoutBarProps) {
   const barContainerRef = useRef<HTMLDivElement | null>(null);
-  const koBadgeRef = useRef<HTMLDivElement | null>(null);
 
   // Clamp momentum between -2 and +2
   const clamped = Math.max(-2, Math.min(2, momentum));
   // Convert -2..+2 to percentage (0% to 100%, neutral is 50%)
   const p1Percentage = Math.round(((clamped + 2) / 4) * 100);
 
-  // Screen shake & hit flash animation on momentum change
+  // Screen shake animation on momentum change
   useEffect(() => {
     if (!barContainerRef.current) return;
 
@@ -47,14 +49,6 @@ export function KnockoutBar({
       { x: momentum > 0 ? 6 : momentum < 0 ? -6 : 0, scale: 1.02 },
       { x: 0, scale: 1, duration: 0.35, ease: 'elastic.out(1, 0.4)' },
     );
-
-    if (isKnockout && koBadgeRef.current) {
-      gsap.fromTo(
-        koBadgeRef.current,
-        { scale: 2.4, opacity: 0, rotation: -12 },
-        { scale: 1, opacity: 1, rotation: 0, duration: 0.45, ease: 'back.out(2.2)' },
-      );
-    }
   }, [momentum, isKnockout]);
 
   return (
@@ -67,7 +61,7 @@ export function KnockoutBar({
       aria-label="Knockout Tug of War Momentum"
       style={{
         width: '100%',
-        maxWidth: '740px',
+        maxWidth: '600px',
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
@@ -106,24 +100,17 @@ export function KnockoutBar({
           </span>
         </span>
 
-        {/* Central K.O. Emblem */}
-        <div
-          ref={koBadgeRef}
+        {/* Central VS indicator: no chip, clean text */}
+        <span
           style={{
-            padding: '2px 10px',
-            borderRadius: '4px',
-            background: isKnockout ? '#EF4444' : '#18181B',
-            border: `1.5px solid ${isKnockout ? '#F87171' : 'rgba(255, 255, 255, 0.2)'}`,
-            color: isKnockout ? '#FFFFFF' : 'rgba(255, 255, 255, 0.65)',
-            fontSize: '12px',
+            color: isKnockout ? '#EF4444' : '#FFFFFF',
+            fontSize: '11px',
             fontWeight: 900,
             letterSpacing: '0.12em',
-            boxShadow: isKnockout ? '0 0 20px #EF4444' : 'none',
-            transition: 'background 0.25s ease',
           }}
         >
-          {isKnockout ? 'K.O.' : roundNumber ? `RD ${roundNumber}` : 'VS'}
-        </div>
+          {isKnockout ? 'K.O.' : 'VS'}
+        </span>
 
         <span
           style={{

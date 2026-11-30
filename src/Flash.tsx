@@ -14,6 +14,8 @@ import { FlashStory } from './MovieClips/FlashStory';
 import { GameMenu } from './MovieClips/GameMenu';
 import { SoundFX } from './MovieClips/SoundFX';
 import { Ident } from './MovieClips/Ident';
+import { Govmint } from './MovieClips/Govmint';
+import { Timemachine } from './MovieClips/Timemachine';
 import { getActionScript, corkScrew } from './ActionScript';
 import type { FlashHandle, FlashProps, PromptSceneElement } from './types';
 
@@ -34,6 +36,12 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
     onComplete,
     onNavigate,
     onSelectMovie,
+    theme,
+    mode,
+    colors,
+    onDark,
+    inverted,
+    tone,
   },
   ref,
 ) {
@@ -204,6 +212,24 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
             <FlashStory loop={loop} autoPlay={autoPlay} speed={speed} />
           </div>
         );
+      case 'timemachine':
+      case 'Timemachine':
+        return (
+          <div key={el.id} data-element-id={el.id} style={{ width: '100%', height: '100%', position: 'relative' }}>
+            <Timemachine
+              loop={loop}
+              autoPlay={autoPlay}
+              speed={speed}
+              onComplete={onComplete}
+              theme={theme as any}
+              mode={mode}
+              colors={colors}
+              onDark={onDark}
+              inverted={inverted}
+              tone={tone}
+            />
+          </div>
+        );
       default:
         return null;
     }
@@ -265,6 +291,32 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
             autoPlay={autoPlay}
             speed={speed}
             onComplete={onComplete}
+          />
+        );
+      case 'govmint':
+      case 'Govmint':
+        return (
+          <Govmint
+            loop={loop}
+            autoPlay={autoPlay}
+            speed={speed}
+            onComplete={onComplete}
+          />
+        );
+      case 'timemachine':
+      case 'Timemachine':
+        return (
+          <Timemachine
+            loop={loop}
+            autoPlay={autoPlay}
+            speed={speed}
+            onComplete={onComplete}
+            theme={theme as any}
+            mode={mode}
+            colors={colors}
+            onDark={onDark}
+            inverted={inverted}
+            tone={tone}
           />
         );
       case 'flash-story':

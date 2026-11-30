@@ -11,6 +11,7 @@ import { LightningBolt } from '../LightningBolt';
 import { Blackjack } from '../Blackjack';
 import { Pingpongball } from '../Pingpongball';
 import { PokerDice } from '../PokerDice';
+import { Timemachine } from '../Timemachine';
 import { SoundFX } from '../SoundFX';
 import { Ident } from '../Ident';
 import { SpriteMC } from '../Sprite';
@@ -98,11 +99,11 @@ export function GameMenu({
       if (!soundEnabled) return;
       try {
         if (type === 'blip') {
-          playSound('ui/hover-01', { volume: 0.18 });
+          playSound('ui/hover-02', { volume: 0.16 });
         } else if (type === 'accept') {
-          playSound('pickups/coin-01', { volume: 0.45 });
+          playSound('ui/click-01', { volume: 0.35 });
         } else if (type === 'cancel') {
-          playSound('ui/cancel-01', { volume: 0.4 });
+          playSound('ui/cancel-01', { volume: 0.35 });
         }
       } catch {
         // Audio context may require user interaction first
@@ -125,12 +126,12 @@ export function GameMenu({
   const defaultItems: GameMenuItem[] = [
     flashLogoItem,
     {
-      id: 'ident',
-      label: 'Ident',
-      description: 'Modern Flash brand ident and call-to-action advert',
-      badge: 'IDENT',
-      icon: '⚡',
-      movie: 'ident',
+      id: 'timemachine',
+      label: 'Timemachine',
+      description: 'Vector Time Machine on lunar surface with parallax starfield',
+      badge: 'TIME',
+      icon: '⏳',
+      movie: 'timemachine',
     },
     {
       id: 'poker-dice',
@@ -330,6 +331,17 @@ export function GameMenu({
           <PokerDice
             style={{ width: '100%', height: '100%' }}
             onHomeFocusChange={setActiveMovieHomeSelected}
+            onComplete={() => {
+              setActiveMovieHomeSelected(false);
+              setActiveMovie(null);
+            }}
+          />
+        );
+      case 'timemachine':
+      case 'Timemachine':
+        return (
+          <Timemachine
+            style={{ width: '100%', height: '100%' }}
             onComplete={() => {
               setActiveMovieHomeSelected(false);
               setActiveMovie(null);

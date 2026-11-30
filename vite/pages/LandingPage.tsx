@@ -26,7 +26,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         return pathSlug;
       }
     }
-    return 'Ident';
+    return 'timemachine';
   })();
 
   // Close dialog on Escape key

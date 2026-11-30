@@ -14,6 +14,8 @@ SVG Flash animation engine, GSAP ActionScript choreography, and natural language
 
 - [Overview](#overview)
 - [Key Features](#key-features)
+- [Flash Player & SWF Architecture](#flash-player--swf-architecture)
+- [Live Production Showcase](#live-production-showcase)
 - [Quick Start](#quick-start)
 - [Installation](#installation)
 - [Usage in React and Next.js](#usage-in-react-and-nextjs)
@@ -30,11 +32,12 @@ SVG Flash animation engine, GSAP ActionScript choreography, and natural language
 
 ## Overview
 
-Modern Flash recreates the classic Macromedia Flash authoring model using modern web standards. Instead of binary SWF files, animations run as vector SVG graphics driven by GreenSock (GSAP) timelines.
+Modern Flash recreates the classic Macromedia Flash authoring and playback model using modern web standards. Animations compile into vector SVG graphics driven by GreenSock (GSAP) ActionScript timelines, audio synthesis, and sproing physics.
 
-The library operates across two distinct environments from a single codebase:
-1. **Modern React and Next.js**: Tree-shakeable ESM package exporting components, types, and hooks.
-2. **WordPress and Static HTML**: Self-contained browser bundle attaching to `window.mwpFlash` with automatic DOM stage discovery for the `mwp-flash` plugin.
+The architecture operates across three distinct distribution tiers from a single codebase:
+1. **Flash Player & Standalone SWF Movies**: Autonomous Web Component (`<flash-player>`) embedding compiled movie assets (`*.swf.js`) across foreign codebases (Goldlabel, Astro, Svelte, Vue, or plain HTML) with complete Shadow DOM CSS isolation.
+2. **Modern React and Next.js**: Tree-shakeable ESM package exporting components, types, MovieClips, and hooks.
+3. **WordPress and Static HTML**: Self-contained browser bundle attaching to `window.mwpFlash` with automatic DOM stage discovery for the `mwp-flash` plugin.
 
 ---
 
@@ -47,6 +50,79 @@ The library operates across two distinct environments from a single codebase:
 - **Zero-Scroll Viewport Geometry**: Anti-scrolling architecture fitting the available viewport edge-to-edge (100vw by 100dvh) with zero padding, zero margin, and zero border-radius.
 - **Audio Synthesis Engine**: Web Audio API integration providing retro synthesised clicks, card slides, deals, and authentic Flash MX boot sounds without external audio assets.
 - **Containerised Docker Harness**: Production-aligned Docker Compose environment serving the animation studio on port `3800`.
+
+---
+
+## Flash Player & SWF Architecture
+
+Modern Flash revives the classic Flash player and compiled movie workflow using open web standards. Interactive movies are compiled into self-contained JavaScript modules (`*.swf.js`) and hosted inside an autonomous Web Component runtime (`<flash-player>`):
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│ Host Application (Goldlabel / Next.js / Astro / Svelte / Plain HTML)   │
+│                                                                        │
+│  <flash-player src="https://modern-flash.pro/movies/ident.swf.js"     │
+│                headline="Goldlabel" cta-label="Enter Studio"           │
+│                scale-mode="showAll" autoplay="true">                   │
+│    ┌────────────────────── Shadow DOM Boundary ──────────────────────┐ │
+│    │ • Zero CSS leakage to or from host page                         │ │
+│    │ • Dynamic ESM movie loading & lifecycle execution               │ │
+│    │ • Web Audio API bus & GSAP ticker clock                         │ │
+│    │ • Letterbox / Containment geometry (showAll, exactFit, noScale) │ │
+│    └─────────────────────────────────────────────────────────────────┘ │
+│  </flash-player>                                                       │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+### Universal Embedding: The 2-Line Integration
+
+Any external website or application can embed and run compiled Flash movies without React dependencies or bundler configuration:
+
+```html
+<!-- 1. Include the modern flash player engine once (8.43 KB minified / 3.06 KB gzipped) -->
+<script type="module" src="https://modern-flash.pro/flash-player.js"></script>
+
+<!-- 2. Mount the compiled Ident movie anywhere in the DOM -->
+<flash-player
+  src="https://modern-flash.pro/movies/ident.swf.js"
+  headline="Goldlabel"
+  tagline="Next generation web applications."
+  cta-label="Enter Studio"
+  href="https://goldlabel.pro"
+  target="_blank"
+  width="100%"
+  height="400px"
+  scale-mode="showAll"
+  background="#070709"
+  autoplay="true"
+  loop="true">
+</flash-player>
+```
+
+### Programmatic Control & Dynamic Props
+
+Host applications can dynamically update movie text, colours, and links, or command playback directly via standard JavaScript:
+
+```javascript
+const player = document.querySelector('flash-player');
+
+// Playback controls
+player.play();
+player.pause();
+player.stop();
+
+// Update branding without reloading or recompiling the movie
+player.setProps({
+  headline: 'Goldlabel Studio',
+  ctaLabel: 'Launch Console'
+});
+
+// Telemetry event listeners
+player.addEventListener('flash:loaded', (e) => console.log('Movie ready:', e.detail.manifest.name));
+player.addEventListener('flash:complete', (e) => console.log('Ident sequence completed:', e.detail.id));
+```
+
+For complete technical specifications, stage context interfaces, and lifecycle hooks, see the [Flash Player Runtime & SWF Asset Architecture Guide](docs/swf-runtime-player.md).
 
 ---
 
@@ -414,6 +490,7 @@ modern-flash/
 Documentation is categorised into developer levels based on technical depth and operational domain:
 
 ### Level 1: Integrator & Consumer (Zero Geek Required)
+- [Flash Player Runtime & SWF Asset Architecture](docs/swf-runtime-player.md): Standalone `<flash-player>` Web Component, compiled SWF movie module contracts, Shadow DOM isolation, and cross-stack integration for foreign codebases (Goldlabel, Astro, Svelte, Vue, raw HTML).
 - [Dual-Ecosystem Integration](docs/dual-ecosystem-integration.md): Step-by-step setup guides for Next.js and WordPress environments.
 - [Docker Distribution Specification](docs/docker-distribution.md): Public Docker Hub registry, multi-platform buildx compilation, and zero-dependency container execution.
 

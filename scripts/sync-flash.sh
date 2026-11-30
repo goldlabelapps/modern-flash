@@ -43,7 +43,7 @@ pnpm run build:bundle
 echo "-> Building standalone Flash Player runtime (dist/flash-player.min.js)..."
 pnpm run build:player
 
-echo "-> Building standalone compiled movies (dist/movies/ident.swf.js)..."
+echo "-> Building standalone compiled movies (dist/movies/*.swf.js)..."
 pnpm run build:movies
 
 SRC_BUNDLE="${FLASH_DIR}/dist/flash-bundle.min.js"
