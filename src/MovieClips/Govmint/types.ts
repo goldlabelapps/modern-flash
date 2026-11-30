@@ -5,19 +5,19 @@ export interface GovmintProps {
   width?: string | number;
   /** Container height constraint. Default: '100%'. */
   height?: string | number;
-  /** Primary portal headline. Default: 'Govmint'. */
+  /** Primary portal headline. Default: 'Government Standard'. */
   headline?: string;
-  /** Supporting portal tagline. Default: 'HM Government Baseline Architecture & Verification Portal'. */
+  /** Supporting portal tagline. Default: 'Architectural specification and open-source standards powering this site.'. */
   tagline?: string;
-  /** Security / classification badge text. Default: 'OFFICIAL'. */
+  /** Security / classification badge text. Default: 'OPEN SPECIFICATION'. */
   badgeText?: string;
-  /** Standard status label. Default: 'BPSS Standard • WCAG 2.2 AA'. */
+  /** Standard status label. Default: 'WCAG 2.2 AA Verified • Open Source'. */
   statusText?: string;
-  /** Call-to-action button label. Default: 'Access Portal'. */
+  /** Call-to-action button label. Default: 'View Repository'. */
   ctaLabel?: string;
-  /** Call-to-action destination URL. Default: '/bpss-gates/'. */
+  /** Call-to-action destination URL. Default: 'https://github.com/goldlabelapps/government-standard'. */
   href?: string;
-  /** Call-to-action link target attribute. Default: '_self'. */
+  /** Call-to-action link target attribute. Default: '_blank'. */
   target?: '_blank' | '_self' | '_parent' | '_top';
   /** Whether the entrance choreography plays automatically. Default: true. */
   autoPlay?: boolean;

@@ -13,13 +13,13 @@ import type { GovmintProps } from './types';
 export const Govmint: FC<GovmintProps> = ({
   width = '100%',
   height = '100%',
-  headline = 'Govmint',
-  tagline = 'HM Government Baseline Architecture & Verification Portal',
-  badgeText = 'OFFICIAL',
-  statusText = 'BPSS Standard • WCAG 2.2 AA',
-  ctaLabel = 'Access Portal',
-  href = '/bpss-gates/',
-  target = '_self',
+  headline = 'Government Standard',
+  tagline = 'Architectural specification and open-source standards powering this site.',
+  badgeText = 'OPEN SPECIFICATION',
+  statusText = 'WCAG 2.2 AA Verified • Open Source',
+  ctaLabel = 'View Repository',
+  href = 'https://github.com/goldlabelapps/government-standard',
+  target = '_blank',
   autoPlay = true,
   loop = true,
   speed = 1,
@@ -164,13 +164,13 @@ export const Govmint: FC<GovmintProps> = ({
     width: typeof width === 'number' ? `${width}px` : width,
     height: typeof height === 'number' ? `${height}px` : height,
     minHeight: '220px',
-    backgroundColor: '#0B0C0C',
-    color: '#FFFFFF',
+    backgroundColor: '#FFFFFF',
+    color: '#0B0C0C',
     fontFamily: '"GDS Transport", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
     overflow: 'hidden',
     boxSizing: 'border-box',
-    border: '2px solid #282D33',
-    borderRadius: '4px',
+    border: 'none',
+    boxShadow: 'none',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -186,15 +186,15 @@ export const Govmint: FC<GovmintProps> = ({
       style={containerStyle}
       data-movieclip="govmint"
     >
-      {/* Background vector grid & ambient radial shading */}
+      {/* Background subtle vector grid */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
           pointerEvents: 'none',
           backgroundImage:
-            'radial-gradient(ellipse at 25% 30%, rgba(29, 112, 184, 0.14) 0%, transparent 65%), linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px)',
-          backgroundSize: '100% 100%, 24px 24px, 24px 24px',
+            'linear-gradient(90deg, rgba(11, 12, 12, 0.03) 1px, transparent 1px), linear-gradient(rgba(11, 12, 12, 0.03) 1px, transparent 1px)',
+          backgroundSize: '24px 24px, 24px 24px',
           zIndex: 1,
         }}
         aria-hidden="true"
@@ -208,7 +208,7 @@ export const Govmint: FC<GovmintProps> = ({
           top: 0,
           bottom: 0,
           width: '60px',
-          background: 'linear-gradient(90deg, transparent 0%, rgba(255, 221, 0, 0.18) 50%, transparent 100%)',
+          background: 'linear-gradient(90deg, transparent 0%, rgba(29, 112, 184, 0.12) 50%, transparent 100%)',
           pointerEvents: 'none',
           zIndex: 2,
         }}
@@ -227,7 +227,7 @@ export const Govmint: FC<GovmintProps> = ({
       >
         {/* Heraldic Crown */}
         <div ref={crownRef} style={{ flexShrink: 0 }}>
-          <Crown size={64} />
+          <Crown size={64} color="#1D70B8" />
         </div>
 
         {/* Text Block */}
@@ -243,9 +243,9 @@ export const Govmint: FC<GovmintProps> = ({
                 fontWeight: 700,
                 letterSpacing: '0.1em',
                 textTransform: 'uppercase',
-                backgroundColor: '#1D70B8',
+                backgroundColor: '#0B0C0C',
                 color: '#FFFFFF',
-                padding: '0.15rem 0.5rem',
+                padding: '0.2rem 0.55rem',
                 borderRadius: '2px',
                 lineHeight: 1.2,
               }}
@@ -265,8 +265,8 @@ export const Govmint: FC<GovmintProps> = ({
             {statusText ? (
               <span
                 style={{
-                  fontSize: '0.78rem',
-                  color: '#B1B4B6',
+                  fontSize: '0.8rem',
+                  color: '#505A5F',
                   letterSpacing: '0.04em',
                 }}
               >
@@ -281,7 +281,7 @@ export const Govmint: FC<GovmintProps> = ({
               margin: 0,
               fontSize: '1.85rem',
               fontWeight: 700,
-              color: '#FFFFFF',
+              color: '#0B0C0C',
               letterSpacing: '-0.02em',
               lineHeight: 1.15,
             }}
@@ -294,7 +294,7 @@ export const Govmint: FC<GovmintProps> = ({
             style={{
               margin: 0,
               fontSize: '0.95rem',
-              color: '#B1B4B6',
+              color: '#505A5F',
               lineHeight: 1.35,
               maxWidth: '540px',
             }}
@@ -314,8 +314,8 @@ export const Govmint: FC<GovmintProps> = ({
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '0.5rem',
-            padding: '0.65rem 1.25rem',
+            gap: '0.6rem',
+            padding: '0.75rem 1.35rem',
             backgroundColor: '#00703C',
             color: '#FFFFFF',
             fontSize: '1rem',
@@ -334,19 +334,30 @@ export const Govmint: FC<GovmintProps> = ({
             e.currentTarget.style.backgroundColor = '#00703C';
           }}
         >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            aria-hidden="true"
+            style={{ flexShrink: 0 }}
+          >
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+          </svg>
           <span>{ctaLabel}</span>
           <svg
-            width="16"
-            height="16"
+            width="14"
+            height="14"
             viewBox="0 0 16 16"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true"
+            style={{ flexShrink: 0 }}
           >
             <path
               d="M6 3L11 8L6 13"
               stroke="#FFFFFF"
-              strokeWidth="2"
+              strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
