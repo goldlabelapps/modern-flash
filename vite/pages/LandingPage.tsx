@@ -26,7 +26,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         return pathSlug;
       }
     }
-    return 'goldlabel';
+    return 'game-menu';
   })();
 
   // Close dialog on Escape key

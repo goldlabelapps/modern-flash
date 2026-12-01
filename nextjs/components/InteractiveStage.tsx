@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Flash,
+  GamepadIcon,
   HomeBtn,
   PokerDice,
   SoundFX,
@@ -139,23 +140,21 @@ export function InteractiveStage({
         <div
           style={{
             position: 'absolute',
-            top: 24,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: '100%',
-            maxWidth: '400px',
-            padding: '0 clamp(12px, 2vw, 24px)',
-            boxSizing: 'border-box',
+            top: 'clamp(12px, 2vh, 20px)',
+            right: 'clamp(12px, 2vw, 24px)',
             zIndex: 10,
             display: 'flex',
-            justifyContent: 'center',
+            justifyContent: 'flex-end',
           }}
         >
           <HomeBtn
+            label="Game Menu"
+            ariaLabel="Game Menu"
+            iconOnly
+            leadingIcon={<GamepadIcon size={26} />}
             size="fat"
             selected={homeSelected}
             onClick={handleReturnToMenu}
-            style={{ width: '100%', maxWidth: '400px' }}
           />
         </div>
       )}

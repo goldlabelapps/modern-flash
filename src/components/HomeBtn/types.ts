@@ -19,6 +19,8 @@ export interface HomeBtnProps {
   ariaLabel?: string;
   /** Custom leading icon (defaults to the LightningBolt icon that inverts with colours). */
   leadingIcon?: ReactNode;
+  /** Render as a circular icon-only button using ariaLabel/label for accessibility. */
+  iconOnly?: boolean;
   /** Whether rollover acoustic micro-tick is enabled (default: true). */
   soundEnabled?: boolean;
   /** Pointer enter callback. */

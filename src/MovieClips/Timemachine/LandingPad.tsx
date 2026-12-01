@@ -9,6 +9,8 @@ export interface LandingPadProps {
   parallaxFactor?: number;
   /** Whether the player has successfully touched down and won */
   isWon?: boolean;
+  /** Pad identifier stencilled onto the deck (default: "01") */
+  padNumber?: string;
   className?: string;
   style?: CSSProperties;
 }
@@ -29,6 +31,7 @@ export function LandingPad({
   scrollOffset = 0,
   parallaxFactor = 0.8,
   isWon = false,
+  padNumber = '01',
   className = '',
   style,
 }: LandingPadProps) {
@@ -44,7 +47,7 @@ export function LandingPad({
       className={`timemachine-landing-pad ${className}`}
       style={{
         position: 'absolute',
-        bottom: 'clamp(8px, 1.8vh, 24px)',
+        bottom: 'clamp(73px, calc(1.8vh + 65px), 89px)',
         left,
         transform: `translateX(calc(-50% - ${parallaxPixelOffset}px))`,
         zIndex: 11,
@@ -231,7 +234,7 @@ export function LandingPad({
             fontFamily="monospace, system-ui, sans-serif"
             letterSpacing="0.08em"
           >
-            01
+            {padNumber}
           </text>
         </g>
 

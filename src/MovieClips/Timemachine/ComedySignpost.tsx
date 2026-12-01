@@ -192,7 +192,7 @@ export function ComedySignpost({
       className={`comedy-signpost ${className}`}
       style={{
         position: 'absolute',
-        bottom: 'clamp(8px, 1.8vh, 24px)',
+        bottom: 'clamp(33px, calc(1.8vh + 25px), 49px)',
         left,
         transform: `translateX(calc(-50% - ${parallaxPixelOffset}px))`,
         zIndex: 5,
@@ -434,7 +434,7 @@ export function ComedySignpost({
 
             {/* Sign Text: "Fly this way" */}
             <text
-              x={isLeft ? 114 : 67}
+              x={67}
               y="44"
               textAnchor="middle"
               fill="#000000"
@@ -442,10 +442,7 @@ export function ComedySignpost({
               fontWeight="900"
               fontFamily="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
               letterSpacing="0.03em"
-              style={{
-                transform: isLeft ? 'scaleX(-1)' : 'none',
-                transformOrigin: `${isLeft ? 114 : 67}px 44px`,
-              }}
+              transform={isLeft ? 'translate(134, 0) scale(-1, 1)' : undefined}
             >
               {text}
             </text>

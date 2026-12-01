@@ -18,7 +18,7 @@ export interface MoonscapeProps {
  * Single layer pinned cleanly to the bottom of the stage.
  */
 export function getMoonGroundY(_xNormalized: number, stageHeight: number): number {
-  return Math.max(0, stageHeight - 105);
+  return Math.max(0, stageHeight - 130);
 }
 
 /**
@@ -441,7 +441,7 @@ export function Moonscape({
         data-testid="lunar-surface-bottom"
         style={{
           position: 'absolute',
-          bottom: 0,
+          bottom: 25,
           left: 0,
           right: 0,
           width: '100%',
@@ -470,8 +470,8 @@ export function Moonscape({
                    C460,18 540,50 640,42
                    C720,32 780,14 850,22
                    C910,28 960,32 1004,32
-                   L1004,140
-                   L-4,140 Z"
+                   L1004,220
+                   L-4,220 Z"
                 fill="#CBD5E1"
                 stroke="none"
               />

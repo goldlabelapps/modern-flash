@@ -29,6 +29,7 @@ import { FaceArtwork } from './FaceArtwork';
 import { GameSplash } from './GameSplash';
 import { PokerDiceGame } from './PokerDiceGame';
 import { PokerFeltBackground } from './PokerFeltBackground';
+import { ShareBtn } from '../../components/ShareBtn';
 import type {
   CubeFaceId,
   DiceFaceMap,
@@ -116,6 +117,7 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
       focalLength = DEFAULT_CAMERA.focalLength,
       cameraDistance = DEFAULT_CAMERA.distance,
       autoSpin = true,
+      autoSpinSpeed,
       interactive = true,
       showControls = true,
       onRollComplete,
@@ -351,6 +353,10 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
       spinTo(rotation, 0.4);
     }, [rotation?.rx, rotation?.ry, rotation?.rz, spinTo]);
 
+    const spinRx = autoSpinSpeed?.rx ?? 32;
+    const spinRy = autoSpinSpeed?.ry ?? 48;
+    const spinRz = autoSpinSpeed?.rz ?? 18;
+
     // Continuous 3-axis auto-spin powered by GSAP ticker
     useEffect(() => {
       if (!isAutoSpinning) {
@@ -360,9 +366,9 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
 
       const tick = (_time: number, deltaTime: number) => {
         const dt = Math.min(deltaTime, 50) / 1000;
-        engineStateRef.current.rx += 32 * dt;
-        engineStateRef.current.ry += 48 * dt;
-        engineStateRef.current.rz += 18 * dt;
+        engineStateRef.current.rx += spinRx * dt;
+        engineStateRef.current.ry += spinRy * dt;
+        engineStateRef.current.rz += spinRz * dt;
         syncRender();
       };
 
@@ -370,7 +376,7 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
       return () => {
         gsap.ticker.remove(tick);
       };
-    }, [isAutoSpinning, stopMotion, syncRender]);
+    }, [isAutoSpinning, spinRx, spinRy, spinRz, stopMotion, syncRender]);
 
     // Cleanup on unmount
     useEffect(() => {
@@ -625,6 +631,27 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
       >
         {/* Fullscreen Green Felt Background across the entire movie right to top and bottom */}
         {stageMode !== 'showcase' && <PokerFeltBackground />}
+
+        {/* Share Button: Top-left */}
+        {stageMode !== 'showcase' && (
+          <div
+            style={{
+              position: 'absolute',
+              top: 'clamp(12px, 2vh, 20px)',
+              left: 'clamp(12px, 2vw, 24px)',
+              zIndex: 36,
+              display: 'flex',
+              justifyContent: 'flex-start',
+            }}
+          >
+            <ShareBtn
+              size="fat"
+              title="Poker Dice"
+              description="Interactive five-die poker dice stage with vector graphics, physics, and retro audio."
+              image="/poker-dice-og.png"
+            />
+          </div>
+        )}
         {stageMode === 'splash' ? (
           <GameSplash
             isResume={hasPlayed}

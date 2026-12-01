@@ -1,4 +1,5 @@
 export * from './Timemachine';
+export * from './TimemachineLogo';
 export * from './TimemachineVehicle';
 export * from './TimemachineControls';
 export * from './TimemachineClouds';

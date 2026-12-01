@@ -7,7 +7,7 @@ import {
   type SoundId,
   type SoundCategory,
 } from '../../Sound';
-import { HomeBtn } from '../../components/HomeBtn';
+import { HomeBtn, GamepadIcon } from '../../components/HomeBtn';
 import type { SoundFXProps } from './types';
 
 /**
@@ -330,8 +330,8 @@ export function SoundFX({
         flexDirection: 'column',
         alignItems: 'center',
         padding: '16px 20px',
-        paddingTop: '96px', // Clear breathing space under Modern Flash button
-        paddingBottom: '24px',
+        paddingTop: '20px',
+        paddingBottom: '96px', // Clear breathing space above Modern Flash button
         boxSizing: 'border-box',
         position: 'relative',
         userSelect: 'none',
@@ -815,7 +815,10 @@ export function SoundFX({
         <div style={{ marginTop: 16, display: 'flex', justifyContent: 'center' }}>
           <HomeBtn
             size="md"
-            label="Modern Flash"
+            label="Game Menu"
+            ariaLabel="Game Menu"
+            iconOnly
+            leadingIcon={<GamepadIcon size={22} />}
             onClick={() => {
               stopSequenceRef.current = true;
               soundManager.stopAll();

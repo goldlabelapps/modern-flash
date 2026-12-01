@@ -5,6 +5,7 @@ import { playSound } from '../../Sound';
 import { ConfettiBurst } from './ConfettiBurst';
 import { KnockoutBar } from './KnockoutBar';
 import { PokerDice } from './PokerDice';
+import { PokerDiceLogo } from './PokerDiceLogo';
 import { PokerFeltBackground } from './PokerFeltBackground';
 import { ShowdownBanner } from './ShowdownBanner';
 import {
@@ -645,7 +646,7 @@ export function PokerDiceGame({
         userSelect: 'none',
         fontFamily: appleTheme.typography.fontFamily,
         color: '#FFFFFF',
-        padding: '94px clamp(6px, 1.5vw, 16px) 24px',
+        padding: '20px clamp(6px, 1.5vw, 16px) 94px',
         gap: '8px',
         position: 'relative',
       }}
@@ -676,27 +677,31 @@ export function PokerDiceGame({
       {/* Confetti Explosion Burst on Player 1 Victory */}
       <ConfettiBurst active={stage === 'showdown' && (roundWinner === 'p1' || matchWinner === 'p1')} />
 
-      {/* Top HUD Strip: Street Fighter Knockout Tug-of-War Bar */}
+      {/* Top HUD Strip: Poker Dice Casino Logo */}
       <header
         style={{
           flexShrink: 0,
           width: '100%',
           maxWidth: '600px',
           margin: '0 auto',
-          padding: '2px 4px',
+          padding: '2px 4px 10px',
           boxSizing: 'border-box',
           position: 'relative',
           zIndex: 2,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
         }}
       >
-        <KnockoutBar
-          momentum={momentum}
-          isKnockout={isKnockout}
-          winner={matchWinner}
-          p1Wins={p1Wins}
-          p2Wins={p2Wins}
-          roundNumber={roundNumber}
-        />
+        <div
+          style={{
+            width: 'clamp(230px, 44vw, 320px)',
+            display: 'flex',
+            justifyContent: 'center',
+          }}
+        >
+          <PokerDiceLogo width="100%" height="auto" />
+        </div>
       </header>
 
       {/* Main Split Arena: 2 Vertical Columns (10 Dice Total) */}
@@ -1063,12 +1068,14 @@ export function PokerDiceGame({
       <footer
         style={{
           flexShrink: 0,
+          height: '64px',
+          boxSizing: 'border-box',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           gap: '10px',
-          paddingTop: '2px',
-          paddingBottom: '14px',
+          paddingTop: '6px',
+          paddingBottom: '10px',
           position: 'relative',
           zIndex: 2,
         }}
@@ -1174,6 +1181,29 @@ export function PokerDiceGame({
           </div>
         )}
       </footer>
+
+      {/* Street Fighter Knockout Tug-of-War Bar */}
+      <div
+        style={{
+          flexShrink: 0,
+          width: '100%',
+          maxWidth: '600px',
+          margin: '0 auto',
+          padding: '0 4px',
+          boxSizing: 'border-box',
+          position: 'relative',
+          zIndex: 2,
+        }}
+      >
+        <KnockoutBar
+          momentum={momentum}
+          isKnockout={isKnockout}
+          winner={matchWinner}
+          p1Wins={p1Wins}
+          p2Wins={p2Wins}
+          roundNumber={roundNumber}
+        />
+      </div>
     </div>
   );
 }

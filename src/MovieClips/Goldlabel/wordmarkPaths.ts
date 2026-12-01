@@ -28,9 +28,9 @@ export const WORDMARK_LETTERS: readonly WordmarkLetterPath[] = [
   {
     id: 'l-2',
     char: 'l',
-    cx: 521.44,
+    cx: 518.44,
     cy: 340.54,
-    d: 'M 511.73 380.00 L 511.73 301.09 L 531.14 301.09 L 531.14 380.00 Z',
+    d: 'M 508.73 380.00 L 508.73 301.09 L 528.14 301.09 L 528.14 380.00 Z',
   },
   {
     id: 'd-3',
@@ -42,9 +42,9 @@ export const WORDMARK_LETTERS: readonly WordmarkLetterPath[] = [
   {
     id: 'l-4',
     char: 'l',
-    cx: 615.80,
+    cx: 612.80,
     cy: 340.54,
-    d: 'M 606.09 380.00 L 606.09 301.09 L 625.51 301.09 L 625.51 380.00 Z',
+    d: 'M 603.09 380.00 L 603.09 301.09 L 622.51 301.09 L 622.51 380.00 Z',
   },
   {
     id: 'a-5',
@@ -70,8 +70,8 @@ export const WORDMARK_LETTERS: readonly WordmarkLetterPath[] = [
   {
     id: 'l-8',
     char: 'l',
-    cx: 835.15,
+    cx: 832.15,
     cy: 340.54,
-    d: 'M 825.45 380.00 L 825.45 301.09 L 844.86 301.09 L 844.86 380.00 Z',
+    d: 'M 822.45 380.00 L 822.45 301.09 L 841.86 301.09 L 841.86 380.00 Z',
   },
 ];
