@@ -108,7 +108,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
           <Flash
             ref={flashRef}
             movie={activeMovie}
-            loop={true}
+            loop={activeMovie !== 'goldlabel'}
             autoPlay={isPlaying}
             speed={speed}
             width="100%"

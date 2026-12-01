@@ -34,7 +34,7 @@ export const manifest: FlashMovieManifest = {
   defaultProps: {
     mode: 'dark',
     autoPlay: true,
-    loop: true,
+    loop: false,
     speed: 1,
     holdDuration: 3,
   },
