@@ -3,6 +3,27 @@ import { gsap } from 'gsap';
 import { prefersReducedMotion } from '../../themes/apple/sproing';
 import type { GoldlabelMode, GoldlabelProps } from './types';
 
+// =============================================================================
+// Typography and Logo Geometry Constants (1200x630 Stage)
+// Vertical stacked lockup: Logo icon centered above "Goldlabel" wordmark.
+// Wordmark baseline at Y: 428, fontSize: 112, centered horizontally around X: 600.
+// Raw vector circle path spans Y: -184 to 184 (diameter 368 units).
+// ICON_SCALE = 128 / 368 ≈ 0.34783 renders the icon at 128px diameter (radius 64px).
+// ICON_CENTER_X = 600, ICON_CENTER_Y = 232 (bottom at 296, 48px above ascenders at 344).
+// WORDMARK_X = 360 (left edge of centered "Goldlabel", ~480px wide).
+// DEGREE_X = 848, DEGREE_Y = 340 (target spot for Pingpongball degree character).
+// =============================================================================
+const FONT_SIZE = 112;
+const BASELINE_Y = 428;
+const WORDMARK_X = 360;
+const ICON_DIAMETER = 128;
+const RAW_CIRCLE_DIAMETER = 368;
+const ICON_SCALE = ICON_DIAMETER / RAW_CIRCLE_DIAMETER;
+const ICON_CENTER_X = 600;
+const ICON_CENTER_Y = 232;
+const DEGREE_X = 848;
+const DEGREE_Y = 340;
+
 /**
  * Goldlabel° Open Graph Flash MovieClip (1200 x 630)
  *
@@ -98,7 +119,6 @@ export const Goldlabel: FC<GoldlabelProps> = ({
   const wordmarkRef = useRef<SVGTextElement>(null);
   const clipRectRef = useRef<SVGRectElement>(null);
   const ballRef = useRef<SVGGElement>(null);
-  const gleamRef = useRef<SVGCircleElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
@@ -108,19 +128,17 @@ export const Goldlabel: FC<GoldlabelProps> = ({
     const wordmark = wordmarkRef.current;
     const clipRect = clipRectRef.current;
     const ball = ballRef.current;
-    const gleam = gleamRef.current;
 
     if (!container || !ring || !core || !wordmark || !clipRect || !ball) {
       return;
     }
 
     if (prefersReducedMotion()) {
-      gsap.set(ring, { opacity: 1, scale: 1, rotation: 0 });
-      gsap.set(core, { opacity: 1, scale: 1, x: 0 });
-      gsap.set(wordmark, { opacity: 1, x: 410 });
+      gsap.set(ring, { opacity: 1, scale: 1, rotation: 0, transformOrigin: '50% 50%' });
+      gsap.set(core, { opacity: 1, scale: 1, x: 0, transformOrigin: '50% 50%' });
+      gsap.set(wordmark, { opacity: 1, x: 0 });
       gsap.set(clipRect, { width: 620 });
-      gsap.set(ball, { x: 952, y: 252, scale: 1, opacity: 1 });
-      if (gleam) gsap.set(gleam, { opacity: 0 });
+      gsap.set(ball, { x: DEGREE_X, y: DEGREE_Y, scale: 1, opacity: 1 });
       onComplete?.();
       return;
     }
@@ -143,17 +161,17 @@ export const Goldlabel: FC<GoldlabelProps> = ({
       opacity: 0,
       scale: 0.15,
       rotation: -180,
-      transformOrigin: '256px 256px',
+      transformOrigin: '50% 50%',
     });
     gsap.set(core, {
       opacity: 0,
       scale: 0,
       x: -60,
-      transformOrigin: '256px 256px',
+      transformOrigin: '50% 50%',
     });
     gsap.set(wordmark, {
       opacity: 0,
-      x: 380,
+      x: -30,
     });
     gsap.set(clipRect, {
       width: 0,
@@ -161,119 +179,33 @@ export const Goldlabel: FC<GoldlabelProps> = ({
     gsap.set(ball, {
       opacity: 1,
       x: 80,
-      y: -90,
+      y: -120,
       scale: 3.2,
       scaleX: 3.2,
       scaleY: 3.2,
       rotation: -30,
       transformOrigin: '12px 12px',
     });
-    if (gleam) {
-      gsap.set(gleam, {
-        scale: 0,
-        opacity: 0,
-        transformOrigin: '964px 264px',
-      });
-    }
 
     // =========================================================================
-    // 1. Pingpongball Sproing Frenzy across stage
+    // 1. Logo Assembly & Wordmark Reveal (Completes before ball enters)
     // =========================================================================
 
-    // Drop in at high velocity from top-left to floor
-    tl.to(ball, {
-      x: 270,
-      y: 520,
-      rotation: 60,
-      duration: 0.36,
-      ease: 'power2.in',
-    });
-
-    // Floor impact 1: Squash
-    tl.to(ball, {
-      scaleX: 4.2,
-      scaleY: 2.1,
-      duration: 0.06,
-      ease: 'power2.out',
-    });
-
-    // Rebound to ceiling apex: Stretch & arc
-    tl.to(ball, {
-      x: 580,
-      y: 75,
-      scaleX: 2.8,
-      scaleY: 3.4,
-      rotation: 260,
-      duration: 0.36,
-      ease: 'power2.out',
-    });
-
-    // Ceiling impact 2: Squash
-    tl.to(ball, {
-      scaleX: 3.8,
-      scaleY: 2.3,
-      duration: 0.05,
-      ease: 'power2.out',
-    });
-
-    // Drop to right stage floor: Arc & accelerate
-    tl.to(ball, {
-      x: 850,
-      y: 510,
-      scaleX: 2.7,
-      scaleY: 3.3,
-      rotation: 480,
-      duration: 0.33,
-      ease: 'power2.in',
-    });
-
-    // Floor impact 3: Squash
-    tl.to(ball, {
-      scaleX: 3.9,
-      scaleY: 2.2,
-      duration: 0.06,
-      ease: 'power2.out',
-    });
-
-    // Sproing into degree target: Arc up, shrink from scale 3.2 to 1.0
-    tl.to(ball, {
-      x: 952,
-      y: 252,
-      scale: 1,
-      scaleX: 1.25,
-      scaleY: 0.8,
-      rotation: 720,
-      duration: 0.44,
-      ease: 'power3.out',
-    });
-
-    // Settling elastic boing into degree position
-    tl.to(ball, {
-      scale: 1,
-      scaleX: 1,
-      scaleY: 1,
-      duration: 0.42,
-      ease: 'elastic.out(1.6, 0.3)',
-    });
-
-    // =========================================================================
-    // 2. Logo Assembly & Build-up (Choreographed to overlap with sproings)
-    // =========================================================================
-
-    // Foundation ring spins and blooms into life right after Ball Hit 1
+    // Foundation ring spins and blooms into life
     tl.to(
       ring,
       {
         opacity: 1,
         scale: 1,
         rotation: 0,
+        transformOrigin: '50% 50%',
         duration: 0.65,
         ease: 'elastic.out(1.2, 0.38)',
       },
-      0.4,
+      0,
     );
 
-    // Teal core arrow snaps in right as ball leaves ceiling
+    // Teal core arrow snaps in
     tl.to(
       core,
       {
@@ -283,49 +215,113 @@ export const Goldlabel: FC<GoldlabelProps> = ({
         duration: 0.45,
         ease: 'back.out(2)',
       },
-      0.62,
+      0.25,
     );
 
-    // Wordmark reveals with vector wipe & slide as ball heads to right floor
+    // Wordmark reveals with vector wipe & slide below logo
     tl.to(
       wordmark,
       {
         opacity: 1,
-        x: 410,
-        duration: 0.42,
+        x: 0,
+        duration: 0.5,
         ease: 'power3.out',
       },
-      0.74,
+      0.45,
     );
     tl.to(
       clipRect,
       {
         width: 620,
-        duration: 0.42,
+        duration: 0.5,
         ease: 'power2.inOut',
       },
-      0.74,
+      0.45,
     );
 
-    // Degree symbol arrival gleam burst
-    if (gleam) {
-      tl.fromTo(
-        gleam,
-        {
-          scale: 0.8,
-          opacity: 0.85,
-          strokeWidth: 3,
-        },
-        {
-          scale: 2.6,
-          opacity: 0,
-          strokeWidth: 0,
-          duration: 0.5,
-          ease: 'power2.out',
-        },
-        1.65,
-      );
-    }
+    // =========================================================================
+    // 2. Pingpongball Sproing Entry (Starts after logo & text finish appearing)
+    // =========================================================================
+
+    // Drop in from top-left to floor after a brief beat
+    tl.to(
+      ball,
+      {
+        x: 240,
+        y: 520,
+        rotation: 60,
+        duration: 0.65,
+        ease: 'power2.in',
+      },
+      '>0.1',
+    );
+
+    // Floor impact 1: Squash
+    tl.to(ball, {
+      scaleX: 4.2,
+      scaleY: 2.1,
+      duration: 0.1,
+      ease: 'power2.out',
+    });
+
+    // Rebound to ceiling apex: Stretch & arc
+    tl.to(ball, {
+      x: 520,
+      y: 70,
+      scaleX: 2.8,
+      scaleY: 3.4,
+      rotation: 260,
+      duration: 0.68,
+      ease: 'power2.out',
+    });
+
+    // Ceiling impact 2: Squash
+    tl.to(ball, {
+      scaleX: 3.8,
+      scaleY: 2.3,
+      duration: 0.09,
+      ease: 'power2.out',
+    });
+
+    // Drop to right stage floor: Arc & accelerate
+    tl.to(ball, {
+      x: 780,
+      y: 515,
+      scaleX: 2.7,
+      scaleY: 3.3,
+      rotation: 480,
+      duration: 0.62,
+      ease: 'power2.in',
+    });
+
+    // Floor impact 3: Squash
+    tl.to(ball, {
+      scaleX: 3.9,
+      scaleY: 2.2,
+      duration: 0.1,
+      ease: 'power2.out',
+    });
+
+    // Sproing into degree target: Arc up, shrink from scale 3.2 to 1.0
+    tl.to(ball, {
+      x: DEGREE_X,
+      y: DEGREE_Y,
+      scale: 1,
+      scaleX: 1.25,
+      scaleY: 0.8,
+      rotation: 720,
+      duration: 0.78,
+      ease: 'power3.out',
+    });
+
+    // Settling elastic boing into degree position
+    tl.to(ball, {
+      scale: 1,
+      scaleX: 1,
+      scaleY: 1,
+      duration: 0.75,
+      ease: 'elastic.out(1.6, 0.3)',
+    });
 
     // =========================================================================
     // 3. The 3-Second Hold (Pristine Open Graph Snapshot Window)
@@ -346,7 +342,7 @@ export const Goldlabel: FC<GoldlabelProps> = ({
       wordmark,
       {
         opacity: 0,
-        x: 390,
+        x: -20,
         duration: 0.24,
         ease: 'power2.in',
       },
@@ -378,6 +374,7 @@ export const Goldlabel: FC<GoldlabelProps> = ({
         scale: 0.6,
         opacity: 0,
         rotation: 40,
+        transformOrigin: '50% 50%',
         duration: 0.3,
         ease: 'power2.in',
       },
@@ -395,7 +392,6 @@ export const Goldlabel: FC<GoldlabelProps> = ({
   const foundationColor = isDark ? '#F8FAFC' : '#0F172A';
   const textColor = isDark ? '#F8FAFC' : '#0F172A';
   const coreColor = '#15868F';
-  const pingpongGold = '#C09F52';
 
   return (
     <div
@@ -438,7 +434,7 @@ export const Goldlabel: FC<GoldlabelProps> = ({
 
           {/* Wordmark vector wipe mask */}
           <clipPath id="gl-wordmark-clip">
-            <rect ref={clipRectRef} x="410" y="200" width="0" height="200" />
+            <rect ref={clipRectRef} x={WORDMARK_X} y={BASELINE_Y - 140} width="0" height="200" />
           </clipPath>
         </defs>
 
@@ -446,35 +442,41 @@ export const Goldlabel: FC<GoldlabelProps> = ({
         <rect width="1200" height="630" fill={bgColor} />
         <rect width="1200" height="630" fill="url(#gl-ambient-glow)" pointerEvents="none" />
 
-        {/* Precision Core Icon (Scaled & Centered at X: 270, Y: 315) */}
-        <g transform="translate(270, 315)">
-          {/* Foundation Ring */}
+        {/* Precision Core Icon (Centered at (0, 0), Scaled & Positioned at ICON_CENTER_X, ICON_CENTER_Y) */}
+        <g transform={`translate(${ICON_CENTER_X}, ${ICON_CENTER_Y}) scale(${ICON_SCALE})`}>
+          {/* Foundation Ring (Normalized center at 0, 0 for pure spin in place) */}
           <path
             ref={ringRef}
-            d="M256 72 C 154 72 72 154 72 256 C 72 358 154 440 256 440 C 348 440 425 379 440 297 L 358 297 C 343 343 307 368 256 368 C 194 368 144 318 144 256 C 144 194 194 144 256 144 C 307 144 343 169 358 215 L 440 215 C 425 133 348 72 256 72 Z"
+            d="M 0 -184 C -102 -184 -184 -102 -184 0 C -184 102 -102 184 0 184 C 92 184 169 123 184 41 L 102 41 C 87 87 51 112 0 112 C -62 112 -112 62 -112 0 C -112 -62 -62 -112 0 -112 C 51 -112 87 -87 102 -41 L 184 -41 C 169 -123 92 -184 0 -184 Z"
             fill={foundationColor}
-            transform="translate(-92.16, -92.16) scale(0.36)"
-            style={{ transition: 'fill 0.25s ease' }}
+            style={{
+              transition: 'fill 0.25s ease',
+              transformBox: 'fill-box',
+              transformOrigin: 'center center',
+            }}
           />
 
-          {/* Core Polygon Arrow */}
+          {/* Core Polygon Arrow (Normalized center at 0, 0) */}
           <polygon
             ref={coreRef}
-            points="215,164 400,256 215,348 256,256"
+            points="-41,-92 144,0 -41,92 0,0"
             fill={coreColor}
-            transform="translate(-92.16, -92.16) scale(0.36)"
+            style={{
+              transformBox: 'fill-box',
+              transformOrigin: 'center center',
+            }}
           />
         </g>
 
         {/* Typographic Wordmark "Goldlabel" with Vector Wipe */}
         <text
           ref={wordmarkRef}
-          x="410"
-          y="354"
+          x={WORDMARK_X}
+          y={BASELINE_Y}
           fill={textColor}
           clipPath="url(#gl-wordmark-clip)"
           fontFamily="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-          fontSize="112"
+          fontSize={FONT_SIZE}
           fontWeight="800"
           letterSpacing="-1.5"
           style={{ transition: 'fill 0.25s ease' }}
@@ -482,23 +484,12 @@ export const Goldlabel: FC<GoldlabelProps> = ({
           Goldlabel
         </text>
 
-        {/* Degree Symbol Arrival Gleam */}
-        <circle
-          ref={gleamRef}
-          cx="964"
-          cy="264"
-          r="12"
-          fill="none"
-          stroke={coreColor}
-          strokeWidth="3"
-        />
-
-        {/* Pingpongball MovieClip (Sproings & shrinks into degree position at 952, 252) */}
-        <g ref={ballRef} transform="translate(80, -90)">
+        {/* Pingpongball MovieClip (Sproings & shrinks into degree position at DEGREE_X, DEGREE_Y) */}
+        <g ref={ballRef} transform="translate(80, -120)">
           {/* Pingpongball sphere */}
           <path
             d="M11.9316955,0.00778516743 C18.2793961,0.234625 23.2318292,5.339499 22.9916183,11.4103978 C22.7565183,17.4812966 17.4207699,22.2190224 11.0730694,21.9921826 C4.72536881,21.7653428 -0.227064254,16.6604688 0.00803576687,10.58957 C0.248246659,4.51867123 5.58399495,-0.218565786 11.9316955,0.00778516743 Z"
-            fill={pingpongGold}
+            fill={coreColor}
           />
           {/* Spherical white reflection highlight */}
           <path

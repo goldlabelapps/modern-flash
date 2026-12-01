@@ -1,10 +1,20 @@
+# Goldlabel° Flash Movie (1200 x 630)
 
-This movie is important to get the light/dark mode right. We can control how it's embedded, which is in a next app, so we can no doubt make it an event based thing whereby if the mode changes, we can swap the light dark mode in the flash movie. So... incoming var == dark... black background and rest colour accordingly
+Vector-orchestrated brand ident designed for 1200x630 Open Graph snapshotting and responsive stage playback with event-driven light/dark mode switching, GSAP sproing physics, and animated Pingpongball degree character.
 
-svg assets are here /Users/milky/My Drive/GitHub/modern/modern-flash/src/MovieClips/Goldlabel/assets
+## Core Specifications
 
-Create a movie optimised for 1200 x 630 display. That is open graph res - we want to be able to take snapshot of movieclips, so that is the res we'll show the movie at when we take that snapshot
+- **Resolution & Aspect Ratio**: 1200 x 630 (Open Graph social card standard, 1.904:1).
+- **Background & Light/Dark Theme**: Event-based coordination via `flash:mode`, `goldlabel:mode`, or `theme-change`. Correct black background on dark mode; clean light backdrop on light mode.
+- **Degree Character Animation**: Dynamic sproing physics adapted from the Pingpongball MovieClip, animating across the canvas before settling into position as the brand degree character (°).
+- **Stage Lifecycle**: Smooth vector build-up, 3-second hold on the resolved lockup, animated exit transition, and seamless loop.
+- **Vector Assets**: `src/MovieClips/Goldlabel/assets/`
 
-OK So we have all the elements in there - the goldlabel logo with the easily animatable shapes, the Goldlabel logo - especially the °, which I think we should make a big deal out of. What we'll do is grab the pinpongball clip and sproing it around a bit before it shrinks and ends up as that degree character
+## Active Authoring & Deferred Compilation Contract
 
-That's it. Correct background, and then just build the logo up in a cool animated way. keep it on there for 3 seconds, then animate out the logo and repeat
+During active development on the Goldlabel Movie:
+
+1. **Source Location**: Make all edits in `src/MovieClips/Goldlabel/` (and `src/player/movies/goldlabel.swf.ts`).
+2. **Live Studio Preview**: Inspect real-time changes via Vite Studio on `http://localhost:3800/` (or `pnpm run studio` / Docker `:3800`). Hot Module Replacement (HMR) reflects timeline and styling updates instantly.
+3. **Deferred Compilation Gate**: Do **NOT** run multi-target compilation or packaging (`pnpm run compile`, `pnpm run build:movies`, `pnpm run build:bundle`, `pnpm run sync`, `bash scripts/sync-flash.sh`) during iteration. Leave the compilation pipeline dormant until the commander explicitly says **"compile goldlabel"**, **"compile all"**, or **"compile"**.
+4. **Targeted & Full Compilation**: When authorised with **"compile goldlabel"**, execute `pnpm run compile goldlabel` to compile `dist/movies/goldlabel.swf.js` alongside the runtime and publish to `public/movies/`, WordPress (`mwp/plugins/modern-flash/dist/`), and the Goldlabel app (`nx-private/apps/goldlabel/public/flash/`). Use `pnpm run compile` (or `compile all`) to compile and publish every movie.

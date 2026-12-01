@@ -38,3 +38,8 @@ public/sw.js*
 public/workbox-*.js*
 nextjs/public/sw.js*
 nextjs/public/workbox-*.js*
+
+# Compiled Flash player & SWF movie outputs synced into public/
+public/flash-player.js
+public/flash-player.min.js
+public/movies/

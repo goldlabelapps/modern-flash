@@ -41,13 +41,13 @@ export default function App() {
     return <ExamplesPage onNavigate={navigate} />;
   }
 
-  // Route-based movie slug or default to Battletank under active development
+  // Route-based movie slug or default to Goldlabel under active development
   const pathSlug = currentPath.replace(/^\/+|\/+$/g, '');
   const movieFromRoute =
     pathSlug && pathSlug !== 'examples' && pathSlug !== 'sounds' && pathSlug !== 'soundboard'
       ? pathSlug
-      : 'battletank';
+      : 'goldlabel';
 
-  // Default studio view with Flash movie under active development (battletank)
+  // Default studio view with Flash movie under active development (goldlabel)
   return <LandingPage onNavigate={navigate} movie={movieFromRoute} />;
 }

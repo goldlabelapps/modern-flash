@@ -55,6 +55,8 @@
     "build:nextjs": "pnpm --filter nextjs build",
     "build:web": "pnpm --filter nextjs build",
     "build:wp": "bash scripts/sync-flash.sh --bundle-only",
+    "compile": "bash scripts/sync-flash.sh",
+    "compile:all": "bash scripts/sync-flash.sh all",
     "sync": "bash scripts/sync-flash.sh",
     "type-check": "tsc --noEmit",
     "sfx:curate": "python3 scripts/curate-sound-library.py",

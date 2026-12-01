@@ -160,11 +160,17 @@ Modern Flash provides dedicated build targets in `package.json` for player and m
 # Compile standalone <flash-player> Web Component runtime (dist/flash-player.min.js)
 pnpm run build:player
 
-# Compile standalone movie assets (dist/movies/ident.swf.js)
+# Compile a single standalone movie asset (dist/movies/goldlabel.swf.js)
+pnpm run build:movies goldlabel
+
+# Compile all standalone movie assets (dist/movies/*.swf.js)
 pnpm run build:movies
 
-# Multi-target synchronization (Next.js web app, standalone bundle, WordPress plugin)
-pnpm run sync
+# Compile & publish a single movie across Studio, Next.js, WordPress, and Goldlabel
+pnpm run compile goldlabel
+
+# Compile & publish all movies across every target
+pnpm run compile
 ```
 
-Compilation builds use Vite with Rollup. Tree-shaking isolates each movie's dependencies, ensuring movies remain compact and self-contained.
+Compilation builds use Vite with Rollup. Tree-shaking isolates each movie's dependencies, ensuring movies remain compact and self-contained. For full Studio HMR and publishing details, see the [Flash Movie Compilation and Studio Pipeline](compilation-pipeline.md).

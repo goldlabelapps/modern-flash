@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Modern Flash // Multi-Target Build & WordPress Plugin Sync
-# Compiles modern-flash library + standalone bundle and syncs flash-bundle.min.js
-# into the modern-flash WordPress plugin (mwp/plugins/modern-flash).
-# Themes consume the registered runtime directly from the plugin.
+# Modern Flash // Compilation & Multi-Target Publishing Pipeline
+# Compiles Flash movies (*.swf.ts), runtime player (<flash-player>), library,
+# and WordPress bundle, then publishes artifacts across all local & sibling targets.
 #
 # Usage:
-#   bash scripts/sync-flash.sh               # Full sync: build:lib + build:bundle + WP copy
+#   bash scripts/sync-flash.sh               # Compile all movies & publish everywhere
+#   bash scripts/sync-flash.sh all           # Compile all movies & publish everywhere
+#   bash scripts/sync-flash.sh goldlabel     # Compile Goldlabel movie & publish everywhere
 #   bash scripts/sync-flash.sh --bundle-only # Fast WP sync: build:bundle + WP copy
 # ==============================================================================
 set -euo pipefail
 
 FLASH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TRILOGY_ROOT="$(cd "${FLASH_DIR}/.." && pwd)"
+MOVIES_SRC_DIR="${FLASH_DIR}/src/player/movies"
 WP_THEMES=(
   "mwp_baseline"
   "mwp_brutalist"
@@ -20,41 +22,161 @@ WP_THEMES=(
 )
 
 BUNDLE_ONLY=false
+MOVIE_TARGETS=()
+
 for arg in "$@"; do
   case "$arg" in
     --bundle-only)
       BUNDLE_ONLY=true
       ;;
+    --)
+      ;;
+    -*)
+      echo "[-] Unknown option: ${arg}" >&2
+      exit 1
+      ;;
+    *)
+      normalised="$(printf '%s' "${arg}" | tr '[:upper:]' '[:lower:]' | sed -E 's/\.swf(\.ts)?$//')"
+      MOVIE_TARGETS+=("${normalised}")
+      ;;
   esac
 done
 
-cd "${FLASH_DIR}"
+# Discover all available compiled movie IDs
+AVAILABLE_MOVIES=()
+while IFS= read -r movie_file; do
+  base="$(basename "${movie_file}" .swf.ts)"
+  AVAILABLE_MOVIES+=("${base}")
+done < <(find "${MOVIES_SRC_DIR}" -maxdepth 1 -name '*.swf.ts' | sort)
 
-if [ "${BUNDLE_ONLY}" = false ]; then
-  echo "-> [1/3] Building modern-flash library (dist/index.js + types for Next.js :3830)..."
-  pnpm run build:lib
+COMPILE_ALL=false
+if [ "${#MOVIE_TARGETS[@]}" -eq 0 ]; then
+  COMPILE_ALL=true
+  SELECTED_MOVIES=("${AVAILABLE_MOVIES[@]}")
 else
-  echo "-> [1/2] Skipping build:lib (--bundle-only mode)..."
+  SELECTED_MOVIES=()
+  for target in "${MOVIE_TARGETS[@]}"; do
+    if [ "${target}" = "all" ]; then
+      COMPILE_ALL=true
+      SELECTED_MOVIES=("${AVAILABLE_MOVIES[@]}")
+      break
+    fi
+    if [ ! -f "${MOVIES_SRC_DIR}/${target}.swf.ts" ]; then
+      echo "[-] Error: Unknown movie target '${target}'." >&2
+      echo "    Available compiled movies: ${AVAILABLE_MOVIES[*]}" >&2
+      exit 1
+    fi
+    SELECTED_MOVIES+=("${target}")
+  done
 fi
 
-echo "-> Building standalone Flash bundle (dist/flash-bundle.min.js)..."
+cd "${FLASH_DIR}"
+
+if [ "${COMPILE_ALL}" = true ]; then
+  echo "========================================================================"
+  echo "  ⚡ MODERN FLASH // COMPILATION PIPELINE (TARGET: ALL MOVIES)"
+  echo "  Movies: ${SELECTED_MOVIES[*]}"
+  echo "========================================================================"
+else
+  echo "========================================================================"
+  echo "  ⚡ MODERN FLASH // COMPILATION PIPELINE (TARGET: ${SELECTED_MOVIES[*]})"
+  echo "========================================================================"
+fi
+
+if [ "${BUNDLE_ONLY}" = false ]; then
+  echo "-> [1/4] Building modern-flash library (dist/index.js + types for Next.js :3830)..."
+  pnpm run build:lib
+else
+  echo "-> [1/4] Skipping build:lib (--bundle-only mode)..."
+fi
+
+echo "-> [2/4] Building standalone WordPress Flash bundle (dist/flash-bundle.min.js)..."
 pnpm run build:bundle
 
-echo "-> Building standalone Flash Player runtime (dist/flash-player.min.js)..."
+echo "-> [3/4] Building standalone Flash Player runtime (dist/flash-player*.js)..."
 pnpm run build:player
 
-echo "-> Building standalone compiled movies (dist/movies/*.swf.js)..."
-pnpm run build:movies
+echo "-> [4/4] Compiling standalone SWF movie module(s): ${SELECTED_MOVIES[*]}..."
+node ./scripts/build-movies.mjs "${SELECTED_MOVIES[@]}"
 
 SRC_BUNDLE="${FLASH_DIR}/dist/flash-bundle.min.js"
 if [ ! -f "${SRC_BUNDLE}" ]; then
   echo "[-] Error: compiled bundle not found at ${SRC_BUNDLE}" >&2
   exit 1
 fi
-
 SRC_SHA="$(shasum -a 256 "${SRC_BUNDLE}" | awk '{print $1}')"
 
-# Clean legacy theme bundles to keep themes free of duplicated blobs
+verify_sha256() {
+  local src_file="$1"
+  local dest_file="$2"
+  local label="$3"
+  local src_hash dest_hash bytes
+  src_hash="$(shasum -a 256 "${src_file}" | awk '{print $1}')"
+  dest_hash="$(shasum -a 256 "${dest_file}" | awk '{print $1}')"
+  if [ "${src_hash}" != "${dest_hash}" ]; then
+    echo "[-] Error: SHA-256 mismatch after copying ${label}." >&2
+    exit 1
+  fi
+  bytes="$(wc -c < "${dest_file}" | tr -d ' ')"
+  echo "[+] Verified ${label} (${bytes} bytes, sha256:${dest_hash:0:12})."
+}
+
+publish_movies_to_dir() {
+  local dest_movies_dir="$1"
+  local target_label="$2"
+  mkdir -p "${dest_movies_dir}"
+  for movie_id in "${SELECTED_MOVIES[@]}"; do
+    for suffix in ".swf.js" ".swf.iife.js"; do
+      local src_swf="${FLASH_DIR}/dist/movies/${movie_id}${suffix}"
+      local dest_swf="${dest_movies_dir}/${movie_id}${suffix}"
+      if [ -f "${src_swf}" ]; then
+        cp "${src_swf}" "${dest_swf}"
+        verify_sha256 "${src_swf}" "${dest_swf}" "${target_label}/movies/${movie_id}${suffix}"
+      fi
+    done
+  done
+}
+
+write_flash_manifest() {
+  local flash_root="$1"
+  local label="$2"
+  local manifest_path="${flash_root}/flash-manifest.json"
+  node -e '
+    const fs = require("fs");
+    const path = require("path");
+    const crypto = require("crypto");
+    const root = process.argv[1];
+    const manifest = {};
+    const addFile = (relPath) => {
+      const fullPath = path.join(root, relPath);
+      if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
+        const hash = crypto.createHash("sha256").update(fs.readFileSync(fullPath)).digest("hex").slice(0, 12);
+        manifest[relPath] = hash;
+      }
+    };
+    addFile("flash-player.js");
+    addFile("flash-player.min.js");
+    const moviesDir = path.join(root, "movies");
+    if (fs.existsSync(moviesDir)) {
+      for (const entry of fs.readdirSync(moviesDir).sort()) {
+        if (entry.endsWith(".swf.js") || entry.endsWith(".swf.iife.js")) {
+          addFile(`movies/${entry}`);
+        }
+      }
+    }
+    fs.writeFileSync(path.join(root, "flash-manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+  ' "${flash_root}"
+  echo "[+] Wrote ${label}/flash-manifest.json."
+}
+
+# 1. Publish runtime & compiled movies to public/ (Studio :3800, dist-studio, test-player.html, Next.js :3830)
+PUBLIC_DIR="${FLASH_DIR}/public"
+cp "${FLASH_DIR}/dist/flash-player.js" "${PUBLIC_DIR}/flash-player.js"
+cp "${FLASH_DIR}/dist/flash-player.min.js" "${PUBLIC_DIR}/flash-player.min.js"
+publish_movies_to_dir "${PUBLIC_DIR}/movies" "public"
+write_flash_manifest "${PUBLIC_DIR}" "public"
+
+# 2. Clean legacy theme bundles to keep WordPress themes free of duplicated blobs
 for THEME in "${WP_THEMES[@]}"; do
   LEGACY_BUNDLE="${TRILOGY_ROOT}/mwp/themes/${THEME}/assets/js/flash-bundle.min.js"
   if [ -f "${LEGACY_BUNDLE}" ]; then
@@ -63,6 +185,7 @@ for THEME in "${WP_THEMES[@]}"; do
   fi
 done
 
+# 3. Publish to modern-flash WordPress plugin (mwp/plugins/modern-flash/dist/)
 PLUGIN_DIR="${TRILOGY_ROOT}/mwp/plugins/modern-flash"
 if [ -d "${PLUGIN_DIR}" ]; then
   PLUGIN_DIST_DIR="${PLUGIN_DIR}/dist"
@@ -71,16 +194,24 @@ if [ -d "${PLUGIN_DIR}" ]; then
   cp "${SRC_BUNDLE}" "${PLUGIN_BUNDLE_DEST}"
   cp "${FLASH_DIR}/dist/flash-player.min.js" "${PLUGIN_DIST_DIR}/flash-player.min.js"
   cp "${FLASH_DIR}/dist/flash-player.js" "${PLUGIN_DIST_DIR}/flash-player.js"
-  mkdir -p "${PLUGIN_DIST_DIR}/movies"
-  cp -r "${FLASH_DIR}/dist/movies/"* "${PLUGIN_DIST_DIR}/movies/"
-  PLUGIN_SHA="$(shasum -a 256 "${PLUGIN_BUNDLE_DEST}" | awk '{print $1}')"
-  if [ "${SRC_SHA}" != "${PLUGIN_SHA}" ]; then
-    echo "[-] Error: SHA-256 mismatch after copying flash-bundle.min.js to modern-flash plugin." >&2
-    exit 1
-  fi
-  PLUGIN_BYTES="$(wc -c < "${PLUGIN_BUNDLE_DEST}" | tr -d ' ')"
-  echo "[+] Synced flash-bundle.min.js to plugin modern-flash (${PLUGIN_BYTES} bytes, sha256:${PLUGIN_SHA:0:12})."
+  verify_sha256 "${SRC_BUNDLE}" "${PLUGIN_BUNDLE_DEST}" "mwp/plugins/modern-flash/dist/flash-bundle.min.js"
+  publish_movies_to_dir "${PLUGIN_DIST_DIR}/movies" "mwp/plugins/modern-flash/dist"
 else
   echo "[-] Error: WordPress plugin directory not found at ${PLUGIN_DIR}." >&2
   exit 1
+fi
+
+# 4. Publish standalone Flash Player runtime and compiled .swf.js movies to Goldlabel app
+GITHUB_ROOT="$(cd "${TRILOGY_ROOT}/.." && pwd)"
+GOLDLABEL_APP_PUBLIC="${GITHUB_ROOT}/nx-private/apps/goldlabel/public"
+GOLDLABEL_FLASH_DIR="${GOLDLABEL_FLASH_DIR:-${GOLDLABEL_APP_PUBLIC}/flash}"
+
+if [ -d "${GOLDLABEL_APP_PUBLIC}" ]; then
+  mkdir -p "${GOLDLABEL_FLASH_DIR}/movies"
+  cp "${FLASH_DIR}/dist/flash-player.js" "${GOLDLABEL_FLASH_DIR}/flash-player.js"
+  cp "${FLASH_DIR}/dist/flash-player.min.js" "${GOLDLABEL_FLASH_DIR}/flash-player.min.js"
+  publish_movies_to_dir "${GOLDLABEL_FLASH_DIR}/movies" "nx-private/apps/goldlabel/public/flash"
+  write_flash_manifest "${GOLDLABEL_FLASH_DIR}" "nx-private/apps/goldlabel/public/flash"
+else
+  echo "[*] Skipping Goldlabel app SWF publish (sibling directory not found at ${GOLDLABEL_APP_PUBLIC})."
 fi
