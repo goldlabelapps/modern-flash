@@ -32,7 +32,6 @@ export const manifest: FlashMovieManifest = {
     fps: 60,
   },
   defaultProps: {
-    mode: 'dark',
     autoPlay: true,
     loop: false,
     speed: 1,

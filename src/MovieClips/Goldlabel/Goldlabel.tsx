@@ -22,6 +22,29 @@ const DEGREE_X = 848;
 const DEGREE_Y = 292;
 
 /**
+ * Resolves the host document's active colour mode from explicit DOM markers
+ * (`<html>` / `<body>` `.dark`, `.light`, or `data-theme`) before falling back
+ * to `prefers-color-scheme`.
+ */
+function resolveHostMode(): GoldlabelMode {
+  if (typeof document !== 'undefined') {
+    const roots = [document.documentElement, document.body].filter(Boolean);
+    for (const el of roots) {
+      const dataTheme = el.getAttribute('data-theme');
+      if (el.classList.contains('dark') || dataTheme === 'dark') return 'dark';
+      if (el.classList.contains('light') || dataTheme === 'light') return 'light';
+    }
+  }
+  if (
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-color-scheme: dark)').matches
+  ) {
+    return 'dark';
+  }
+  return 'light';
+}
+
+/**
  * Goldlabel° Open Graph Flash MovieClip (1200 x 630)
  *
  * Vector-orchestrated brand ident designed for 1200x630 Open Graph snapshotting
@@ -41,18 +64,11 @@ export const Goldlabel: FC<GoldlabelProps> = ({
   className,
   style,
 }) => {
-  // Determine initial color mode
+  // Determine initial colour mode
   const initialMode = (): GoldlabelMode => {
     if (propMode) return propMode;
     if (propTheme) return propTheme;
-    if (typeof document !== 'undefined') {
-      if (document.documentElement.classList.contains('dark')) return 'dark';
-      if (document.documentElement.getAttribute('data-theme') === 'dark') return 'dark';
-    }
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
-    return 'dark';
+    return resolveHostMode();
   };
 
   const [currentMode, setCurrentMode] = useState<GoldlabelMode>(initialMode);
@@ -87,25 +103,34 @@ export const Goldlabel: FC<GoldlabelProps> = ({
     window.addEventListener('goldlabel:mode', handleModeEvent);
     window.addEventListener('theme-change', handleModeEvent);
 
-    // Observe html class or data-theme changes from host Next.js app
-    const observer = new MutationObserver(() => {
+    const syncFromHost = () => {
       if (propMode || propTheme) return; // explicit props take precedence
-      const isDark =
-        document.documentElement.classList.contains('dark') ||
-        document.documentElement.getAttribute('data-theme') === 'dark';
-      setCurrentMode(isDark ? 'dark' : 'light');
-    });
+      setCurrentMode(resolveHostMode());
+    };
+
+    // Observe html and body class or data-theme changes from host app
+    const observer = new MutationObserver(syncFromHost);
 
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['class', 'data-theme'],
     });
+    if (document.body) {
+      observer.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'data-theme'],
+      });
+    }
+
+    const mediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+    mediaQuery?.addEventListener('change', syncFromHost);
 
     return () => {
       window.removeEventListener('flash:mode', handleModeEvent);
       window.removeEventListener('goldlabel:mode', handleModeEvent);
       window.removeEventListener('theme-change', handleModeEvent);
       observer.disconnect();
+      mediaQuery?.removeEventListener('change', syncFromHost);
     };
   }, [propMode, propTheme]);
 
