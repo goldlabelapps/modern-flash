@@ -181,12 +181,12 @@ for THEME in "${WP_THEMES[@]}"; do
   LEGACY_BUNDLE="${TRILOGY_ROOT}/mwp/themes/${THEME}/assets/js/flash-bundle.min.js"
   if [ -f "${LEGACY_BUNDLE}" ]; then
     rm -f "${LEGACY_BUNDLE}"
-    echo "[*] Purged legacy standalone bundle from ${THEME} (runtime provided by modern-flash plugin)."
+    echo "[*] Purged legacy standalone bundle from ${THEME} (runtime provided by mwp-flash plugin)."
   fi
 done
 
-# 3. Publish to modern-flash WordPress plugin (mwp/plugins/modern-flash/dist/)
-PLUGIN_DIR="${TRILOGY_ROOT}/mwp/plugins/modern-flash"
+# 3. Publish to mwp-flash WordPress plugin (mwp/plugins/mwp-flash/dist/)
+PLUGIN_DIR="${TRILOGY_ROOT}/mwp/plugins/mwp-flash"
 if [ -d "${PLUGIN_DIR}" ]; then
   PLUGIN_DIST_DIR="${PLUGIN_DIR}/dist"
   mkdir -p "${PLUGIN_DIST_DIR}"
@@ -194,8 +194,8 @@ if [ -d "${PLUGIN_DIR}" ]; then
   cp "${SRC_BUNDLE}" "${PLUGIN_BUNDLE_DEST}"
   cp "${FLASH_DIR}/dist/flash-player.min.js" "${PLUGIN_DIST_DIR}/flash-player.min.js"
   cp "${FLASH_DIR}/dist/flash-player.js" "${PLUGIN_DIST_DIR}/flash-player.js"
-  verify_sha256 "${SRC_BUNDLE}" "${PLUGIN_BUNDLE_DEST}" "mwp/plugins/modern-flash/dist/flash-bundle.min.js"
-  publish_movies_to_dir "${PLUGIN_DIST_DIR}/movies" "mwp/plugins/modern-flash/dist"
+  verify_sha256 "${SRC_BUNDLE}" "${PLUGIN_BUNDLE_DEST}" "mwp/plugins/mwp-flash/dist/flash-bundle.min.js"
+  publish_movies_to_dir "${PLUGIN_DIST_DIR}/movies" "mwp/plugins/mwp-flash/dist"
 else
   echo "[-] Error: WordPress plugin directory not found at ${PLUGIN_DIR}." >&2
   exit 1

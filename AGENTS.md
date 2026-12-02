@@ -83,7 +83,7 @@ Whenever `Ident` (`src/MovieClips/Ident/`), `Goldlabel` (`src/MovieClips/Goldlab
 - Rebuilds `dist/flash-player.js` and `dist/flash-player.min.js` (`pnpm run build:player`).
 - Compiles standalone SWF movie modules (`dist/movies/<movie>.swf.js` and `<movie>.swf.iife.js`) from `src/player/movies/*.swf.ts` (`node ./scripts/build-movies.mjs [target]`).
 - Publishes compiled `<flash-player>` runtime and `.swf.js` movies into `public/` (`public/flash-player*.js`, `public/movies/`) for Vite Studio (`http://localhost:3800/`), `dist-studio/` (`https://studio.modern-flash.pro/`), and Next.js (`nextjs/public/`).
-- Synchronises standalone artifacts into `mwp/plugins/modern-flash/dist/` with SHA-256 verification.
+- Synchronises standalone artifacts into `mwp/plugins/mwp-flash/dist/` with SHA-256 verification.
 - Publishes compiled `*.swf.js` / `*.swf.iife.js` movies and `<flash-player>` runtime files into the sibling Goldlabel app (`../nx-private/apps/goldlabel/public/flash/`) with SHA-256 verification when present.
 - Production releases (`scripts/deploy.sh` and `../modern-wordpress/bin/deploy`) invoke `scripts/sync-flash.sh` automatically so deployed Studio (`https://studio.modern-flash.pro/`), WordPress, and Next.js stages never drift out of sync.
 
@@ -92,7 +92,7 @@ Whenever `Ident` (`src/MovieClips/Ident/`), `Goldlabel` (`src/MovieClips/Goldlab
 This repository centres on Flash movie development targeting Vite Studio (`http://localhost:3800/` in Docker, `https://studio.modern-flash.pro/` in production):
 - **Immediate Live Studio Preview**: Iteration proceeds in source files (`src/MovieClips/<Movie>/`) and updates immediately in Docker Vite Studio (`http://localhost:3800/`) via Hot Module Replacement (HMR).
 - **Deferred Compilation Gate**: Agents must NOT run `pnpm run compile`, `pnpm run sync`, `pnpm run build:movies`, or packaging routines after routine authoring edits. Compilation remains dormant until explicitly instructed.
-- **Single-Movie Compilation (`compile <movie>`)**: When the commander instructs **"compile <movie>"** (for example, `"compile goldlabel"`), execute `pnpm run compile <movie>` (case-insensitive against `src/player/movies/*.swf.ts`). This compiles that movie alongside the library, bundle, and `<flash-player>` runtime, then publishes the updated artifacts to `public/`, `mwp/plugins/modern-flash/dist/`, and `../nx-private/apps/goldlabel/public/flash/`.
+- **Single-Movie Compilation (`compile <movie>`)**: When the commander instructs **"compile <movie>"** (for example, `"compile goldlabel"`), execute `pnpm run compile <movie>` (case-insensitive against `src/player/movies/*.swf.ts`). This compiles that movie alongside the library, bundle, and `<flash-player>` runtime, then publishes the updated artifacts to `public/`, `mwp/plugins/mwp-flash/dist/`, and `../nx-private/apps/goldlabel/public/flash/`.
 - **Full Compilation (`compile` or `compile all`)**: When the commander instructs **"compile"** or **"compile all"**, execute `pnpm run compile` (or `pnpm run compile all`) to compile every movie in `src/player/movies/*.swf.ts` and publish all targets.
 - **Production Studio Release (`deploy studio`)**: When instructed to deploy Studio to production (`https://studio.modern-flash.pro/`), execute `bash scripts/deploy.sh studio`.
 
