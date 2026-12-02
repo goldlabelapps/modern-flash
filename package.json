@@ -1,6 +1,6 @@
 {
   "name": "modern-flash",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "SVG-based Flash animation engine and prompt-driven animation studio for Next.js and WordPress.",
   "repository": {
     "type": "git",
