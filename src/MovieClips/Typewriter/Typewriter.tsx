@@ -730,22 +730,8 @@ export const Typewriter: FC<TypewriterProps> = ({
           <g
             transform={`translate(${STRIKE_X}, ${STRIKE_Y}) scale(${fontSize / BASE_FONT_SIZE}) translate(-600, -305)`}
           >
-            {/* Chrome Paper Bail Bar & Rubber Rollers + Fixed Central V-Slot Type Guide Anvil */}
+            {/* Fixed Central V-Slot Type Guide Anvil */}
             <g ref={mechanismRef}>
-              <g opacity="0.88">
-                <rect
-                  x="160"
-                  y="330"
-                  width="880"
-                  height="5"
-                  rx="2.5"
-                  fill="url(#tw-chrome-rail)"
-                />
-                <rect x="290" y="324" width="26" height="17" rx="4" fill="#18181b" stroke="#52525b" strokeWidth="1" />
-                <rect x="884" y="324" width="26" height="17" rx="4" fill="#18181b" stroke="#52525b" strokeWidth="1" />
-              </g>
-
-              {/* Fixed Central V-Slot Type Guide Anvil */}
               <path
                 d="M582 324 L594 314 L594 338 L582 338 Z M618 324 L606 314 L606 338 L618 338 Z"
                 fill="url(#tw-chrome-rail)"

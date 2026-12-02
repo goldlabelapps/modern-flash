@@ -29,6 +29,11 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
     return 'typewriter';
   })();
 
+  // Studio canvas is dark-themed; mark host document for MovieClip auto-detection
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }, []);
+
   // Close dialog on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
