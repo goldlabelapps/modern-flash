@@ -82,7 +82,9 @@ export type BuiltinMovie =
   | 'battletank'
   | 'Battletank'
   | 'goldlabel'
-  | 'Goldlabel';
+  | 'Goldlabel'
+  | 'typewriter'
+  | 'Typewriter';
 
 export type { StarWarsProps, StarWarsProps as MacromediaProps } from './MovieClips/StarWars';
 export type { FlashStoryProps } from './MovieClips/FlashStory';
@@ -103,6 +105,7 @@ export type {
 } from './MovieClips/Timemachine';
 export type { BattletankProps } from './MovieClips/Battletank';
 export type { GoldlabelProps, GoldlabelMode } from './MovieClips/Goldlabel';
+export type { TypewriterProps, TypewriterMode } from './MovieClips/Typewriter';
 export type { HomeBtnProps } from './components/HomeBtn';
 
 /**

@@ -26,7 +26,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         return pathSlug;
       }
     }
-    return 'game-menu';
+    return 'typewriter';
   })();
 
   // Close dialog on Escape key
@@ -297,6 +297,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
               {[
+                { id: 'typewriter', label: 'Typewriter ⌨️' },
                 { id: 'goldlabel', label: 'Goldlabel° ✨' },
                 { id: 'battletank', label: 'Battletank 🛡️' },
                 { id: 'timemachine', label: 'Time Machine ⏳' },

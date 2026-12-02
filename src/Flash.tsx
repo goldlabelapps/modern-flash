@@ -18,6 +18,7 @@ import { Govmint } from './MovieClips/Govmint';
 import { Timemachine } from './MovieClips/Timemachine';
 import { Battletank } from './MovieClips/Battletank';
 import { Goldlabel } from './MovieClips/Goldlabel';
+import { Typewriter } from './MovieClips/Typewriter';
 import { getActionScript, corkScrew } from './ActionScript';
 import type { FlashHandle, FlashProps, PromptSceneElement } from './types';
 
@@ -347,6 +348,18 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
       case 'Goldlabel':
         return (
           <Goldlabel
+            loop={loop}
+            autoPlay={autoPlay}
+            speed={speed}
+            mode={mode}
+            theme={theme as any}
+            onComplete={onComplete}
+          />
+        );
+      case 'typewriter':
+      case 'Typewriter':
+        return (
+          <Typewriter
             loop={loop}
             autoPlay={autoPlay}
             speed={speed}
