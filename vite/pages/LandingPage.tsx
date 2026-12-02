@@ -26,8 +26,13 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         return pathSlug;
       }
     }
-    return 'battletank';
+    return 'typewriter';
   })();
+
+  // Studio canvas is dark-themed; mark host document for MovieClip auto-detection
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }, []);
 
   // Close dialog on Escape key
   useEffect(() => {
@@ -108,7 +113,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
           <Flash
             ref={flashRef}
             movie={activeMovie}
-            loop={true}
+            loop={activeMovie !== 'goldlabel'}
             autoPlay={isPlaying}
             speed={speed}
             width="100%"
@@ -295,8 +300,10 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
             >
               Select Active Movie Clip
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
               {[
+                { id: 'typewriter', label: 'Typewriter ⌨️' },
+                { id: 'goldlabel', label: 'Goldlabel° ✨' },
                 { id: 'battletank', label: 'Battletank 🛡️' },
                 { id: 'timemachine', label: 'Time Machine ⏳' },
                 { id: 'poker-dice', label: 'Poker Dice 🎲' },

@@ -130,6 +130,7 @@ For complete technical specifications, stage context interfaces, and lifecycle h
 
 Experience Modern Flash running in production:
 
+- **Modern Flash Studio**: [https://studio.modern-flash.pro](https://studio.modern-flash.pro)
 - **Flagship Web Application (Next.js 15)**: [https://modern-flash.pro](https://modern-flash.pro)
 
 ---
@@ -430,8 +431,10 @@ registerActionScript('elasticBounce', ({ target, loop, onComplete, speed = 1 }) 
 | Command | Action |
 | :--- | :--- |
 | `pnpm dev` | Starts the local Vite development server. |
-| `pnpm studio` | Launches the interactive animation studio on port `3800`. |
-| `pnpm build` | Compiles the ESM library and generates TypeScript declarations in `dist/`. |
+| `pnpm studio` | Launches the interactive animation studio on port `3800` with live HMR. |
+| `pnpm run compile <movie>` | Compiles a single `.swf.ts` movie (e.g. `pnpm run compile goldlabel`) with the runtime and publishes to all targets. |
+| `pnpm run compile` | Compiles all movies (`compile all`) alongside the library, bundle, and runtime, publishing to all targets. |
+| `pnpm build` | Compiles the library, standalone bundle, player, all movies, and Studio static build. |
 | `pnpm build:bundle` | Compiles the standalone WordPress browser bundle (`dist/flash-bundle.min.js`). |
 | `pnpm type-check` | Runs the TypeScript compiler to verify type safety across the repository. |
 | `pnpm test` | Runs the Wolfpack hygiene and security gate (`scripts/verify-hygiene.py`). |
@@ -495,6 +498,7 @@ Documentation is categorised into developer levels based on technical depth and 
 - [Docker Distribution Specification](docs/docker-distribution.md): Public Docker Hub registry, multi-platform buildx compilation, and zero-dependency container execution.
 
 ### Level 2: Application Engineer (Practical Web Architecture)
+- [Compilation & Studio Pipeline](docs/compilation-pipeline.md): Live Studio HMR (`:3800` / `studio.modern-flash.pro`), single-movie (`compile <movie>`) and full (`compile all` / `compile`) compilation triggers, and SHA-256 multi-target publishing.
 - [AppleButton Sproing Animation](docs/apple-button-sproing.md): GSAP squash-and-stretch spring physics, motion phases, calibration tokens, and reduced-motion compliance for `AppleButton`.
 - [Flagship Web Application](docs/flagship-web-app.md): Public Next.js 15 web application architecture, zero-scroll viewport geometry, Google Cloud VM deployment, and Firebase suite integration.
 - [Docker Harness Specification](docs/docker-harness.md): Container harness, port bindings (`:3800`, `:3830`, `:3880`), and local operational commands.

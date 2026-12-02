@@ -12,6 +12,8 @@ import { Timemachine } from './MovieClips/Timemachine';
 import { SoundFX } from './MovieClips/SoundFX';
 import { Ident, IdentChar, Sky } from './MovieClips/Ident';
 import { Govmint } from './MovieClips/Govmint';
+import { Goldlabel } from './MovieClips/Goldlabel';
+import { Typewriter } from './MovieClips/Typewriter';
 import { HomeBtn } from './components/HomeBtn';
 import { soundManager, FlashSound, playSound, stopAllSounds, SOUND_MANIFEST, SOUND_CATALOG } from './Sound';
 import { themes, getTheme, appleTheme, AppleButton } from './themes';
@@ -99,6 +101,8 @@ if (typeof window !== 'undefined') {
     IdentChar,
     Sky,
     Govmint,
+    Goldlabel,
+    Typewriter,
     HomeBtn,
     parsePrompt,
     actionScripts,
@@ -132,6 +136,8 @@ export {
   IdentChar,
   Sky,
   Govmint,
+  Goldlabel,
+  Typewriter,
   HomeBtn,
   parsePrompt,
   actionScripts,

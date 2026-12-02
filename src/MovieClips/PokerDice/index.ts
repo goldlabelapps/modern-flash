@@ -16,6 +16,8 @@ export type { KnockoutBarProps } from './KnockoutBar';
 export { ConfettiBurst } from './ConfettiBurst';
 export type { ConfettiBurstProps } from './ConfettiBurst';
 export { PokerFeltBackground } from './PokerFeltBackground';
+export { PokerDiceLogo } from './PokerDiceLogo';
+export type { PokerDiceLogoProps } from './PokerDiceLogo';
 export { evaluatePokerDiceHand, POKER_FACE_BY_ID } from './handEvaluator';
 export type { PokerHandRank, PokerHandResult } from './handEvaluator';
 export { FaceArtwork } from './FaceArtwork';

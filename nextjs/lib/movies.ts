@@ -5,6 +5,13 @@ export const SITE_NAME = 'Modern Flash';
 export const SITE_DESCRIPTION =
   'Vector graphics, GSAP ActionScript choreography, and zero-scroll Flash stage runtimes for Next.js and React.';
 
+export interface MovieOgImage {
+  url: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
 export interface MovieRouteConfig {
   slug: string;
   movie: BuiltinMovie;
@@ -14,6 +21,7 @@ export interface MovieRouteConfig {
   showHomeButton: boolean;
   loop: boolean;
   speed: number;
+  ogImage?: MovieOgImage;
 }
 
 export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
@@ -49,6 +57,12 @@ export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
     showHomeButton: true,
     loop: false,
     speed: 1,
+    ogImage: {
+      url: '/timemachine-og.png',
+      width: 1200,
+      height: 630,
+      alt: 'Time Machine on Modern Flash',
+    },
   },
   {
     slug: 'poker-dice',
@@ -60,6 +74,12 @@ export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
     showHomeButton: true,
     loop: false,
     speed: 1,
+    ogImage: {
+      url: '/poker-dice-og.png',
+      width: 1200,
+      height: 630,
+      alt: 'Poker Dice on Modern Flash',
+    },
   },
   {
     slug: 'sound-fx',

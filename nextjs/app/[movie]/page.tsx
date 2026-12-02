@@ -32,6 +32,12 @@ export async function generateMetadata({ params }: MoviePageProps): Promise<Meta
 
   const canonicalPath = `/${entry.slug}`;
   const canonicalUrl = `${SITE_URL}${canonicalPath}`;
+  const ogImage = entry.ogImage ?? {
+    url: '/icon-512.png',
+    width: 512,
+    height: 512,
+    alt: `${entry.title} on ${SITE_NAME}`,
+  };
 
   return {
     title: entry.title,
@@ -47,20 +53,13 @@ export async function generateMetadata({ params }: MoviePageProps): Promise<Meta
       siteName: SITE_NAME,
       title: `${entry.title} | ${SITE_NAME}`,
       description: entry.description,
-      images: [
-        {
-          url: '/icon-512.png',
-          width: 512,
-          height: 512,
-          alt: `${entry.title} on ${SITE_NAME}`,
-        },
-      ],
+      images: [ogImage],
     },
     twitter: {
-      card: 'summary',
+      card: entry.ogImage ? 'summary_large_image' : 'summary',
       title: `${entry.title} | ${SITE_NAME}`,
       description: entry.description,
-      images: ['/icon-512.png'],
+      images: [ogImage.url],
     },
   };
 }

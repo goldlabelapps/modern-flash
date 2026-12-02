@@ -26,7 +26,7 @@ export const manifest: FlashMovieManifest = {
     width: '100%',
     height: '100%',
     aspectRatio: '16/9',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'transparent',
     fps: 60,
   },
   defaultProps: {

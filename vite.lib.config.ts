@@ -21,6 +21,7 @@ export default defineConfig({
         'react/jsx-runtime',
         'react/jsx-dev-runtime',
         'gsap',
+        'react-share',
         /^react($|\/)/,
         /^react-dom($|\/)/,
       ],

@@ -252,8 +252,6 @@ export function ShowdownBanner({
           onClick={onNextRound}
           style={{
             minWidth: '130px',
-            background: isWin ? '#FCFF20' : '#15868F',
-            color: isWin ? '#18181B' : '#FFFFFF',
             fontWeight: 800,
           }}
         />

@@ -91,6 +91,7 @@ export interface PokerDiceProps {
   focalLength?: number;
   cameraDistance?: number;
   autoSpin?: boolean;
+  autoSpinSpeed?: Partial<Rotation3D>;
   interactive?: boolean;
   showControls?: boolean;
   soundEnabled?: boolean;

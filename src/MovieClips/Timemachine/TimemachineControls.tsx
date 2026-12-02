@@ -306,7 +306,7 @@ export function TimemachineControls({
         flexWrap: 'nowrap',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: '10px',
+        gap: '8px',
         maxWidth: '100%',
         ...style,
       }}
@@ -319,15 +319,15 @@ export function TimemachineControls({
         data-active={isLeftActive}
         disabled={disabled || isOutOfFuel}
         style={{
-          width: '56px',
-          height: '48px',
+          width: '46px',
+          height: '44px',
           minWidth: '44px',
           minHeight: '44px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '2px',
+          gap: '1px',
           borderRadius: '6px',
           border: '2px solid #2A2A2A',
           backgroundColor: isOutOfFuel
@@ -336,7 +336,7 @@ export function TimemachineControls({
             ? '#F59E0B'
             : '#FFFFFF',
           color: isOutOfFuel ? '#94A3B8' : isLeftHighlighted ? '#000000' : '#111827',
-          boxShadow: isLeftActive ? '0px 0px 0px 0px #2A2A2A' : '3px 3px 0px 0px #2A2A2A',
+          boxShadow: isLeftActive ? '0px 0px 0px 0px #2A2A2A' : '2px 2px 0px 0px #2A2A2A',
           transform: isLeftActive ? 'translate(2px, 2px)' : 'translate(0px, 0px)',
           transition: 'transform 0.06s ease, box-shadow 0.06s ease, background-color 0.06s ease',
           cursor: disabled || isOutOfFuel ? 'not-allowed' : 'pointer',
@@ -346,8 +346,8 @@ export function TimemachineControls({
         }}
         {...createPointerHandlers('left')}
       >
-        <ArrowLeftIcon size={18} />
-        <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.05em' }}>LEFT</span>
+        <ArrowLeftIcon size={15} />
+        <span style={{ fontSize: '8px', fontWeight: 800, letterSpacing: '0.05em' }}>LEFT</span>
       </button>
 
       {/* 2. Centre Spacebar / Thrust Key (Elongated Keycap in Middle) */}
@@ -358,15 +358,15 @@ export function TimemachineControls({
         data-active={isThrustActive}
         disabled={disabled || isOutOfFuel}
         style={{
-          height: '48px',
+          height: '44px',
           minHeight: '44px',
-          width: 'clamp(180px, 36vw, 260px)',
-          minWidth: '180px',
-          padding: '0 16px',
+          width: 'clamp(144px, 28vw, 200px)',
+          minWidth: '144px',
+          padding: '0 12px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '8px',
+          gap: '6px',
           borderRadius: '6px',
           border: '2px solid #2A2A2A',
           backgroundColor: isOutOfFuel
@@ -375,7 +375,7 @@ export function TimemachineControls({
             ? '#F59E0B'
             : '#FFFFFF',
           color: isOutOfFuel ? '#94A3B8' : isThrustHighlighted ? '#000000' : '#111827',
-          boxShadow: isThrustActive ? '0px 0px 0px 0px #2A2A2A' : '3px 3px 0px 0px #2A2A2A',
+          boxShadow: isThrustActive ? '0px 0px 0px 0px #2A2A2A' : '2px 2px 0px 0px #2A2A2A',
           transform: isThrustActive ? 'translate(2px, 2px)' : 'translate(0px, 0px)',
           transition: 'transform 0.06s ease, box-shadow 0.06s ease, background-color 0.06s ease',
           cursor: disabled || isOutOfFuel ? 'not-allowed' : 'pointer',
@@ -385,16 +385,16 @@ export function TimemachineControls({
         }}
         {...createPointerHandlers('thrust')}
       >
-        <ArrowUpIcon size={18} />
-        <span style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.08em' }}>
+        <ArrowUpIcon size={15} />
+        <span style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.08em' }}>
           {isOutOfFuel ? 'NO FUEL' : 'THRUST'}
         </span>
         <span
           style={{
-            fontSize: '9px',
+            fontSize: '8px',
             fontWeight: 700,
             letterSpacing: '0.06em',
-            padding: '2px 8px',
+            padding: '1px 6px',
             borderRadius: '4px',
             border: '1.5px solid #2A2A2A',
             backgroundColor: isOutOfFuel
@@ -417,15 +417,15 @@ export function TimemachineControls({
         data-active={isRightActive}
         disabled={disabled || isOutOfFuel}
         style={{
-          width: '56px',
-          height: '48px',
+          width: '46px',
+          height: '44px',
           minWidth: '44px',
           minHeight: '44px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '2px',
+          gap: '1px',
           borderRadius: '6px',
           border: '2px solid #2A2A2A',
           backgroundColor: isOutOfFuel
@@ -434,7 +434,7 @@ export function TimemachineControls({
             ? '#F59E0B'
             : '#FFFFFF',
           color: isOutOfFuel ? '#94A3B8' : isRightHighlighted ? '#000000' : '#111827',
-          boxShadow: isRightActive ? '0px 0px 0px 0px #2A2A2A' : '3px 3px 0px 0px #2A2A2A',
+          boxShadow: isRightActive ? '0px 0px 0px 0px #2A2A2A' : '2px 2px 0px 0px #2A2A2A',
           transform: isRightActive ? 'translate(2px, 2px)' : 'translate(0px, 0px)',
           transition: 'transform 0.06s ease, box-shadow 0.06s ease, background-color 0.06s ease',
           cursor: disabled || isOutOfFuel ? 'not-allowed' : 'pointer',
@@ -444,8 +444,8 @@ export function TimemachineControls({
         }}
         {...createPointerHandlers('right')}
       >
-        <ArrowRightIcon size={18} />
-        <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.05em' }}>RIGHT</span>
+        <ArrowRightIcon size={15} />
+        <span style={{ fontSize: '8px', fontWeight: 800, letterSpacing: '0.05em' }}>RIGHT</span>
       </button>
     </nav>
   );

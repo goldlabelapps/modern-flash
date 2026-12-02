@@ -14,4 +14,6 @@ export * from './Ident';
 export * from './Govmint';
 export * from './Timemachine';
 export * from './Battletank';
+export * from './Goldlabel';
+export * from './Typewriter';
 

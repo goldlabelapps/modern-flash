@@ -1,6 +1,6 @@
 {
   "name": "modern-flash",
-  "version": "0.7.0",
+  "version": "1.0.1",
   "description": "SVG-based Flash animation engine and prompt-driven animation studio for Next.js and WordPress.",
   "repository": {
     "type": "git",
@@ -55,6 +55,8 @@
     "build:nextjs": "pnpm --filter nextjs build",
     "build:web": "pnpm --filter nextjs build",
     "build:wp": "bash scripts/sync-flash.sh --bundle-only",
+    "compile": "bash scripts/sync-flash.sh",
+    "compile:all": "bash scripts/sync-flash.sh all",
     "sync": "bash scripts/sync-flash.sh",
     "type-check": "tsc --noEmit",
     "sfx:curate": "python3 scripts/curate-sound-library.py",
@@ -69,7 +71,8 @@
   "dependencies": {
     "gsap": "^3.12.5",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "react-share": "^5.3.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

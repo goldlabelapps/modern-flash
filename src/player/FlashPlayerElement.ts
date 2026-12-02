@@ -79,8 +79,8 @@ const PLAYER_STYLES = `
   align-items: center;
   justify-content: center;
   gap: 12px;
-  background-color: rgba(7, 7, 9, 0.85);
-  color: #FFFFFF;
+  background-color: transparent;
+  color: inherit;
   font-family: monospace;
   font-size: 13px;
   z-index: 50;

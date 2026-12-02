@@ -3,6 +3,7 @@ import {
   useEffect,
   useRef,
   useCallback,
+  type ReactNode,
 } from 'react';
 import { gsap } from 'gsap';
 import { playSound, soundManager } from '../../Sound';
@@ -10,15 +11,21 @@ import { StarWars } from '../StarWars';
 import { LightningBolt } from '../LightningBolt';
 import { Blackjack } from '../Blackjack';
 import { Pingpongball } from '../Pingpongball';
-import { PokerDice } from '../PokerDice';
-import { Timemachine } from '../Timemachine';
+import { PokerDice, PokerDiceLogo } from '../PokerDice';
+import { Timemachine, TimemachineLogo } from '../Timemachine';
 import { Battletank } from '../Battletank';
 import { SoundFX } from '../SoundFX';
 import { Ident } from '../Ident';
 import { SpriteMC } from '../Sprite';
 import { AgentText } from '../Typography/AgentText';
-import { HomeBtn } from '../../components/HomeBtn';
+import { HomeBtn, GamepadIcon } from '../../components/HomeBtn';
 import { Button as AppleButton } from '../../themes/apple';
+import {
+  playSproingHover,
+  playSproingPress,
+  playSproingActivate,
+  playSproingRest,
+} from '../../themes/apple/sproing';
 import type { GameMenuItem, GameMenuProps } from './types';
 
 function PingpongStage() {
@@ -74,6 +81,110 @@ function PingpongStage() {
         <Pingpongball color="#F59E0B" size={56} style={{ filter: 'drop-shadow(0 0 16px rgba(245, 158, 11, 0.75))' }} />
       </div>
     </div>
+  );
+}
+
+interface LogoMenuButtonProps {
+  label: string;
+  selected: boolean;
+  onClick: () => void;
+  onMouseEnter: () => void;
+  children: ReactNode;
+}
+
+function LogoMenuButton({
+  label,
+  selected,
+  onClick,
+  onMouseEnter,
+  children,
+}: LogoMenuButtonProps) {
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const prevSelectedRef = useRef<boolean>(selected);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+
+  useEffect(() => {
+    const wasSelected = prevSelectedRef.current;
+    prevSelectedRef.current = selected;
+
+    if (!buttonRef.current) return;
+
+    if (selected && !wasSelected) {
+      playSproingHover(buttonRef.current);
+    } else if (!selected && wasSelected && !isHovered) {
+      playSproingRest(buttonRef.current);
+    }
+  }, [selected, isHovered]);
+
+  useEffect(() => {
+    return () => {
+      if (buttonRef.current) {
+        gsap.killTweensOf(buttonRef.current);
+      }
+    };
+  }, []);
+
+  const isHighlighted = selected || isHovered;
+
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      className="flash-game-menu-card"
+      aria-label={label}
+      aria-current={selected ? 'true' : undefined}
+      onClick={() => {
+        playSproingActivate(buttonRef.current);
+        onClick();
+      }}
+      onMouseEnter={() => {
+        setIsHovered(true);
+        playSproingHover(buttonRef.current);
+        onMouseEnter();
+      }}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        if (!selected) {
+          playSproingRest(buttonRef.current);
+        }
+      }}
+      onMouseDown={() => {
+        playSproingPress(buttonRef.current);
+      }}
+      onMouseUp={() => {
+        playSproingHover(buttonRef.current);
+      }}
+      onFocus={() => setIsFocused(true)}
+      onBlur={() => setIsFocused(false)}
+      style={{
+        width: '100%',
+        height: '100%',
+        minHeight: '112px',
+        margin: 0,
+        padding: '20px 22px',
+        boxSizing: 'border-box',
+        border: isHighlighted
+          ? '1.5px solid rgba(252, 255, 32, 0.72)'
+          : '1.5px solid rgba(148, 163, 184, 0.24)',
+        background: isHighlighted
+          ? 'linear-gradient(145deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.98))'
+          : 'linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(2, 6, 23, 0.94))',
+        boxShadow: isHighlighted
+          ? '0 16px 36px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(252, 255, 32, 0.24)'
+          : '0 10px 26px rgba(0, 0, 0, 0.38)',
+        cursor: 'pointer',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        overflow: 'visible',
+        borderRadius: '18px',
+        outline: isFocused ? '2px solid #FCFF20' : 'none',
+        outlineOffset: '4px',
+      }}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -274,12 +385,14 @@ export function GameMenu({
     const handleKeyDown = (e: KeyboardEvent) => {
       switch (e.key) {
         case 'ArrowUp':
+        case 'ArrowLeft':
         case 'w':
         case 'W':
           e.preventDefault();
           handleMoveUp();
           break;
         case 'ArrowDown':
+        case 'ArrowRight':
         case 's':
         case 'S':
           e.preventDefault();
@@ -456,23 +569,21 @@ export function GameMenu({
             <div
               style={{
                 position: 'absolute',
-                top: 24,
-                left: '50%',
-                transform: 'translateX(-50%)',
-                width: '100%',
-                maxWidth: '400px',
-                padding: '0 clamp(12px, 2vw, 24px)',
-                boxSizing: 'border-box',
-                zIndex: 10,
+                top: 'clamp(12px, 2vh, 20px)',
+                right: 'clamp(12px, 2vw, 24px)',
+                zIndex: 40,
                 display: 'flex',
-                justifyContent: 'center',
+                justifyContent: 'flex-end',
               }}
             >
               <HomeBtn
+                label="Game Menu"
+                ariaLabel="Game Menu"
+                iconOnly
+                leadingIcon={<GamepadIcon size={26} />}
                 size="fat"
                 selected={activeMovieHomeSelected}
                 onClick={handleBack}
-                style={{ width: 'calc(100% - 16px)', maxWidth: '400px', margin: '8px' }}
               />
             </div>
 
@@ -489,7 +600,7 @@ export function GameMenu({
             </div>
           </div>
         ) : (
-          // Single Column Full-Width Apple Buttons (Zero Scrolling)
+          // Responsive Grid: Full-width top row, stacked cards on mobile, side-by-side at sm+
           <div
             style={{
               flex: 1,
@@ -498,27 +609,44 @@ export function GameMenu({
               alignItems: 'center',
               justifyContent: 'center',
               overflow: 'hidden',
+              padding: '8px',
+              boxSizing: 'border-box',
             }}
           >
-            <div
-              ref={listRef}
-              style={{
-                width: '100%',
-                maxWidth: '400px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
+            <style>{`
+              .flash-game-menu-grid {
+                width: 100%;
+                max-width: 400px;
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 16px;
+                align-items: stretch;
+              }
+              .flash-game-menu-row-full {
+                grid-column: 1 / -1;
+              }
+              @media (min-width: 640px) {
+                .flash-game-menu-grid {
+                  max-width: 760px;
+                  grid-template-columns: repeat(2, minmax(0, 1fr));
+                  gap: 20px;
+                }
+                .flash-game-menu-card {
+                  min-height: 128px !important;
+                  padding: 24px 22px !important;
+                }
+              }
+            `}</style>
+            <div ref={listRef} className="flash-game-menu-grid">
               {navStack.length > 0 && (
                 <HomeBtn
                   key="nav-back-button"
-                  label="Modern Flash"
+                  className="flash-game-menu-row-full"
+                  label="Game Menu"
+                  leadingIcon={<GamepadIcon size={22} />}
                   size="fat"
                   onClick={handleBack}
-                  style={{ width: 'calc(100% - 16px)', maxWidth: '400px', margin: '4px 8px' }}
+                  style={{ width: '100%', margin: 0 }}
                 />
               )}
               {currentItems.map((item, idx) => {
@@ -528,6 +656,7 @@ export function GameMenu({
                   return (
                     <HomeBtn
                       key={item.id}
+                      className="flash-game-menu-row-full"
                       label={item.label || 'Modern Flash'}
                       size="fat"
                       selected={isSelected}
@@ -539,14 +668,55 @@ export function GameMenu({
                         setSelectedIndex(idx);
                         triggerSound('blip');
                       }}
-                      style={{ width: 'calc(100% - 16px)', maxWidth: '400px', margin: '4px 8px' }}
+                      style={{ width: '100%', margin: 0 }}
                     />
+                  );
+                }
+
+                if (item.id === 'poker-dice' || item.movie === 'poker-dice') {
+                  return (
+                    <LogoMenuButton
+                      key={item.id}
+                      label={item.label || 'Poker Dice'}
+                      selected={isSelected}
+                      onClick={() => {
+                        setSelectedIndex(idx);
+                        activateItem(item);
+                      }}
+                      onMouseEnter={() => {
+                        setSelectedIndex(idx);
+                        triggerSound('blip');
+                      }}
+                    >
+                      <PokerDiceLogo width="100%" height="auto" decorative interactiveDice={false} />
+                    </LogoMenuButton>
+                  );
+                }
+
+                if (item.id === 'timemachine' || item.movie === 'timemachine') {
+                  return (
+                    <LogoMenuButton
+                      key={item.id}
+                      label={item.label || 'Time Machine'}
+                      selected={isSelected}
+                      onClick={() => {
+                        setSelectedIndex(idx);
+                        activateItem(item);
+                      }}
+                      onMouseEnter={() => {
+                        setSelectedIndex(idx);
+                        triggerSound('blip');
+                      }}
+                    >
+                      <TimemachineLogo width="100%" height="auto" decorative animated={false} />
+                    </LogoMenuButton>
                   );
                 }
 
                 return (
                   <AppleButton
                     key={item.id}
+                    className="flash-game-menu-row-full"
                     label={item.label}
                     size="fat"
                     selected={isSelected}
@@ -558,7 +728,7 @@ export function GameMenu({
                       setSelectedIndex(idx);
                       triggerSound('blip');
                     }}
-                    style={{ width: 'calc(100% - 16px)', maxWidth: '400px', margin: '4px 8px' }}
+                    style={{ width: '100%', margin: 0 }}
                   />
                 );
               })}
