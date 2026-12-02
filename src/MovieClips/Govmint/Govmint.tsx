@@ -243,7 +243,7 @@ export const Govmint: FC<GovmintProps> = ({
     width: typeof width === 'number' ? `${width}px` : width,
     height: typeof height === 'number' ? `${height}px` : height,
     minHeight: '220px',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'transparent',
     color: '#0B0C0C',
     fontFamily: '"GDS Transport", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
     overflow: 'hidden',

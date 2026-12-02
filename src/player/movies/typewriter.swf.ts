@@ -25,21 +25,19 @@ export const manifest: FlashMovieManifest = {
     'Mechanical manual typewriter animation with radial steel typebars striking cotton rag paper to stamp plain text or HTML markup.',
   author: 'Goldlabel°',
   stage: {
-    width: 1200,
-    height: 630,
-    aspectRatio: '1200/630',
-    backgroundColor: '#ffffff',
+    width: 800,
+    height: 100,
+    aspectRatio: '800/100',
+    backgroundColor: 'transparent',
     fps: 60,
   },
   defaultProps: {
-    text: 'Modern Publishing',
-    mode: 'light',
+    fontSize: 36,
     autoPlay: true,
     loop: false,
     speed: 1,
     holdDuration: 3,
     sound: true,
-    href: '/',
   },
 };
 

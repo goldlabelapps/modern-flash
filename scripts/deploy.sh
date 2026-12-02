@@ -25,9 +25,13 @@ if [ ! -f "${SSH_KEY}" ]; then
   exit 1
 fi
 
-echo "[1/4] Building modern-flash library and syncing standalone bundle..."
 cd "${ROOT_DIR}"
-bash scripts/sync-flash.sh
+if [ "${FLASH_COMPILED:-0}" != "1" ]; then
+  echo "[1/4] Building modern-flash library and syncing standalone bundle..."
+  bash scripts/sync-flash.sh
+else
+  echo "[1/4] Modern Flash already compiled by master deploy (FLASH_COMPILED=1); skipping duplicate compile..."
+fi
 
 if [ "${TARGET}" = "all" ] || [ "${TARGET}" = "studio" ]; then
   echo "[2/4] [Studio] Building Vite Studio static application..."

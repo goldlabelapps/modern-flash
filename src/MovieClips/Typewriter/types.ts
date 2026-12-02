@@ -7,7 +7,8 @@ export interface TypewriterProps {
    * Text or HTML/markup to type onto the page.
    * Supports line breaks (`\n`, `<br>`, `<p>`, `<div>`) and inline formatting
    * (`<strong>`, `<b>`, `<em>`, `<i>`, `<u>`, `<span>`, `<h1>`–`<h3>`, `<small>`).
-   * Defaults to 'Modern Publishing'.
+   * When omitted, waits for the DOM to finish loading and uses the document `<title>` tag
+   * (or only the WordPress app title when on the home URL).
    */
   text?: string;
 
@@ -75,7 +76,7 @@ export interface TypewriterProps {
   inkColor?: string;
 
   /**
-   * Optional override for base font size in px on the 1200x630 stage (defaults to 92).
+   * Optional override for base font size in px on the 800x100 stage (defaults to 36).
    */
   fontSize?: number;
 
@@ -83,21 +84,6 @@ export interface TypewriterProps {
    * Callback fired whenever the sequence completes or repeats.
    */
   onComplete?: () => void;
-
-  /**
-   * Optional click handler fired when the paper card is clicked.
-   */
-  onClick?: () => void;
-
-  /**
-   * Optional URL to navigate to when the paper card is clicked.
-   */
-  href?: string;
-
-  /**
-   * Optional link target when `href` is provided (defaults to '_self').
-   */
-  target?: string;
 
   /**
    * Optional CSS class name attached to outer container.

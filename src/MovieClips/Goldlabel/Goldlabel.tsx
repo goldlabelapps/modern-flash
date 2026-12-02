@@ -549,7 +549,7 @@ export const Goldlabel: FC<GoldlabelProps> = ({
 
   // Color tokens based on active mode
   const isDark = currentMode === 'dark';
-  const bgColor = isDark ? '#000000' : '#FFFFFF';
+  const bgColor = 'transparent';
   const foundationColor = isDark ? '#F8FAFC' : '#0F172A';
   const textColor = isDark ? '#F8FAFC' : '#0F172A';
   const coreColor = '#15868F';
