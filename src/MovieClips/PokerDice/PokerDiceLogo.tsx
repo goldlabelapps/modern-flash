@@ -109,7 +109,7 @@ export function PokerDiceLogo({
       </defs>
 
       {/* "POKER" Wordmark centred at x = 360 */}
-      <g transform="translate(360, 0) scale(1.18) translate(-282.82, -18)">
+      <g transform="translate(360, -8) scale(1.18, 1.38) translate(-282.82, -18)">
         <path d={POKER_WORDMARK_PATH} fill="#000000" fillOpacity="0.68" transform="translate(0, 2.5)" />
         <path
           d={POKER_WORDMARK_PATH}
@@ -144,7 +144,7 @@ export function PokerDiceLogo({
           stroke={`url(#${goldId})`}
           strokeWidth="1.8"
         />
-        <g transform="translate(360, 86) scale(1.24) translate(-280.64, -84)">
+        <g transform="translate(360, 86) scale(1.24, 1.4) translate(-280.64, -84)">
           <path d={DICE_WORDMARK_PATH} fill="#000000" fillOpacity="0.45" transform="translate(0, 1.4)" />
           <path d={DICE_WORDMARK_PATH} fill="#FFFFFF" fillRule="nonzero" />
         </g>

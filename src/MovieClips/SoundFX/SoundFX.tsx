@@ -125,6 +125,8 @@ export function SoundFX({
   const [selectedCategory, setSelectedCategory] = useState<SoundCategory | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeSoundId, setActiveSoundId] = useState<SoundId | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Saved playlist of sound IDs
   const [savedIds, setSavedIds] = useState<SoundId[]>(() => {
@@ -244,6 +246,32 @@ export function SoundFX({
       }
       return [...prev, soundId];
     });
+  }, []);
+
+  // Copy playSound snippet for event wiring
+  const handleCopyCode = useCallback((soundId: SoundId) => {
+    const code = `playSound('${soundId}');`;
+    const markCopied = () => {
+      setCopiedId(soundId);
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+      copyTimeoutRef.current = setTimeout(() => setCopiedId(null), 1800);
+    };
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(code).then(markCopied).catch(() => {});
+    } else if (typeof document !== 'undefined') {
+      const textarea = document.createElement('textarea');
+      textarea.value = code;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        markCopied();
+      } catch {}
+      document.body.removeChild(textarea);
+    }
   }, []);
 
   // Sequential playback runner
@@ -658,36 +686,69 @@ export function SoundFX({
                         <span style={{ fontSize: '14px', fontWeight: 600, letterSpacing: '-0.01em' }}>
                           {item.name}
                         </span>
-                        <div style={{ display: 'flex', gap: 6, fontSize: '11px', color: '#8E8E93' }}>
+                        <div style={{ display: 'flex', gap: 6, fontSize: '11px', color: '#8E8E93', flexWrap: 'wrap' }}>
                           <span style={{ textTransform: 'capitalize' }}>{item.category}</span>
                           <span>•</span>
                           <span>{item.durationSeconds}s</span>
+                          <span>•</span>
+                          <span style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', color: '#A1A1AA' }}>
+                            {item.id}
+                          </span>
                         </div>
                       </div>
                     </button>
 
-                    {/* Quick Add/Remove Toggle Pill */}
-                    <button
-                      type="button"
-                      onClick={() => toggleSaveSound(item.id)}
-                      style={{
-                        width: '30px',
-                        height: '30px',
-                        borderRadius: '50%',
-                        border: 'none',
-                        backgroundColor: isSaved ? '#FCFF20' : 'rgba(255, 255, 255, 0.08)',
-                        color: isSaved ? '#000000' : '#8E8E93',
-                        fontSize: '15px',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        transition: 'all 0.15s ease',
-                      }}
-                    >
-                      {isSaved ? '✓' : '+'}
-                    </button>
+                    {/* Copy & Quick Add/Remove Actions */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyCode(item.id)}
+                        aria-label={`Copy playSound('${item.id}')`}
+                        title={`Copy playSound('${item.id}');`}
+                        style={{
+                          height: '30px',
+                          padding: '0 10px',
+                          borderRadius: '9999px',
+                          border: 'none',
+                          backgroundColor: copiedId === item.id ? '#10b981' : 'rgba(255, 255, 255, 0.08)',
+                          color: copiedId === item.id ? '#FFFFFF' : '#E5E5EA',
+                          fontSize: '11px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 4,
+                          transition: 'all 0.15s ease',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {copiedId === item.id ? '✓ Copied' : 'Copy'}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleSaveSound(item.id)}
+                        aria-label={isSaved ? `Remove ${item.name} from sequence` : `Add ${item.name} to sequence`}
+                        style={{
+                          width: '30px',
+                          height: '30px',
+                          borderRadius: '50%',
+                          border: 'none',
+                          backgroundColor: isSaved ? '#FCFF20' : 'rgba(255, 255, 255, 0.08)',
+                          color: isSaved ? '#000000' : '#8E8E93',
+                          fontSize: '15px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          transition: 'all 0.15s ease',
+                        }}
+                      >
+                        {isSaved ? '✓' : '+'}
+                      </button>
+                    </div>
                   </div>
                 );
               })
@@ -766,32 +827,63 @@ export function SoundFX({
                     <div style={{ display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '14px', fontWeight: 600 }}>{item.name}</span>
                       <span style={{ fontSize: '11px', color: '#8E8E93' }}>
-                        {item.category} • {item.durationSeconds}s
+                        {item.category} • {item.durationSeconds}s •{' '}
+                        <span style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', color: '#A1A1AA' }}>
+                          {item.id}
+                        </span>
                       </span>
                     </div>
                   </button>
 
-                  {/* Remove action */}
-                  <button
-                    type="button"
-                    onClick={() => toggleSaveSound(item.id)}
-                    style={{
-                      width: '28px',
-                      height: '28px',
-                      borderRadius: '50%',
-                      border: 'none',
-                      backgroundColor: 'rgba(255, 255, 255, 0.08)',
-                      color: '#8E8E93',
-                      fontSize: '14px',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      transition: 'all 0.15s ease',
-                    }}
-                  >
-                    ×
-                  </button>
+                  {/* Copy & Remove actions */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyCode(item.id)}
+                      aria-label={`Copy playSound('${item.id}')`}
+                      title={`Copy playSound('${item.id}');`}
+                      style={{
+                        height: '28px',
+                        padding: '0 10px',
+                        borderRadius: '9999px',
+                        border: 'none',
+                        backgroundColor: copiedId === item.id ? '#10b981' : 'rgba(255, 255, 255, 0.08)',
+                        color: copiedId === item.id ? '#FFFFFF' : '#E5E5EA',
+                        fontSize: '11px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        transition: 'all 0.15s ease',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {copiedId === item.id ? '✓ Copied' : 'Copy'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleSaveSound(item.id)}
+                      aria-label={`Remove ${item.name} from sequence`}
+                      style={{
+                        width: '28px',
+                        height: '28px',
+                        borderRadius: '50%',
+                        border: 'none',
+                        backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                        color: '#8E8E93',
+                        fontSize: '14px',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      ×
+                    </button>
+                  </div>
                 </div>
               );
             })

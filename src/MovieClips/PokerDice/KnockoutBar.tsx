@@ -27,9 +27,9 @@ export interface KnockoutBarProps {
 export function KnockoutBar({
   momentum,
   isKnockout,
-  winner,
-  p1Wins,
-  p2Wins,
+  winner: _winner,
+  p1Wins: _p1Wins,
+  p2Wins: _p2Wins,
   roundNumber: _roundNumber,
   onExit: _onExit,
 }: KnockoutBarProps) {
@@ -61,7 +61,7 @@ export function KnockoutBar({
       aria-label="Knockout Tug of War Momentum"
       style={{
         width: '100%',
-        maxWidth: '600px',
+        maxWidth: '320px',
         margin: '0 auto',
         display: 'flex',
         flexDirection: 'column',
@@ -70,7 +70,7 @@ export function KnockoutBar({
         userSelect: 'none',
       }}
     >
-      {/* Top Labels: You vs Computer */}
+      {/* Top Labels: You and Computer */}
       <div
         style={{
           width: '100%',
@@ -89,42 +89,18 @@ export function KnockoutBar({
           style={{
             color: '#FCFF20',
             textShadow: clamped > 0 ? '0 0 10px rgba(252, 255, 32, 0.8)' : 'none',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
           }}
         >
-          <span>You {typeof p1Wins === 'number' ? `(${p1Wins})` : ''}</span>
-          <span style={{ fontSize: '9px', opacity: 0.7 }}>
-            {clamped > 0 ? `+${clamped}` : ''}
-          </span>
-        </span>
-
-        {/* Central VS indicator: no chip, clean text */}
-        <span
-          style={{
-            color: isKnockout ? '#EF4444' : '#FFFFFF',
-            fontSize: '11px',
-            fontWeight: 900,
-            letterSpacing: '0.12em',
-          }}
-        >
-          {isKnockout ? 'K.O.' : 'VS'}
+          You
         </span>
 
         <span
           style={{
             color: '#38BDF8',
             textShadow: clamped < 0 ? '0 0 10px rgba(56, 189, 248, 0.8)' : 'none',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
           }}
         >
-          <span style={{ fontSize: '9px', opacity: 0.7 }}>
-            {clamped < 0 ? `+${Math.abs(clamped)}` : ''}
-          </span>
-          <span>{typeof p2Wins === 'number' ? `(${p2Wins}) ` : ''}Computer</span>
+          Computer
         </span>
       </div>
 
@@ -205,70 +181,6 @@ export function KnockoutBar({
             pointerEvents: 'none',
           }}
         />
-      </div>
-
-      {/* Target Notch Indicators: 2 to the left, 2 to the right */}
-      <div
-        style={{
-          width: '100%',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '0 2px',
-        }}
-      >
-        <div style={{ display: 'flex', gap: '4px' }}>
-          {[2, 1].map((step) => {
-            const active = clamped >= step;
-            return (
-              <span
-                key={step}
-                style={{
-                  width: '6px',
-                  height: '4px',
-                  borderRadius: '1px',
-                  background: active ? '#FCFF20' : 'rgba(255, 255, 255, 0.15)',
-                  boxShadow: active ? '0 0 6px #FCFF20' : 'none',
-                  transition: 'background 0.25s ease',
-                }}
-              />
-            );
-          })}
-        </div>
-
-        <span
-          style={{
-            fontSize: '9px',
-            color: 'rgba(255, 255, 255, 0.35)',
-            letterSpacing: '0.04em',
-            textTransform: 'uppercase',
-          }}
-        >
-          {isKnockout
-            ? winner === 'p1'
-              ? 'YOU KNOCKOUT'
-              : 'COMPUTER KNOCKOUT'
-            : '2 IN A ROW FOR K.O.'}
-        </span>
-
-        <div style={{ display: 'flex', gap: '4px' }}>
-          {[1, 2].map((step) => {
-            const active = clamped <= -step;
-            return (
-              <span
-                key={step}
-                style={{
-                  width: '6px',
-                  height: '4px',
-                  borderRadius: '1px',
-                  background: active ? '#38BDF8' : 'rgba(255, 255, 255, 0.15)',
-                  boxShadow: active ? '0 0 6px #38BDF8' : 'none',
-                  transition: 'background 0.25s ease',
-                }}
-              />
-            );
-          })}
-        </div>
       </div>
     </div>
   );

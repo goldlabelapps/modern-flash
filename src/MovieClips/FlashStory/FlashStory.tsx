@@ -47,7 +47,7 @@ export interface FlashStoryProps {
 }
 
 export const DEFAULT_STORY_MESSAGES: string[] = [
-  'Thinking ...',
+  'Skip intro',
 ];
 
 /**
@@ -85,7 +85,7 @@ export function FlashStory({
   // Starts directly with the first message and cycles through with random 5-10s durations,
   // adding each new instance as the previous completes.
   const [tasks, setTasks] = useState<StoryTaskItem[]>(() => {
-    const firstTitle = messages[0] ?? 'Thinking ...';
+    const firstTitle = messages[0] ?? 'Skip intro';
     const firstDur = getRandomDuration();
     return [
       {
@@ -172,7 +172,7 @@ export function FlashStory({
   const handleReplayStory = () => {
     setIsStoryComplete(false);
     setStep(0);
-    const firstTitle = messages[0] ?? 'Thinking ...';
+    const firstTitle = messages[0] ?? 'Skip intro';
     const firstDur = getRandomDuration();
     setTasks([
       {

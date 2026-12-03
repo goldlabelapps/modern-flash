@@ -95,6 +95,7 @@ export interface PokerDiceProps {
   interactive?: boolean;
   showControls?: boolean;
   soundEnabled?: boolean;
+  shareRightOffset?: string;
   statusMessage?: string;
   durationSeconds?: number;
   onRollComplete?: (faceId: CubeFaceId, faceValue: DiceFaceValue) => void;

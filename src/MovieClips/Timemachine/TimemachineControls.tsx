@@ -333,9 +333,9 @@ export function TimemachineControls({
           backgroundColor: isOutOfFuel
             ? '#E2E8F0'
             : isLeftHighlighted
-            ? '#F59E0B'
+            ? '#15803D'
             : '#FFFFFF',
-          color: isOutOfFuel ? '#94A3B8' : isLeftHighlighted ? '#000000' : '#111827',
+          color: isOutOfFuel ? '#94A3B8' : isLeftHighlighted ? '#FFFFFF' : '#111827',
           boxShadow: isLeftActive ? '0px 0px 0px 0px #2A2A2A' : '2px 2px 0px 0px #2A2A2A',
           transform: isLeftActive ? 'translate(2px, 2px)' : 'translate(0px, 0px)',
           transition: 'transform 0.06s ease, box-shadow 0.06s ease, background-color 0.06s ease',
@@ -372,9 +372,9 @@ export function TimemachineControls({
           backgroundColor: isOutOfFuel
             ? '#E2E8F0'
             : isThrustHighlighted
-            ? '#F59E0B'
+            ? '#15803D'
             : '#FFFFFF',
-          color: isOutOfFuel ? '#94A3B8' : isThrustHighlighted ? '#000000' : '#111827',
+          color: isOutOfFuel ? '#94A3B8' : isThrustHighlighted ? '#FFFFFF' : '#111827',
           boxShadow: isThrustActive ? '0px 0px 0px 0px #2A2A2A' : '2px 2px 0px 0px #2A2A2A',
           transform: isThrustActive ? 'translate(2px, 2px)' : 'translate(0px, 0px)',
           transition: 'transform 0.06s ease, box-shadow 0.06s ease, background-color 0.06s ease',
@@ -396,11 +396,13 @@ export function TimemachineControls({
             letterSpacing: '0.06em',
             padding: '1px 6px',
             borderRadius: '4px',
-            border: '1.5px solid #2A2A2A',
+            border: isThrustHighlighted
+              ? '1.5px solid rgba(255, 255, 255, 0.55)'
+              : '1.5px solid #2A2A2A',
             backgroundColor: isOutOfFuel
               ? 'rgba(0, 0, 0, 0.08)'
               : isThrustHighlighted
-              ? 'rgba(0, 0, 0, 0.15)'
+              ? 'rgba(0, 0, 0, 0.22)'
               : '#F1F5F9',
             color: isOutOfFuel ? '#94A3B8' : isThrustHighlighted ? 'inherit' : '#334155',
           }}
@@ -431,9 +433,9 @@ export function TimemachineControls({
           backgroundColor: isOutOfFuel
             ? '#E2E8F0'
             : isRightHighlighted
-            ? '#F59E0B'
+            ? '#15803D'
             : '#FFFFFF',
-          color: isOutOfFuel ? '#94A3B8' : isRightHighlighted ? '#000000' : '#111827',
+          color: isOutOfFuel ? '#94A3B8' : isRightHighlighted ? '#FFFFFF' : '#111827',
           boxShadow: isRightActive ? '0px 0px 0px 0px #2A2A2A' : '2px 2px 0px 0px #2A2A2A',
           transform: isRightActive ? 'translate(2px, 2px)' : 'translate(0px, 0px)',
           transition: 'transform 0.06s ease, box-shadow 0.06s ease, background-color 0.06s ease',

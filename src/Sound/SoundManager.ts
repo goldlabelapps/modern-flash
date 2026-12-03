@@ -34,6 +34,8 @@ export interface ActiveSoundInstance {
   stop: () => void;
 }
 
+const MUTE_STORAGE_KEY = 'modern_flash_sound_muted';
+
 class ModernSoundManager {
   private audioCtx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
@@ -45,10 +47,19 @@ class ModernSoundManager {
   private masterVolume = 0.8;
   private basePath = '';
   private muted = false;
+  private muteListeners = new Set<(muted: boolean) => void>();
 
   constructor() {
     // Initialise audio on first user gesture if in browser
     if (typeof window !== 'undefined') {
+      try {
+        if (window.localStorage.getItem(MUTE_STORAGE_KEY) === 'true') {
+          this.muted = true;
+          setFighterAudioMuted(true);
+        }
+      } catch {
+        // Ignore storage access errors in restricted contexts
+      }
       const handleFirstInteraction = () => {
         this.getAudioContext();
         window.removeEventListener('pointerdown', handleFirstInteraction);
@@ -270,13 +281,28 @@ class ModernSoundManager {
   public setMuted(muted: boolean): boolean {
     this.muted = muted;
     setFighterAudioMuted(muted);
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem(MUTE_STORAGE_KEY, String(muted));
+      } catch {
+        // Ignore storage access errors in restricted contexts
+      }
+    }
     if (this.masterGain && this.audioCtx) {
       this.masterGain.gain.setValueAtTime(muted ? 0 : this.masterVolume, this.audioCtx.currentTime);
     }
     if (!muted) {
       this.getAudioContext();
     }
+    this.muteListeners.forEach((listener) => listener(muted));
     return muted;
+  }
+
+  public subscribeMuteChange(listener: (muted: boolean) => void): () => void {
+    this.muteListeners.add(listener);
+    return () => {
+      this.muteListeners.delete(listener);
+    };
   }
 
   public isMuted(): boolean {

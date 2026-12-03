@@ -8,6 +8,65 @@ import { LightningBolt } from '../../MovieClips/LightningBolt';
 import { playSound } from '../../Sound';
 import type { HomeBtnProps } from './types';
 
+export function HomeIcon({ size = 24 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 10.5L12 3l9 7.5" />
+      <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+    </svg>
+  );
+}
+
+export function SoundOnIcon({ size = 24 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+    </svg>
+  );
+}
+
+export function SoundOffIcon({ size = 24 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <line x1="22" y1="9" x2="16" y2="15" />
+      <line x1="16" y1="9" x2="22" y2="15" />
+    </svg>
+  );
+}
+
 export function GamepadIcon({ size = 24 }: { size?: number }) {
   return (
     <svg
@@ -46,6 +105,7 @@ export const HomeBtn = forwardRef<HTMLButtonElement, HomeBtnProps>(function Home
     onMouseEnter,
     onMouseLeave,
     children,
+    tone = 'light',
   },
   ref
 ) {
@@ -113,13 +173,33 @@ export const HomeBtn = forwardRef<HTMLButtonElement, HomeBtnProps>(function Home
 
   const currentSize = sizeStyles[size] ?? sizeStyles.md;
 
-  // Inverted colour contract:
-  // Default: Black background (#000000), White text (#FFFFFF), White icon (#FFFFFF)
-  // Rollover / Selected: White background (#FFFFFF), Black text (#000000), Black icon (#000000)
-  const backgroundColor = isHighlighted ? '#FFFFFF' : '#000000';
-  const textColor = isHighlighted ? '#000000' : '#FFFFFF';
-  const borderColor = isHighlighted ? 'rgba(0, 0, 0, 0.16)' : 'transparent';
-  const boltFillColor = isHighlighted ? '#000000' : '#FFFFFF';
+  // Colour contract:
+  // iconOnly: Transparent on up state (icon only); Black pill (#000000) on rollover / selected
+  // Default pill: Black background (#000000) -> White background (#FFFFFF) on rollover / selected
+  const backgroundColor = iconOnly
+    ? isHighlighted
+      ? '#000000'
+      : 'transparent'
+    : isHighlighted
+      ? '#FFFFFF'
+      : '#000000';
+  const iconRestColor = tone === 'dark' ? '#0F172A' : '#FFFFFF';
+  const textColor = iconOnly
+    ? isHighlighted
+      ? '#FFFFFF'
+      : iconRestColor
+    : isHighlighted
+      ? '#000000'
+      : '#FFFFFF';
+  const focusOutlineColor = iconOnly && tone === 'dark' ? '#0F172A' : '#FFFFFF';
+  const borderColor = iconOnly
+    ? isHighlighted
+      ? 'rgba(255, 255, 255, 0.18)'
+      : 'transparent'
+    : isHighlighted
+      ? 'rgba(0, 0, 0, 0.16)'
+      : 'transparent';
+  const boltFillColor = textColor;
 
   const defaultIcon = (
     <LightningBolt
@@ -152,14 +232,16 @@ export const HomeBtn = forwardRef<HTMLButtonElement, HomeBtnProps>(function Home
     backgroundColor,
     color: textColor,
     boxShadow: isHighlighted
-      ? '0 4px 18px rgba(255, 255, 255, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.8)'
+      ? iconOnly
+        ? '0 4px 16px rgba(0, 0, 0, 0.45)'
+        : '0 4px 18px rgba(255, 255, 255, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.8)'
       : 'none',
     transform: isActive ? 'scale(0.97)' : isHighlighted ? 'scale(1.02)' : 'scale(1)',
     transition:
       'background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease',
     cursor: disabled ? 'not-allowed' : 'pointer',
     opacity: disabled ? 0.4 : 1,
-    outline: isFocused ? '2px solid #FFFFFF' : 'none',
+    outline: isFocused ? `2px solid ${focusOutlineColor}` : 'none',
     outlineOffset: '2px',
     userSelect: 'none',
     WebkitTapHighlightColor: 'transparent',
@@ -183,7 +265,11 @@ export const HomeBtn = forwardRef<HTMLButtonElement, HomeBtnProps>(function Home
     if (disabled) return;
     if (soundEnabled) {
       try {
-        playSound('ui/click-01', { volume: 0.35 });
+        if (iconOnly) {
+          playSound('ui/click-02', { volume: 0.18 });
+        } else {
+          playSound('ui/click-01', { volume: 0.35 });
+        }
       } catch {}
     }
     onClick?.(e);

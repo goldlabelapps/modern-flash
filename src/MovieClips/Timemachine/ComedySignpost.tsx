@@ -8,7 +8,7 @@ import {
 import { gsap } from 'gsap';
 
 export interface ComedySignpostProps {
-  /** Text inscribed upon the arrow signboard (default: "Fly this way") */
+  /** Text inscribed upon the arrow signboard (default: "THIS WAY") */
   text?: string;
   /** Arrow pointing direction: 'right' | 'left' (default: 'right') */
   direction?: 'right' | 'left';
@@ -37,14 +37,14 @@ export interface ComedySignpostProps {
  *
  * Architecture & Features:
  * - Sproings up from behind the lunar surface clip to guide the player.
- * - Arrow shaped signboard pointing right (or left), inscribed with "Fly this way".
+ * - Arrow shaped signboard pointing right (or left), inscribed with "THIS WAY".
  * - Features a cartoon coiled spring base and sturdy lunar mounting plate.
  * - Multi-stage GSAP elastic physics: vertical release, spring oscillation, and gentle idle sway.
  * - Interactive: clicking or tapping re-fires the comedy spring bounce and sound effect.
  * - Parallax-aware: tracks horizontal lunar surface scrolling cleanly.
  */
 export function ComedySignpost({
-  text = 'Fly this way',
+  text = 'THIS WAY',
   direction = 'right',
   left = '72%',
   scrollOffset = 0,
@@ -243,12 +243,11 @@ export function ComedySignpost({
           aria-hidden="true"
         >
           <defs>
-            {/* Vivid Amber/Gold Signboard Gradient */}
-            <linearGradient id={`${gradientId}-amber`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FEF08A" />
-              <stop offset="30%" stopColor="#FACC15" />
-              <stop offset="85%" stopColor="#EAB308" />
-              <stop offset="100%" stopColor="#CA8A04" />
+            {/* Emerald Signboard Gradient (matching Time Machine logo) */}
+            <linearGradient id={`${gradientId}-emerald`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#22C55E" />
+              <stop offset="55%" stopColor="#15803D" />
+              <stop offset="100%" stopColor="#14532D" />
             </linearGradient>
 
             {/* Wooden Post Gradient */}
@@ -377,7 +376,7 @@ export function ComedySignpost({
                  L 122,74
                  L 122,64
                  L 10,64 Z"
-              fill={`url(#${gradientId}-amber)`}
+              fill={`url(#${gradientId}-emerald)`}
               stroke="#000000"
               strokeWidth="3.2"
               strokeLinejoin="round"
@@ -394,10 +393,10 @@ export function ComedySignpost({
                  L 118,58
                  L 16,58 Z"
               fill="none"
-              stroke="#B45309"
+              stroke="#4ADE80"
               strokeWidth="1.5"
               strokeLinejoin="round"
-              opacity="0.65"
+              opacity="0.5"
             />
 
             {/* Corner Rivets / Nails */}
@@ -418,6 +417,26 @@ export function ComedySignpost({
                 d="M 132,27 L 144,38 L 132,49"
                 fill="none"
                 stroke="#000000"
+                strokeOpacity="0.45"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                transform="translate(0, 1.5)"
+              />
+              <path
+                d="M 145,31 L 153,38 L 145,45"
+                fill="none"
+                stroke="#000000"
+                strokeOpacity="0.45"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                transform="translate(0, 1.5)"
+              />
+              <path
+                d="M 132,27 L 144,38 L 132,49"
+                fill="none"
+                stroke="#FFFFFF"
                 strokeWidth="4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -425,27 +444,46 @@ export function ComedySignpost({
               <path
                 d="M 145,31 L 153,38 L 145,45"
                 fill="none"
-                stroke="#000000"
+                stroke="#FFFFFF"
                 strokeWidth="3"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
             </g>
 
-            {/* Sign Text: "Fly this way" */}
-            <text
-              x={67}
-              y="44"
-              textAnchor="middle"
-              fill="#000000"
-              fontSize="14.5"
-              fontWeight="900"
-              fontFamily="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
-              letterSpacing="0.03em"
-              transform={isLeft ? 'translate(134, 0) scale(-1, 1)' : undefined}
-            >
-              {text}
-            </text>
+            {/* Sign Text: Styled after the MACHINE wordmark */}
+            <g transform={isLeft ? 'translate(134, 0) scale(-1, 1)' : undefined}>
+              <text
+                x={67}
+                y="43"
+                textAnchor="middle"
+                fill="#000000"
+                fillOpacity="0.45"
+                transform="translate(0, 1.5)"
+                style={{
+                  fontFamily: '"Arial Black", "Impact", system-ui, sans-serif',
+                  fontSize: '12px',
+                  fontWeight: 900,
+                  letterSpacing: '0.1em',
+                }}
+              >
+                {text}
+              </text>
+              <text
+                x={67}
+                y="43"
+                textAnchor="middle"
+                fill="#FFFFFF"
+                style={{
+                  fontFamily: '"Arial Black", "Impact", system-ui, sans-serif',
+                  fontSize: '12px',
+                  fontWeight: 900,
+                  letterSpacing: '0.1em',
+                }}
+              >
+                {text}
+              </text>
+            </g>
           </g>
         </svg>
       </div>

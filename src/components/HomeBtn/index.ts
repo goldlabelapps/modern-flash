@@ -1,2 +1,2 @@
-export { HomeBtn, GamepadIcon, default } from './HomeBtn';
+export { HomeBtn, GamepadIcon, HomeIcon, SoundOnIcon, SoundOffIcon, default } from './HomeBtn';
 export * from './types';

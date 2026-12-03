@@ -93,6 +93,11 @@ export function PokerDiceGame({
   const [p2Held, setP2Held] = useState<boolean[]>([false, false, false, false, false]);
   const [p2Rolls, setP2Rolls] = useState(0);
   const [p2Stood, setP2Stood] = useState(false);
+  const [selectedAction, setSelectedAction] = useState<'exit' | 'stand' | 'roll'>('roll');
+  const [selectedDieIndex, setSelectedDieIndex] = useState<number | null>(null);
+  const exitBtnRef = useRef<HTMLButtonElement | null>(null);
+  const standBtnRef = useRef<HTMLButtonElement | null>(null);
+  const rollButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const p1FacesRef = useRef(p1Faces);
   p1FacesRef.current = p1Faces;
@@ -567,6 +572,30 @@ export function PokerDiceGame({
     }
   }, [clearPendingTimers, onExit, onExitToSplash, onShowRules]);
 
+  // Default selected footer button to Roll whenever player turn becomes active
+  useEffect(() => {
+    if (stage === 'p1-ready' || stage === 'p1-decision') {
+      setSelectedAction('roll');
+      setSelectedDieIndex(null);
+    }
+  }, [stage]);
+
+  // Sync DOM focus with selected die or footer button
+  useEffect(() => {
+    if (stage !== 'p1-ready' && stage !== 'p1-decision') return;
+    if (stage === 'p1-decision' && selectedDieIndex !== null) {
+      p1SlotRefs.current[selectedDieIndex]?.focus({ preventScroll: true });
+      return;
+    }
+    if (selectedAction === 'exit') {
+      exitBtnRef.current?.focus({ preventScroll: true });
+    } else if (selectedAction === 'stand' && stage === 'p1-decision') {
+      standBtnRef.current?.focus({ preventScroll: true });
+    } else {
+      rollButtonRef.current?.focus({ preventScroll: true });
+    }
+  }, [selectedAction, selectedDieIndex, stage]);
+
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -577,13 +606,75 @@ export function PokerDiceGame({
       }
 
       switch (event.key) {
+        case 'ArrowUp':
+          if (stage === 'p1-ready') {
+            event.preventDefault();
+            setSelectedAction((prev) => (prev === 'roll' ? 'exit' : 'roll'));
+          } else if (stage === 'p1-decision') {
+            event.preventDefault();
+            setSelectedDieIndex((prev) => {
+              if (prev === null) return DICE_COUNT - 1;
+              if (prev > 0) return prev - 1;
+              return null;
+            });
+          }
+          break;
+        case 'ArrowDown':
+          if (stage === 'p1-ready') {
+            event.preventDefault();
+            setSelectedAction((prev) => (prev === 'exit' ? 'roll' : 'exit'));
+          } else if (stage === 'p1-decision') {
+            event.preventDefault();
+            setSelectedDieIndex((prev) => {
+              if (prev === null) return 0;
+              if (prev < DICE_COUNT - 1) return prev + 1;
+              return null;
+            });
+          }
+          break;
+        case 'ArrowLeft':
+          if (stage === 'p1-ready') {
+            event.preventDefault();
+            setSelectedAction((prev) => (prev === 'roll' ? 'exit' : 'roll'));
+          } else if (stage === 'p1-decision') {
+            event.preventDefault();
+            setSelectedDieIndex(null);
+            setSelectedAction((prev) =>
+              prev === 'roll' ? 'stand' : prev === 'stand' ? 'exit' : 'roll'
+            );
+          }
+          break;
+        case 'ArrowRight':
+          if (stage === 'p1-ready') {
+            event.preventDefault();
+            setSelectedAction((prev) => (prev === 'exit' ? 'roll' : 'exit'));
+          } else if (stage === 'p1-decision') {
+            event.preventDefault();
+            setSelectedDieIndex(null);
+            setSelectedAction((prev) =>
+              prev === 'exit' ? 'stand' : prev === 'stand' ? 'roll' : 'exit'
+            );
+          }
+          break;
         case ' ':
         case 'Enter':
           event.preventDefault();
           if (stage === 'p1-ready') {
-            handleInitialDeal();
+            if (selectedAction === 'exit') {
+              handleExitGame();
+            } else {
+              handleInitialDeal();
+            }
           } else if (stage === 'p1-decision') {
-            handlePlayer1Roll();
+            if (selectedDieIndex !== null) {
+              handleToggleHold(selectedDieIndex);
+            } else if (selectedAction === 'exit') {
+              handleExitGame();
+            } else if (selectedAction === 'stand') {
+              handlePlayer1Stand();
+            } else {
+              handlePlayer1Roll();
+            }
           } else if (stage === 'showdown') {
             if (isKnockout) {
               setMomentum(0);
@@ -621,6 +712,8 @@ export function PokerDiceGame({
     handlePlayer1Stand,
     handleToggleHold,
     isKnockout,
+    selectedAction,
+    selectedDieIndex,
     stage,
     startNewRound,
   ]);
@@ -646,7 +739,7 @@ export function PokerDiceGame({
         userSelect: 'none',
         fontFamily: appleTheme.typography.fontFamily,
         color: '#FFFFFF',
-        padding: '20px clamp(6px, 1.5vw, 16px) 94px',
+        padding: '16px clamp(6px, 1.5vw, 16px)',
         gap: '8px',
         position: 'relative',
       }}
@@ -821,6 +914,7 @@ export function PokerDiceGame({
                 (p1Hand?.matchingIndices.includes(index) ?? false);
               const isSelected = isHeld || isWinningDie;
               const canClick = stage === 'p1-decision';
+              const isKeyboardFocused = canClick && selectedDieIndex === index;
 
               return (
                 <button
@@ -831,6 +925,9 @@ export function PokerDiceGame({
                   type="button"
                   disabled={!canClick}
                   onClick={() => handleToggleHold(index)}
+                  onFocus={() => {
+                    if (canClick) setSelectedDieIndex(index);
+                  }}
                   aria-pressed={isSelected}
                   style={{
                     flex: 1,
@@ -852,6 +949,8 @@ export function PokerDiceGame({
                     borderRadius: appleTheme.radii.md,
                     padding: '2px',
                     cursor: canClick ? 'pointer' : 'default',
+                    outline: isKeyboardFocused ? '2px solid #FFFFFF' : 'none',
+                    outlineOffset: '2px',
                     boxShadow: isWinningDie
                       ? '0 0 22px rgba(34, 197, 94, 0.65), inset 0 0 10px rgba(34, 197, 94, 0.35)'
                       : isSelected
@@ -1083,9 +1182,12 @@ export function PokerDiceGame({
         {stage === 'p1-ready' && (
           <>
             <AppleButton
+              ref={exitBtnRef}
               variant="outline"
               size="md"
+              selected={selectedAction === 'exit'}
               label="Exit"
+              onMouseEnter={() => setSelectedAction('exit')}
               onClick={handleExitGame}
               style={{
                 background: 'transparent',
@@ -1094,15 +1196,25 @@ export function PokerDiceGame({
                 boxShadow: 'none',
                 minWidth: '90px',
                 fontWeight: 700,
+                outline: selectedAction === 'exit' ? '2px solid #FFFFFF' : 'none',
+                outlineOffset: '3px',
               }}
             />
             <div ref={rollBtnRef} style={{ display: 'inline-flex' }}>
               <AppleButton
+                ref={rollButtonRef}
                 variant="primary"
                 size="md"
+                selected={selectedAction === 'roll'}
                 label="Roll"
+                onMouseEnter={() => setSelectedAction('roll')}
                 onClick={handleInitialDeal}
-                style={{ minWidth: '130px', fontWeight: 800 }}
+                style={{
+                  minWidth: '130px',
+                  fontWeight: 800,
+                  outline: selectedAction === 'roll' ? '2px solid #FFFFFF' : 'none',
+                  outlineOffset: '3px',
+                }}
               />
             </div>
           </>
@@ -1111,9 +1223,15 @@ export function PokerDiceGame({
         {stage === 'p1-decision' && rollsRemaining > 0 && !p1Stood && (
           <>
             <AppleButton
+              ref={exitBtnRef}
               variant="outline"
               size="md"
+              selected={selectedDieIndex === null && selectedAction === 'exit'}
               label="Exit"
+              onMouseEnter={() => {
+                setSelectedDieIndex(null);
+                setSelectedAction('exit');
+              }}
               onClick={handleExitGame}
               style={{
                 background: 'transparent',
@@ -1122,28 +1240,58 @@ export function PokerDiceGame({
                 boxShadow: 'none',
                 minWidth: '90px',
                 fontWeight: 700,
+                outline:
+                  selectedDieIndex === null && selectedAction === 'exit'
+                    ? '2px solid #FFFFFF'
+                    : 'none',
+                outlineOffset: '3px',
               }}
             />
             <AppleButton
+              ref={standBtnRef}
               variant="outline"
               size="md"
+              selected={selectedDieIndex === null && selectedAction === 'stand'}
               label="Stand"
+              onMouseEnter={() => {
+                setSelectedDieIndex(null);
+                setSelectedAction('stand');
+              }}
               style={{
                 background: 'transparent',
                 border: '1.5px solid rgba(255, 255, 255, 0.3)',
                 color: 'rgba(255, 255, 255, 0.85)',
                 boxShadow: 'none',
                 minWidth: '90px',
+                outline:
+                  selectedDieIndex === null && selectedAction === 'stand'
+                    ? '2px solid #FFFFFF'
+                    : 'none',
+                outlineOffset: '3px',
               }}
               onClick={handlePlayer1Stand}
             />
             <div ref={rollBtnRef} style={{ display: 'inline-flex' }}>
               <AppleButton
+                ref={rollButtonRef}
                 variant="primary"
                 size="md"
+                selected={selectedDieIndex === null && selectedAction === 'roll'}
                 label={`Roll (${rollsRemaining})`}
+                onMouseEnter={() => {
+                  setSelectedDieIndex(null);
+                  setSelectedAction('roll');
+                }}
                 onClick={handlePlayer1Roll}
-                style={{ minWidth: '120px', fontWeight: 800 }}
+                style={{
+                  minWidth: '120px',
+                  fontWeight: 800,
+                  outline:
+                    selectedDieIndex === null && selectedAction === 'roll'
+                      ? '2px solid #FFFFFF'
+                      : 'none',
+                  outlineOffset: '3px',
+                }}
               />
             </div>
           </>
@@ -1182,12 +1330,12 @@ export function PokerDiceGame({
         )}
       </footer>
 
-      {/* Street Fighter Knockout Tug-of-War Bar */}
+      {/* Street Fighter Knockout Tug-of-War Bar (sized to fit between bottom Share and Game Menu buttons) */}
       <div
         style={{
           flexShrink: 0,
-          width: '100%',
-          maxWidth: '600px',
+          width: 'calc(100% - clamp(152px, 16vw, 184px))',
+          maxWidth: '320px',
           margin: '0 auto',
           padding: '0 4px',
           boxSizing: 'border-box',
