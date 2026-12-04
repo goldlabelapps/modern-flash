@@ -20,6 +20,7 @@ import { Ident } from '../Ident';
 import { Goldlabel } from '../Goldlabel';
 import { Typewriter } from '../Typewriter';
 import { ThreeDTown } from '../ThreeDTown';
+import { Womblator } from '../Womblator';
 import { Govmint } from '../Govmint';
 import { SpriteMC } from '../Sprite';
 import { AgentText } from '../Typography/AgentText';
@@ -635,6 +636,9 @@ export function GameMenu({
       case '3d-town':
       case 'ThreeDTown':
         return <ThreeDTown />;
+      case 'womblator':
+      case 'Womblator':
+        return <Womblator />;
       case 'govmint':
       case 'Govmint':
         return <Govmint />;

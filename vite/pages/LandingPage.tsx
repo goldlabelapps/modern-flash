@@ -274,6 +274,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
               {[
                 { id: '3d-town', label: '3D Town 🏙️' },
+                { id: 'womblator', label: 'Womblator 🌀' },
                 { id: 'typewriter', label: 'Typewriter ⌨️' },
                 { id: 'goldlabel', label: 'Goldlabel° ✨' },
                 { id: 'battletank', label: 'Battletank 🛡️' },
