@@ -2,105 +2,154 @@
   {
     "id": "01_Playing_Football/01_Burrow_Entrance_Bulgaria",
     "episode": "Playing Football",
-    "title": "Burrow Entrance Bulgaria",
+    "title": "Morning Exercises at the Burrow",
     "description": "Few exercises in the morning toon you up for the day and down and up and down. Yeah, and lift forward stretch the boot. Oh dear.",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/01_Burrow_Entrance_Bulgaria.jpg",
     "src": "assets/mp4/01_Playing_Football/01_Burrow_Entrance_Bulgaria.mp4",
     "length": 11.56,
     "wombles": [
       "Great Uncle Bulgaria"
+    ],
+    "tags": [
+      "football",
+      "exercise",
+      "burrow"
     ]
   },
   {
     "id": "01_Playing_Football/02_Bushes_Orinoco_Sleeping",
     "episode": "Playing Football",
-    "title": "Bushes Orinoco Sleeping",
+    "title": "Orinoco Uses a Football as a Pillow",
     "description": "Yeah, what's that? Oh, it's a football. Make a good pillow. And you want to go, roll to one.",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/02_Bushes_Orinoco_Sleeping.jpg",
     "src": "assets/mp4/01_Playing_Football/02_Bushes_Orinoco_Sleeping.mp4",
     "length": 10.92,
     "wombles": [
       "Orinoco"
+    ],
+    "tags": [
+      "football",
+      "bushes",
+      "sleeping"
     ]
   },
   {
     "id": "01_Playing_Football/03_Burrow_Entrance_Walking_Stick",
     "episode": "Playing Football",
-    "title": "Burrow Entrance Walking Stick",
+    "title": "Remembering Old Football Days",
     "description": "Good heavens above a football. Oh, that takes me back. Yes, I was a demon. Yes.",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/03_Burrow_Entrance_Walking_Stick.jpg",
     "src": "assets/mp4/01_Playing_Football/03_Burrow_Entrance_Walking_Stick.mp4",
     "length": 13.28,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "football",
+      "burrow",
+      "walking stick",
+      "walking"
+    ]
   },
   {
     "id": "01_Playing_Football/04_Hilltop_Tree_View",
     "episode": "Playing Football",
-    "title": "Hilltop Tree View",
+    "title": "Checking on Great Uncle Bulgaria",
     "description": "Are you all right, Great Uncle Bulgaria?",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/04_Hilltop_Tree_View.jpg",
     "src": "assets/mp4/01_Playing_Football/04_Hilltop_Tree_View.mp4",
     "length": 9.72,
     "wombles": [
       "Great Uncle Bulgaria"
+    ],
+    "tags": [
+      "football",
+      "hill",
+      "woods"
     ]
   },
   {
     "id": "01_Playing_Football/05_Burrow_Entrance_Ball_Fall",
     "episode": "Playing Football",
-    "title": "Burrow Entrance Ball Fall",
+    "title": "Getting On with Some Wombling",
     "description": "Yes, perfectly alright. Yes, get on with your whumbling.",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/05_Burrow_Entrance_Ball_Fall.jpg",
     "src": "assets/mp4/01_Playing_Football/05_Burrow_Entrance_Ball_Fall.mp4",
     "length": 8.92,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "football",
+      "burrow",
+      "ball",
+      "crash"
+    ]
   },
   {
     "id": "01_Playing_Football/06_Bushes_Wombles_Peeking",
     "episode": "Playing Football",
-    "title": "Bushes Wombles Peeking",
+    "title": "Wombles Peeking from the Bushes",
     "description": "Yes, we better get on with that one, didn't it?",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/06_Bushes_Wombles_Peeking.jpg",
     "src": "assets/mp4/01_Playing_Football/06_Bushes_Wombles_Peeking.mp4",
     "length": 5.12,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "football",
+      "bushes",
+      "peeking"
+    ]
   },
   {
     "id": "01_Playing_Football/07_Burrow_Entrance_Kicking_Ball",
     "episode": "Playing Football",
-    "title": "Burrow Entrance Kicking Ball",
+    "title": "Great Uncle Bulgaria Kicks the Ball",
     "description": "No, let me see. Oh, yes. Actually, watch this then. Where's he gone? I must have kicked it out of-- Oh. Yeah. Let me see. I used to do this terribly-- Ah, ah, it's coming back. It's coming back. Are you all right, great Uncle Bulgaria? You know, I'm perfectly all right. Just doing a few exercises. You see the arms. Yeah. Yeah.",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/07_Burrow_Entrance_Kicking_Ball.jpg",
     "src": "assets/mp4/01_Playing_Football/07_Burrow_Entrance_Kicking_Ball.mp4",
     "length": 35.52,
     "wombles": [
       "Great Uncle Bulgaria"
+    ],
+    "tags": [
+      "football",
+      "exercise",
+      "burrow",
+      "ball"
     ]
   },
   {
     "id": "01_Playing_Football/08_Bushes_Top_Hat_Womble",
     "episode": "Playing Football",
-    "title": "Bushes Top Hat Womble",
+    "title": "Leaving Him to His Exercises",
     "description": "I wondered, yes, all right, yes. Well, I'll leave you to it, shall I? Hmm.",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/08_Bushes_Top_Hat_Womble.jpg",
     "src": "assets/mp4/01_Playing_Football/08_Bushes_Top_Hat_Womble.mp4",
     "length": 7.64,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "football",
+      "bushes",
+      "hat"
+    ]
   },
   {
     "id": "01_Playing_Football/09_Burrow_Lawn_Ball_Practice",
     "episode": "Playing Football",
-    "title": "Burrow Lawn Ball Practice",
+    "title": "Practising Headers on the Lawn",
     "description": "No. I know. I practice my heading. Heading the ball into the net like a rocket. Oh dear. Goodness. They're making them heavier these days. Oh! What a brilliant shot.",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/09_Burrow_Lawn_Ball_Practice.jpg",
     "src": "assets/mp4/01_Playing_Football/09_Burrow_Lawn_Ball_Practice.mp4",
     "length": 15.56,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "football",
+      "burrow",
+      "lawn",
+      "ball"
+    ]
   },
   {
     "id": "01_Playing_Football/10_Common_Path_Orinoco_and_Bungo",
     "episode": "Playing Football",
-    "title": "Common Path Orinoco and Bungo",
+    "title": "Orinoco and Bungo on the Common",
     "description": "Oh, oh, oh, oh, oh, oh, oh, oh, oh, dear. All our wumbles.",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/10_Common_Path_Orinoco_and_Bungo.jpg",
     "src": "assets/mp4/01_Playing_Football/10_Common_Path_Orinoco_and_Bungo.mp4",
@@ -108,36 +157,50 @@
     "wombles": [
       "Orinoco",
       "Bungo"
+    ],
+    "tags": [
+      "football",
+      "common"
     ]
   },
   {
     "id": "01_Playing_Football/11_Open_Sky_Bulgaria_Closeup",
     "episode": "Playing Football",
-    "title": "Open Sky Bulgaria Closeup",
+    "title": "Forming the Womble United Team",
     "description": "are getting far too little exercise, they can use that old mattress as a springboard, starting from now. Yes, from now. And when you're all fit, we can start a football team. Wumble United.",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/11_Open_Sky_Bulgaria_Closeup.jpg",
     "src": "assets/mp4/01_Playing_Football/11_Open_Sky_Bulgaria_Closeup.mp4",
     "length": 17.68,
     "wombles": [
       "Great Uncle Bulgaria"
+    ],
+    "tags": [
+      "football",
+      "exercise",
+      "sky",
+      "closeup"
     ]
   },
   {
     "id": "01_Playing_Football/12_Burrow_Window_Bulgaria",
     "episode": "Playing Football",
-    "title": "Burrow Window Bulgaria",
+    "title": "Bulgaria Declares Himself Captain",
     "description": "And I... I shall be captain.",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/12_Burrow_Window_Bulgaria.jpg",
     "src": "assets/mp4/01_Playing_Football/12_Burrow_Window_Bulgaria.mp4",
     "length": 6.2,
     "wombles": [
       "Great Uncle Bulgaria"
+    ],
+    "tags": [
+      "football",
+      "burrow"
     ]
   },
   {
     "id": "01_Playing_Football/13_Burrow_Lawn_Tomsk_and_Bungo",
     "episode": "Playing Football",
-    "title": "Burrow Lawn Tomsk and Bungo",
+    "title": "Tomsk and Bungo Playing Conkers",
     "description": "Got one! I won! My conquerors crack yours, Tumps! Now that puts me three ahead in the game. Do you want a game, Wellington?",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/13_Burrow_Lawn_Tomsk_and_Bungo.jpg",
     "src": "assets/mp4/01_Playing_Football/13_Burrow_Lawn_Tomsk_and_Bungo.mp4",
@@ -146,60 +209,86 @@
       "Tomsk",
       "Bungo",
       "Wellington"
+    ],
+    "tags": [
+      "football",
+      "conkers",
+      "burrow",
+      "lawn"
     ]
   },
   {
     "id": "01_Playing_Football/14_Bushes_Tobermory_Closeup",
     "episode": "Playing Football",
-    "title": "Bushes Tobermory Closeup",
+    "title": "Tobermory Declines a Game of Conkers",
     "description": "No, I don't feel like playing with conquers today. Yeah, thank you.",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/14_Bushes_Tobermory_Closeup.jpg",
     "src": "assets/mp4/01_Playing_Football/14_Bushes_Tobermory_Closeup.mp4",
     "length": 4.96,
     "wombles": [
       "Tobermory"
+    ],
+    "tags": [
+      "football",
+      "bushes",
+      "closeup"
     ]
   },
   {
     "id": "01_Playing_Football/15_Lawn_Wombles_Gathering",
     "episode": "Playing Football",
-    "title": "Lawn Wombles Gathering",
+    "title": "Wombles Showing Off on the Lawn",
     "description": "What a smasher. I bet that beats all of Bango's conkers. I bet it'll beat ten of his old conkers. Thank you, thank you, thank you. Hey, I'm conkers. Hey, I'm conkers as well. And fit, I am well-built muscular. Down. Did you see that controlled fall, then, did you? Straight over, Owen.",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/15_Lawn_Wombles_Gathering.jpg",
     "src": "assets/mp4/01_Playing_Football/15_Lawn_Wombles_Gathering.mp4",
     "length": 24.8,
     "wombles": [
       "Bungo"
+    ],
+    "tags": [
+      "football",
+      "conkers",
+      "lawn",
+      "crash"
     ]
   },
   {
     "id": "01_Playing_Football/16_Burrow_Interior_Orinoco_Walks_In",
     "episode": "Playing Football",
-    "title": "Burrow Interior Orinoco Walks In",
+    "title": "Orinoco Goes for a Quick Walk",
     "description": "I know. I'll go for a quick walk. That'll get the pounds off on it. Yeah. Let's fight, let's fight, let's fight, let's fight, let's fight.",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/16_Burrow_Interior_Orinoco_Walks_In.jpg",
     "src": "assets/mp4/01_Playing_Football/16_Burrow_Interior_Orinoco_Walks_In.mp4",
     "length": 7.12,
     "wombles": [
       "Orinoco"
+    ],
+    "tags": [
+      "football",
+      "burrow",
+      "walking"
     ]
   },
   {
     "id": "01_Playing_Football/17_Burrow_Entrance_Orinoco_Exits",
     "episode": "Playing Football",
-    "title": "Burrow Entrance Orinoco Exits",
+    "title": "Orinoco Laughing Outside the Burrow",
     "description": "Hah, hah, hah, hah, hah, hah, hah, hah, hah.",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/17_Burrow_Entrance_Orinoco_Exits.jpg",
     "src": "assets/mp4/01_Playing_Football/17_Burrow_Entrance_Orinoco_Exits.mp4",
     "length": 10.84,
     "wombles": [
       "Orinoco"
+    ],
+    "tags": [
+      "football",
+      "burrow"
     ]
   },
   {
     "id": "01_Playing_Football/18_Hill_Path_Orinoco_and_Tobermory",
     "episode": "Playing Football",
-    "title": "Hill Path Orinoco and Tobermory",
+    "title": "Skipping Supper for Exercise",
     "description": "What are you doing? Do you know it's time for supper or a no-co? I know. I know it is. See that? As for the wrists. Yes. But I'm not having any supper. Yes. One, two, three, four.",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/18_Hill_Path_Orinoco_and_Tobermory.jpg",
     "src": "assets/mp4/01_Playing_Football/18_Hill_Path_Orinoco_and_Tobermory.mp4",
@@ -207,12 +296,17 @@
     "wombles": [
       "Orinoco",
       "Tobermory"
+    ],
+    "tags": [
+      "football",
+      "hill",
+      "supper"
     ]
   },
   {
     "id": "01_Playing_Football/19_Burrow_Interior_Orinoco_and_Bulgaria",
     "episode": "Playing Football",
-    "title": "Burrow Interior Orinoco and Bulgaria",
+    "title": "Orinoco Wins the Keep Fit Prize",
     "description": "I'll get this in the door and I'll get some pans off. Oh! Oh! Oh! Oh, I'm pleased to say, Orinoco, that you have won the Keep The One Will Fit Prize. This entitles you to have a special meal and the day off. Whoops. Yes, I will say I'm rather surprised that you, Orinoco won the prize. Well, thank you, great Uncle Bulgaria, thank you.",
     "thumbnail": "assets/jpg/thumbs/01_Playing_Football/19_Burrow_Interior_Orinoco_and_Bulgaria.jpg",
     "src": "assets/mp4/01_Playing_Football/19_Burrow_Interior_Orinoco_and_Bulgaria.mp4",
@@ -220,68 +314,103 @@
     "wombles": [
       "Great Uncle Bulgaria",
       "Orinoco"
+    ],
+    "tags": [
+      "football",
+      "exercise",
+      "burrow",
+      "supper"
     ]
   },
   {
     "id": "02_Playing_Golf/01_Burrow_Entrance_Newspaper",
     "episode": "Playing Golf",
-    "title": "Burrow Entrance Newspaper",
+    "title": "Startled at the Burrow Entrance",
     "description": "Oh!",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/01_Burrow_Entrance_Newspaper.jpg",
     "src": "assets/mp4/02_Playing_Golf/01_Burrow_Entrance_Newspaper.mp4",
     "length": 4.56,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "golf",
+      "burrow",
+      "newspaper"
+    ]
   },
   {
     "id": "02_Playing_Golf/02_Golf_Ball_Closeup",
     "episode": "Playing Golf",
-    "title": "Golf Ball Closeup",
+    "title": "Close-up of the Stray Golf Ball",
     "description": "Look! Good!",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/02_Golf_Ball_Closeup.jpg",
     "src": "assets/mp4/02_Playing_Golf/02_Golf_Ball_Closeup.mp4",
     "length": 3.01,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "golf",
+      "ball",
+      "closeup"
+    ]
   },
   {
     "id": "02_Playing_Golf/03_Burrow_Entrance_Bulgaria_Reading",
     "episode": "Playing Golf",
-    "title": "Burrow Entrance Bulgaria Reading",
+    "title": "Bulgaria Dodges a Stray Golf Ball",
     "description": "this gracious me what a hail stone and not a cloud in the sky oh yes somebody's throwing balls about by the look of it yes that ball nearly hit me wait till I find him",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/03_Burrow_Entrance_Bulgaria_Reading.jpg",
     "src": "assets/mp4/02_Playing_Golf/03_Burrow_Entrance_Bulgaria_Reading.mp4",
     "length": 16.42,
     "wombles": [
       "Great Uncle Bulgaria"
+    ],
+    "tags": [
+      "golf",
+      "burrow",
+      "sky",
+      "ball",
+      "reading"
     ]
   },
   {
     "id": "02_Playing_Golf/04_Open_Hill_Path_Bulgaria_Golf_Ball",
     "episode": "Playing Golf",
-    "title": "Open Hill Path Bulgaria Golf Ball",
+    "title": "Hunting for the Golfer in the Bushes",
     "description": "I'm giving him a piece of my mind through these lethal projectiles. No, see these bushes. Now then come out wherever you are. I won't stand for this shit. Oh, there's my hat. Yes. Let's get my hat. You can't walk about in this blazing sun without a hat. Yes, now. Ah, I look over here. It must be around here somewhere. Ah! THERE HE IS!",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/04_Open_Hill_Path_Bulgaria_Golf_Ball.jpg",
     "src": "assets/mp4/02_Playing_Golf/04_Open_Hill_Path_Bulgaria_Golf_Ball.mp4",
     "length": 31.09,
     "wombles": [
       "Great Uncle Bulgaria"
+    ],
+    "tags": [
+      "golf",
+      "bushes",
+      "hill",
+      "ball",
+      "hat",
+      "walking"
     ]
   },
   {
     "id": "02_Playing_Golf/05_Open_Hill_Tomsk_With_Club",
     "episode": "Playing Golf",
-    "title": "Open Hill Tomsk With Club",
+    "title": "Tomsk Practising His Golf Swing",
     "description": "Take the club, swing it in the wrong shoulder over there and drive through it. It's a rock shot this year in the bottom. Have you lost?",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/05_Open_Hill_Tomsk_With_Club.jpg",
     "src": "assets/mp4/02_Playing_Golf/05_Open_Hill_Tomsk_With_Club.mp4",
     "length": 10.81,
     "wombles": [
       "Tomsk"
+    ],
+    "tags": [
+      "golf",
+      "hill"
     ]
   },
   {
     "id": "02_Playing_Golf/06_Tomsk_Closeup",
     "episode": "Playing Golf",
-    "title": "Tomsk Closeup",
+    "title": "Returning Tomsk's Golf Ball",
     "description": "This, Tumsk? Oh, here they're my golf ball. Where'd you find it, Great Uncle Bulgaria?",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/06_Tomsk_Closeup.jpg",
     "src": "assets/mp4/02_Playing_Golf/06_Tomsk_Closeup.mp4",
@@ -289,12 +418,17 @@
     "wombles": [
       "Great Uncle Bulgaria",
       "Tomsk"
+    ],
+    "tags": [
+      "golf",
+      "ball",
+      "closeup"
     ]
   },
   {
     "id": "02_Playing_Golf/07_Open_Hill_Bulgaria_and_Tomsk",
     "episode": "Playing Golf",
-    "title": "Open Hill Bulgaria and Tomsk",
+    "title": "Bulgaria Borrows the Five Wood",
     "description": "It missed me by interest. Where did I find it? Oh God, if I think I'm just new to me, I borrow the club. What a lovely five wood. Yes, you've got a shout for before it, isn't it? That's part of the game. Really? Four!",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/07_Open_Hill_Bulgaria_and_Tomsk.jpg",
     "src": "assets/mp4/02_Playing_Golf/07_Open_Hill_Bulgaria_and_Tomsk.mp4",
@@ -302,66 +436,97 @@
     "wombles": [
       "Great Uncle Bulgaria",
       "Tomsk"
+    ],
+    "tags": [
+      "golf",
+      "hill"
     ]
   },
   {
     "id": "02_Playing_Golf/08_Common_Deckchair_Wide",
     "episode": "Playing Golf",
-    "title": "Common Deckchair Wide",
+    "title": "Orinoco Relaxing in His Deckchair",
     "description": "(whistles)",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/08_Common_Deckchair_Wide.jpg",
     "src": "assets/mp4/02_Playing_Golf/08_Common_Deckchair_Wide.mp4",
     "length": 1.73,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "golf",
+      "common",
+      "deckchair",
+      "whistling"
+    ]
   },
   {
     "id": "02_Playing_Golf/09_Blue_Sky_Trees",
     "episode": "Playing Golf",
-    "title": "Blue Sky Trees",
+    "title": "Golf Ball Whistling Through the Trees",
     "description": "(whistling)",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/09_Blue_Sky_Trees.jpg",
     "src": "assets/mp4/02_Playing_Golf/09_Blue_Sky_Trees.mp4",
     "length": 1.45,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "golf",
+      "woods",
+      "sky",
+      "whistling"
+    ]
   },
   {
     "id": "02_Playing_Golf/10_Common_Deckchair_Return",
     "episode": "Playing Golf",
-    "title": "Common Deckchair Return",
+    "title": "Orinoco Jolted Awake in the Deckchair",
     "description": "(coughing) (grunting)",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/10_Common_Deckchair_Return.jpg",
     "src": "assets/mp4/02_Playing_Golf/10_Common_Deckchair_Return.mp4",
     "length": 5.49,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "golf",
+      "common",
+      "deckchair"
+    ]
   },
   {
     "id": "02_Playing_Golf/11_Open_Hill_Teeing_Off",
     "episode": "Playing Golf",
-    "title": "Open Hill Teeing Off",
+    "title": "Lining Up the Tee Shot",
     "description": "Oh, right. Come on, Thomas. Here, come in.",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/11_Open_Hill_Teeing_Off.jpg",
     "src": "assets/mp4/02_Playing_Golf/11_Open_Hill_Teeing_Off.mp4",
     "length": 4.89,
     "wombles": [
       "Tomsk"
+    ],
+    "tags": [
+      "golf",
+      "hill"
     ]
   },
   {
     "id": "02_Playing_Golf/12_Common_Deckchair_Golf_Ball",
     "episode": "Playing Golf",
-    "title": "Common Deckchair Golf Ball",
+    "title": "Orinoco Hit by a Golf Ball",
     "description": "It's just lift the thing there. Ah, did the golf ball hit you or a no-hoo? Oh, that's a duck or a vulture or whatever.",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/12_Common_Deckchair_Golf_Ball.jpg",
     "src": "assets/mp4/02_Playing_Golf/12_Common_Deckchair_Golf_Ball.mp4",
     "length": 36.32,
     "wombles": [
       "Orinoco"
+    ],
+    "tags": [
+      "golf",
+      "common",
+      "deckchair",
+      "ball"
     ]
   },
   {
     "id": "02_Playing_Golf/13_Bushes_Bulgaria_Closeup",
     "episode": "Playing Golf",
-    "title": "Bushes Bulgaria Closeup",
+    "title": "Using the Deckchair as a Backstop",
     "description": "the birdie that's yes there you are Tom's you see now if we put Orenoko's deck chair behind the cup that will stop the ball from going",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/13_Bushes_Bulgaria_Closeup.jpg",
     "src": "assets/mp4/02_Playing_Golf/13_Bushes_Bulgaria_Closeup.mp4",
@@ -370,154 +535,223 @@
       "Great Uncle Bulgaria",
       "Orinoco",
       "Tomsk"
+    ],
+    "tags": [
+      "golf",
+      "bushes",
+      "deckchair",
+      "ball",
+      "closeup"
     ]
   },
   {
     "id": "02_Playing_Golf/14_Common_Path_Three_Wombles",
     "episode": "Playing Golf",
-    "title": "Common Path Three Wombles",
+    "title": "Orinoco Objects to Being a Target",
     "description": "too far when we hit it from over there. You see? Yes. Come on. Go on. To tee off. Don't worry, you should have called it in there. Yeah, just put that there. It's teeing off in our Uncle Bulgaria, not eating it. Yes, listen. What about my 40 winks? Hmm?",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/14_Common_Path_Three_Wombles.jpg",
     "src": "assets/mp4/02_Playing_Golf/14_Common_Path_Three_Wombles.mp4",
     "length": 20.37,
     "wombles": [
       "Great Uncle Bulgaria"
+    ],
+    "tags": [
+      "golf",
+      "common",
+      "sleeping"
     ]
   },
   {
     "id": "02_Playing_Golf/15_Hillside_Golf_Shot",
     "episode": "Playing Golf",
-    "title": "Hillside Golf Shot",
+    "title": "Teeing Off Down the Hillside",
     "description": "Now you tee off Uncle Boggari down the hill.",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/15_Hillside_Golf_Shot.jpg",
     "src": "assets/mp4/02_Playing_Golf/15_Hillside_Golf_Shot.mp4",
     "length": 6.02,
     "wombles": [
       "Great Uncle Bulgaria"
+    ],
+    "tags": [
+      "golf",
+      "hill"
     ]
   },
   {
     "id": "02_Playing_Golf/16_Deckchair_Orinoco_Recovering",
     "episode": "Playing Golf",
-    "title": "Deckchair Orinoco Recovering",
+    "title": "Orinoco Recovering in the Deckchair",
     "description": "What a",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/16_Deckchair_Orinoco_Recovering.jpg",
     "src": "assets/mp4/02_Playing_Golf/16_Deckchair_Orinoco_Recovering.mp4",
     "length": 4.37,
     "wombles": [
       "Orinoco"
+    ],
+    "tags": [
+      "golf",
+      "deckchair"
     ]
   },
   {
     "id": "02_Playing_Golf/17_Sky_Flying_Golf_Ball",
     "episode": "Playing Golf",
-    "title": "Sky Flying Golf Ball",
+    "title": "Time to Tee Off and Have Tea",
     "description": "I'm not going to stand here. I think I shall I think I shall tee off and have tea.",
     "thumbnail": "assets/jpg/thumbs/02_Playing_Golf/17_Sky_Flying_Golf_Ball.jpg",
     "src": "assets/mp4/02_Playing_Golf/17_Sky_Flying_Golf_Ball.mp4",
     "length": 13.84,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "golf",
+      "sky",
+      "ball",
+      "tea"
+    ]
   },
   {
     "id": "03_Snow_Skiing/01_Snow_Bank_Buried",
     "episode": "Snow Skiing",
-    "title": "Snow Bank Buried",
+    "title": "Making Skates on a Frozen Puddle",
     "description": "Oh, good heavens, that little puddles all frozen. Look at it. Oh, it's all, oh, oh, oh, it's cold on the feet. I think I'd better put that on, make a skate. (laughing)",
     "thumbnail": "assets/jpg/thumbs/03_Snow_Skiing/01_Snow_Bank_Buried.jpg",
     "src": "assets/mp4/03_Snow_Skiing/01_Snow_Bank_Buried.mp4",
     "length": 16.37,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "skiing",
+      "snow",
+      "laughing"
+    ]
   },
   {
     "id": "03_Snow_Skiing/02_Snowy_Houses_Orinoco_Sitting",
     "episode": "Snow Skiing",
-    "title": "Snowy Houses Orinoco Sitting",
+    "title": "Orinoco Turns a Tin Tray into a Sledge",
     "description": "It's only an old tin tray. Still make a nice sledge. Nice sled, it'll make. Yes.",
     "thumbnail": "assets/jpg/thumbs/03_Snow_Skiing/02_Snowy_Houses_Orinoco_Sitting.jpg",
     "src": "assets/mp4/03_Snow_Skiing/02_Snowy_Houses_Orinoco_Sitting.mp4",
     "length": 12.06,
     "wombles": [
       "Orinoco"
+    ],
+    "tags": [
+      "skiing",
+      "toboggan",
+      "snow",
+      "tin tray"
     ]
   },
   {
     "id": "03_Snow_Skiing/03_Snowy_Hilltop_Toboggan",
     "episode": "Snow Skiing",
-    "title": "Snowy Hilltop Toboggan",
+    "title": "Climbing the Snowy Hilltop",
     "description": "The light up to the top of the hill with his blood. The snow is late, Jan. The Christ around, the foreman Bob.",
     "thumbnail": "assets/jpg/thumbs/03_Snow_Skiing/03_Snowy_Hilltop_Toboggan.jpg",
     "src": "assets/mp4/03_Snow_Skiing/03_Snowy_Hilltop_Toboggan.mp4",
     "length": 8.33,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "skiing",
+      "toboggan",
+      "snow",
+      "hill"
+    ]
   },
   {
     "id": "03_Snow_Skiing/04_Snowy_Houses_Skiing",
     "episode": "Snow Skiing",
-    "title": "Snowy Houses Skiing",
+    "title": "Skiing Past the Snowy Houses",
     "description": "(cheers)",
     "thumbnail": "assets/jpg/thumbs/03_Snow_Skiing/04_Snowy_Houses_Skiing.jpg",
     "src": "assets/mp4/03_Snow_Skiing/04_Snowy_Houses_Skiing.mp4",
     "length": 1.13,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "skiing",
+      "snow",
+      "cheering"
+    ]
   },
   {
     "id": "03_Snow_Skiing/05_Snowy_Trees_Crash",
     "episode": "Snow Skiing",
-    "title": "Snowy Trees Crash",
+    "title": "Crashing into the Snowy Trees",
     "description": "Ooh, ooh. (coughing)",
     "thumbnail": "assets/jpg/thumbs/03_Snow_Skiing/05_Snowy_Trees_Crash.jpg",
     "src": "assets/mp4/03_Snow_Skiing/05_Snowy_Trees_Crash.mp4",
     "length": 3.88,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "skiing",
+      "snow",
+      "woods",
+      "crash"
+    ]
   },
   {
     "id": "04_Pole_Vault/01_Lawn_Tomsk_With_Pole",
     "episode": "Pole Vault",
-    "title": "Lawn Tomsk With Pole",
+    "title": "Tomsk Digging Holes with the Pole",
     "description": "Here's Tom's practicing his golf strokes. Ah, Tom's! You seem to be rather good at digging holes. If I go just the job for you, have a long, have a long day.",
     "thumbnail": "assets/jpg/thumbs/04_Pole_Vault/01_Lawn_Tomsk_With_Pole.jpg",
     "src": "assets/mp4/04_Pole_Vault/01_Lawn_Tomsk_With_Pole.mp4",
     "length": 18.8,
     "wombles": [
       "Tomsk"
+    ],
+    "tags": [
+      "golf",
+      "pole vault",
+      "lawn"
     ]
   },
   {
     "id": "04_Pole_Vault/02_Pole_Vault_Bar_Setup",
     "episode": "Pole Vault",
-    "title": "Pole Vault Bar Setup",
+    "title": "Setting Up the Pole Vault Bar",
     "description": "Thank you. Thank you everyone. Bye.",
     "thumbnail": "assets/jpg/thumbs/04_Pole_Vault/02_Pole_Vault_Bar_Setup.jpg",
     "src": "assets/mp4/04_Pole_Vault/02_Pole_Vault_Bar_Setup.mp4",
     "length": 8.28,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "pole vault"
+    ]
   },
   {
     "id": "04_Pole_Vault/03_Sky_Tobermory_Vaulting",
     "episode": "Pole Vault",
-    "title": "Sky Tobermory Vaulting",
+    "title": "Tobermory Vaulting Through the Air",
     "description": "Oh. Oh, goody, golly.",
     "thumbnail": "assets/jpg/thumbs/04_Pole_Vault/03_Sky_Tobermory_Vaulting.jpg",
     "src": "assets/mp4/04_Pole_Vault/03_Sky_Tobermory_Vaulting.mp4",
     "length": 5.62,
     "wombles": [
       "Tobermory"
+    ],
+    "tags": [
+      "pole vault",
+      "sky"
     ]
   },
   {
     "id": "04_Pole_Vault/04_Path_Womble_Spectator",
     "episode": "Pole Vault",
-    "title": "Path Womble Spectator",
+    "title": "Spectator Watching from the Path",
     "description": "Ah, ah, you good.",
     "thumbnail": "assets/jpg/thumbs/04_Pole_Vault/04_Path_Womble_Spectator.jpg",
     "src": "assets/mp4/04_Pole_Vault/04_Path_Womble_Spectator.mp4",
     "length": 1.81,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "pole vault"
+    ]
   },
   {
     "id": "04_Pole_Vault/05_Judges_Madame_Cholet_Closeup",
     "episode": "Pole Vault",
-    "title": "Judges Madame Cholet Closeup",
+    "title": "Madame Cholet Worries for Wellington",
     "description": "Oh, I'll be careful Wellington. Oh, oh dear. Oh, damn me.",
     "thumbnail": "assets/jpg/thumbs/04_Pole_Vault/05_Judges_Madame_Cholet_Closeup.jpg",
     "src": "assets/mp4/04_Pole_Vault/05_Judges_Madame_Cholet_Closeup.mp4",
@@ -525,240 +759,340 @@
     "wombles": [
       "Madame Cholet",
       "Wellington"
+    ],
+    "tags": [
+      "pole vault",
+      "judges bench",
+      "closeup"
     ]
   },
   {
     "id": "04_Pole_Vault/06_Pole_Vault_Landing",
     "episode": "Pole Vault",
-    "title": "Pole Vault Landing",
+    "title": "Shouting Warnings Before the Landing",
     "description": "Be careful!",
     "thumbnail": "assets/jpg/thumbs/04_Pole_Vault/06_Pole_Vault_Landing.jpg",
     "src": "assets/mp4/04_Pole_Vault/06_Pole_Vault_Landing.mp4",
     "length": 3.17,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "pole vault"
+    ]
   },
   {
     "id": "04_Pole_Vault/07_Pole_Vault_Mat_Fall",
     "episode": "Pole Vault",
-    "title": "Pole Vault Mat Fall",
+    "title": "Tumbling onto the Landing Mat",
     "description": "Oh, oh, sorry about that. That was good.",
     "thumbnail": "assets/jpg/thumbs/04_Pole_Vault/07_Pole_Vault_Mat_Fall.jpg",
     "src": "assets/mp4/04_Pole_Vault/07_Pole_Vault_Mat_Fall.mp4",
     "length": 5.98,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "pole vault",
+      "crash"
+    ]
   },
   {
     "id": "04_Pole_Vault/08_Judges_Bench_Watching",
     "episode": "Pole Vault",
-    "title": "Judges Bench Watching",
+    "title": "Judges Watching from the Bench",
     "description": "- I'm cool. - I'm cool.",
     "thumbnail": "assets/jpg/thumbs/04_Pole_Vault/08_Judges_Bench_Watching.jpg",
     "src": "assets/mp4/04_Pole_Vault/08_Judges_Bench_Watching.mp4",
     "length": 2.02,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "pole vault",
+      "judges bench"
+    ]
   },
   {
     "id": "04_Pole_Vault/09_Pole_Vault_Bar_Aftermath",
     "episode": "Pole Vault",
-    "title": "Pole Vault Bar Aftermath",
+    "title": "Checking the Pole Vault Bar",
     "description": "I can still have the extra...",
     "thumbnail": "assets/jpg/thumbs/04_Pole_Vault/09_Pole_Vault_Bar_Aftermath.jpg",
     "src": "assets/mp4/04_Pole_Vault/09_Pole_Vault_Bar_Aftermath.mp4",
     "length": 2.44,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "pole vault"
+    ]
   },
   {
     "id": "05_Weightlifting/01_Arena_Ringmaster_Weights",
     "episode": "Weightlifting",
-    "title": "Arena Ringmaster Weights",
+    "title": "Introducing the Strongest Womble",
     "description": "And now, the mighty tops! The strongest wumble in the world!",
     "thumbnail": "assets/jpg/thumbs/05_Weightlifting/01_Arena_Ringmaster_Weights.jpg",
     "src": "assets/mp4/05_Weightlifting/01_Arena_Ringmaster_Weights.mp4",
     "length": 6.76,
     "wombles": [
       "Tomsk"
+    ],
+    "tags": [
+      "weightlifting",
+      "arena"
     ]
   },
   {
     "id": "05_Weightlifting/02_Judges_Bench_Reaction",
     "episode": "Weightlifting",
-    "title": "Judges Bench Reaction",
+    "title": "Judges Amused by the Young Wombles",
     "description": "full of fun these young",
     "thumbnail": "assets/jpg/thumbs/05_Weightlifting/02_Judges_Bench_Reaction.jpg",
     "src": "assets/mp4/05_Weightlifting/02_Judges_Bench_Reaction.mp4",
     "length": 1.92,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "weightlifting",
+      "judges bench"
+    ]
   },
   {
     "id": "05_Weightlifting/03_Arena_Ringmaster_Announcing",
     "episode": "Weightlifting",
-    "title": "Arena Ringmaster Announcing",
+    "title": "Ringmaster Announces the Wrong Side",
     "description": "I'm blue. Please, comes. Comes. Hey, it's, uh, I'm here. I'm behind you. Hey, what? You've come on the wrong side, you twit. Oh, for that... I sort of got him under that arm as well. Oh! Oh!",
     "thumbnail": "assets/jpg/thumbs/05_Weightlifting/03_Arena_Ringmaster_Announcing.jpg",
     "src": "assets/mp4/05_Weightlifting/03_Arena_Ringmaster_Announcing.mp4",
     "length": 18.09,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "weightlifting",
+      "arena"
+    ]
   },
   {
     "id": "05_Weightlifting/04_Judges_Bench_Watching",
     "episode": "Weightlifting",
-    "title": "Judges Bench Watching",
+    "title": "Judges Impressed by His Strength",
     "description": "Oh, he's so strong!",
     "thumbnail": "assets/jpg/thumbs/05_Weightlifting/04_Judges_Bench_Watching.jpg",
     "src": "assets/mp4/05_Weightlifting/04_Judges_Bench_Watching.mp4",
     "length": 2.22,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "weightlifting",
+      "judges bench"
+    ]
   },
   {
     "id": "05_Weightlifting/05_Arena_Lifting_Weights",
     "episode": "Weightlifting",
-    "title": "Arena Lifting Weights",
+    "title": "Lifting Weights While Shooing a Fly",
     "description": "Brilliant, brilliant. Oh, baby. Oh, buzz off, fly.",
     "thumbnail": "assets/jpg/thumbs/05_Weightlifting/05_Arena_Lifting_Weights.jpg",
     "src": "assets/mp4/05_Weightlifting/05_Arena_Lifting_Weights.mp4",
     "length": 15.64,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "weightlifting",
+      "arena"
+    ]
   },
   {
     "id": "05_Weightlifting/06_Judges_Bench_Cheering",
     "episode": "Weightlifting",
-    "title": "Judges Bench Cheering",
+    "title": "Judges Cheering in the Stands",
     "description": "Oh, oh!",
     "thumbnail": "assets/jpg/thumbs/05_Weightlifting/06_Judges_Bench_Cheering.jpg",
     "src": "assets/mp4/05_Weightlifting/06_Judges_Bench_Cheering.mp4",
     "length": 1.37,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "weightlifting",
+      "judges bench",
+      "cheering"
+    ]
   },
   {
     "id": "05_Weightlifting/07_Arena_Holding_Weights",
     "episode": "Weightlifting",
-    "title": "Arena Holding Weights",
+    "title": "Holding the Barbell Steady",
     "description": "Come.",
     "thumbnail": "assets/jpg/thumbs/05_Weightlifting/07_Arena_Holding_Weights.jpg",
     "src": "assets/mp4/05_Weightlifting/07_Arena_Holding_Weights.mp4",
     "length": 2.4,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "weightlifting",
+      "arena"
+    ]
   },
   {
     "id": "05_Weightlifting/08_Arena_Overhead_Press",
     "episode": "Weightlifting",
-    "title": "Arena Overhead Press",
+    "title": "Pressing the Weights Overhead",
     "description": "Pass off. Get off my nose. What about that? Yeah.",
     "thumbnail": "assets/jpg/thumbs/05_Weightlifting/08_Arena_Overhead_Press.jpg",
     "src": "assets/mp4/05_Weightlifting/08_Arena_Overhead_Press.mp4",
     "length": 9.22,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "weightlifting",
+      "arena"
+    ]
   },
   {
     "id": "05_Weightlifting/09_Judges_Bench_Applauding",
     "episode": "Weightlifting",
-    "title": "Judges Bench Applauding",
+    "title": "Judges Applauding the Lift",
     "description": "Oh, what a load of rubbish.",
     "thumbnail": "assets/jpg/thumbs/05_Weightlifting/09_Judges_Bench_Applauding.jpg",
     "src": "assets/mp4/05_Weightlifting/09_Judges_Bench_Applauding.mp4",
     "length": 2.41,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "weightlifting",
+      "judges bench",
+      "cheering"
+    ]
   },
   {
     "id": "05_Weightlifting/10_Arena_Dropped_Weight",
     "episode": "Weightlifting",
-    "title": "Arena Dropped Weight",
+    "title": "Dropping the Heavy Weights",
     "description": "(upbeat music)",
     "thumbnail": "assets/jpg/thumbs/05_Weightlifting/10_Arena_Dropped_Weight.jpg",
     "src": "assets/mp4/05_Weightlifting/10_Arena_Dropped_Weight.mp4",
     "length": 5.89,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "weightlifting",
+      "arena",
+      "crash",
+      "music"
+    ]
   },
   {
     "id": "05_Weightlifting/11_Judges_Bench_Shocked",
     "episode": "Weightlifting",
-    "title": "Judges Bench Shocked",
+    "title": "Judges Reacting with Laughter",
     "description": "(laughing) Yeah, that was it. Yeah, that was it.",
     "thumbnail": "assets/jpg/thumbs/05_Weightlifting/11_Judges_Bench_Shocked.jpg",
     "src": "assets/mp4/05_Weightlifting/11_Judges_Bench_Shocked.mp4",
     "length": 5.21,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "weightlifting",
+      "judges bench",
+      "laughing",
+      "shocked"
+    ]
   },
   {
     "id": "05_Weightlifting/12_Ringmaster_Closeup",
     "episode": "Weightlifting",
-    "title": "Ringmaster Closeup",
+    "title": "Introducing Senor Orinoco El Womble",
     "description": "And now, that fearless bearback rider, Senor Ounoko El Wombo!",
     "thumbnail": "assets/jpg/thumbs/05_Weightlifting/12_Ringmaster_Closeup.jpg",
     "src": "assets/mp4/05_Weightlifting/12_Ringmaster_Closeup.mp4",
     "length": 8.9,
     "wombles": [
       "Orinoco"
+    ],
+    "tags": [
+      "weightlifting",
+      "arena",
+      "closeup"
     ]
   },
   {
     "id": "05_Weightlifting/13_Path_Womble_With_Tin",
     "episode": "Weightlifting",
-    "title": "Path Womble With Tin",
+    "title": "Womble Carrying a Tin Along the Path",
     "description": "(upbeat music)",
     "thumbnail": "assets/jpg/thumbs/05_Weightlifting/13_Path_Womble_With_Tin.jpg",
     "src": "assets/mp4/05_Weightlifting/13_Path_Womble_With_Tin.mp4",
     "length": 0.88,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "weightlifting",
+      "tin tray",
+      "music"
+    ]
   },
   {
     "id": "05_Weightlifting/14_Judges_Bench_End",
     "episode": "Weightlifting",
-    "title": "Judges Bench End",
+    "title": "Judges Wrapping Up the Event",
     "description": "Already",
     "thumbnail": "assets/jpg/thumbs/05_Weightlifting/14_Judges_Bench_End.jpg",
     "src": "assets/mp4/05_Weightlifting/14_Judges_Bench_End.mp4",
     "length": 0.88,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "weightlifting",
+      "judges bench"
+    ]
   },
   {
     "id": "06_Tricycle_Race/01_Empty_Track_Start",
     "episode": "Tricycle Race",
-    "title": "Empty Track Start",
+    "title": "Waiting at the Empty Race Track",
     "description": "Oh, I know. I'm going to get it.",
     "thumbnail": "assets/jpg/thumbs/06_Tricycle_Race/01_Empty_Track_Start.jpg",
     "src": "assets/mp4/06_Tricycle_Race/01_Empty_Track_Start.mp4",
     "length": 20.08,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "tricycle",
+      "track"
+    ]
   },
   {
     "id": "06_Tricycle_Race/02_Judges_Bench_Watching",
     "episode": "Tricycle Race",
-    "title": "Judges Bench Watching",
+    "title": "Judges Watching the Track",
     "description": "I knew he'd come a couple.",
     "thumbnail": "assets/jpg/thumbs/06_Tricycle_Race/02_Judges_Bench_Watching.jpg",
     "src": "assets/mp4/06_Tricycle_Race/02_Judges_Bench_Watching.mp4",
     "length": 2.45,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "tricycle",
+      "judges bench"
+    ]
   },
   {
     "id": "06_Tricycle_Race/03_Track_Orinoco_On_Tricycle",
     "episode": "Tricycle Race",
-    "title": "Track Orinoco On Tricycle",
+    "title": "Orinoco Pedalling the Tricycle",
     "description": "Oh, hey, buddy. It's very funny. Too much money. Yes. Bitch. Bitch. Saddle. John Wayne. You're the fool. I'll be out of it. I'll be out of it himself.",
     "thumbnail": "assets/jpg/thumbs/06_Tricycle_Race/03_Track_Orinoco_On_Tricycle.jpg",
     "src": "assets/mp4/06_Tricycle_Race/03_Track_Orinoco_On_Tricycle.mp4",
     "length": 13.9,
     "wombles": [
       "Orinoco"
+    ],
+    "tags": [
+      "tricycle",
+      "track"
     ]
   },
   {
     "id": "06_Tricycle_Race/04_Track_Bulgaria_Walking",
     "episode": "Tricycle Race",
-    "title": "Track Bulgaria Walking",
+    "title": "Bulgaria Hurrying Off the Track",
     "description": "But now I shall have to leave quickly. Oh! Oh! Oh! Here, that boy.",
     "thumbnail": "assets/jpg/thumbs/06_Tricycle_Race/04_Track_Bulgaria_Walking.jpg",
     "src": "assets/mp4/06_Tricycle_Race/04_Track_Bulgaria_Walking.mp4",
     "length": 4.66,
     "wombles": [
       "Great Uncle Bulgaria"
+    ],
+    "tags": [
+      "tricycle",
+      "track",
+      "walking"
     ]
   },
   {
     "id": "06_Tricycle_Race/05_Bushes_Wombles_With_Mallet",
     "episode": "Tricycle Race",
-    "title": "Bushes Wombles With Mallet",
+    "title": "Carrying Tobermory's Hammers to the Games",
     "description": "Tom, what are you doing with Turbimore's best hammers? Well, I don't know, really. Matt Wombu said, bring him over here to Highland Flings, or something, and go to Froben. Highland Flings? The Highland Games, you know. [LAUGHING]",
     "thumbnail": "assets/jpg/thumbs/06_Tricycle_Race/05_Bushes_Wombles_With_Mallet.jpg",
     "src": "assets/mp4/06_Tricycle_Race/05_Bushes_Wombles_With_Mallet.mp4",
@@ -767,80 +1101,116 @@
       "Tomsk",
       "Tobermory",
       "MacWomble"
+    ],
+    "tags": [
+      "tricycle",
+      "hammer throw",
+      "highland games",
+      "bushes",
+      "laughing"
     ]
   },
   {
     "id": "06_Tricycle_Race/06_Judges_Bench_Watching_End",
     "episode": "Tricycle Race",
-    "title": "Judges Bench Watching End",
+    "title": "Announcing the MacWimbledon Highland Games",
     "description": "I'm proud, proud to be announcing the Mac Wimbledon Highland Games. First, we will have Orinoco, who will hull the hammer.",
     "thumbnail": "assets/jpg/thumbs/06_Tricycle_Race/06_Judges_Bench_Watching_End.jpg",
     "src": "assets/mp4/06_Tricycle_Race/06_Judges_Bench_Watching_End.mp4",
     "length": 10.8,
     "wombles": [
       "Orinoco"
+    ],
+    "tags": [
+      "tricycle",
+      "hammer throw",
+      "highland games",
+      "judges bench"
     ]
   },
   {
     "id": "07_Hammer_Throw/01_Field_Orinoco_With_Mallets",
     "episode": "Hammer Throw",
-    "title": "Field Orinoco With Mallets",
+    "title": "Orinoco Lines Up the Hammer Throw",
     "description": "Yes, Fr. Hammer. Here we go. Oh, dear.",
     "thumbnail": "assets/jpg/thumbs/07_Hammer_Throw/01_Field_Orinoco_With_Mallets.jpg",
     "src": "assets/mp4/07_Hammer_Throw/01_Field_Orinoco_With_Mallets.mp4",
     "length": 11.28,
     "wombles": [
       "Orinoco"
+    ],
+    "tags": [
+      "hammer throw",
+      "field"
     ]
   },
   {
     "id": "07_Hammer_Throw/02_Judges_Bench_Watching",
     "episode": "Hammer Throw",
-    "title": "Judges Bench Watching",
+    "title": "Admiring Tobermory's Best Hammers",
     "description": "That's one of my embers, you know. Oh, yeah, it's one of your double moist embers. Good.",
     "thumbnail": "assets/jpg/thumbs/07_Hammer_Throw/02_Judges_Bench_Watching.jpg",
     "src": "assets/mp4/07_Hammer_Throw/02_Judges_Bench_Watching.mp4",
     "length": 5.0,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "hammer throw",
+      "judges bench"
+    ]
   },
   {
     "id": "07_Hammer_Throw/03_Field_Orinoco_Throwing_At_Tree",
     "episode": "Hammer Throw",
-    "title": "Field Orinoco Throwing At Tree",
+    "title": "Orinoco Hurls the Hammer at a Tree",
     "description": "(baby cooing)",
     "thumbnail": "assets/jpg/thumbs/07_Hammer_Throw/03_Field_Orinoco_Throwing_At_Tree.jpg",
     "src": "assets/mp4/07_Hammer_Throw/03_Field_Orinoco_Throwing_At_Tree.mp4",
     "length": 1.93,
     "wombles": [
       "Orinoco"
+    ],
+    "tags": [
+      "hammer throw",
+      "field",
+      "woods"
     ]
   },
   {
     "id": "07_Hammer_Throw/04_Judges_Bench_Reaction",
     "episode": "Hammer Throw",
-    "title": "Judges Bench Reaction",
+    "title": "Judges Watching the Hammer Fly",
     "description": "(whistles)",
     "thumbnail": "assets/jpg/thumbs/07_Hammer_Throw/04_Judges_Bench_Reaction.jpg",
     "src": "assets/mp4/07_Hammer_Throw/04_Judges_Bench_Reaction.mp4",
     "length": 2.17,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "hammer throw",
+      "judges bench",
+      "whistling"
+    ]
   },
   {
     "id": "07_Hammer_Throw/05_Tree_Stump_Orinoco_Stuck",
     "episode": "Hammer Throw",
-    "title": "Tree Stump Orinoco Stuck",
+    "title": "Orinoco Stuck in a Tree Stump",
     "description": "Oh, sorry about that.",
     "thumbnail": "assets/jpg/thumbs/07_Hammer_Throw/05_Tree_Stump_Orinoco_Stuck.jpg",
     "src": "assets/mp4/07_Hammer_Throw/05_Tree_Stump_Orinoco_Stuck.mp4",
     "length": 7.56,
     "wombles": [
       "Orinoco"
+    ],
+    "tags": [
+      "hammer throw",
+      "woods",
+      "crash"
     ]
   },
   {
     "id": "08_Tossing_the_Caber/01_Field_MacWomble_Bagpipes",
     "episode": "Tossing the Caber",
-    "title": "Field MacWomble Bagpipes",
+    "title": "MacWomble Plays Bagpipes for the Sword Dance",
     "description": "I forgot to let go of the foolish lad. Well, next we have Wellington and Bongo doing the sword dance accompanied by me.",
     "thumbnail": "assets/jpg/thumbs/08_Tossing_the_Caber/01_Field_MacWomble_Bagpipes.jpg",
     "src": "assets/mp4/08_Tossing_the_Caber/01_Field_MacWomble_Bagpipes.mp4",
@@ -849,12 +1219,17 @@
       "Bungo",
       "MacWomble",
       "Wellington"
+    ],
+    "tags": [
+      "caber",
+      "highland games",
+      "field"
     ]
   },
   {
     "id": "08_Tossing_the_Caber/02_Field_Tobermory_and_Bungo",
     "episode": "Tossing the Caber",
-    "title": "Field Tobermory and Bungo",
+    "title": "Wellington and Bungo's Sword Dance Mishap",
     "description": "Oh, you're willing to win! Say, \"Ahh!\" Or because I got a fork stuck at you. Oh, sorry. Oh, dear. That'll hurt.",
     "thumbnail": "assets/jpg/thumbs/08_Tossing_the_Caber/02_Field_Tobermory_and_Bungo.jpg",
     "src": "assets/mp4/08_Tossing_the_Caber/02_Field_Tobermory_and_Bungo.mp4",
@@ -862,12 +1237,17 @@
     "wombles": [
       "Bungo",
       "Tobermory"
+    ],
+    "tags": [
+      "caber",
+      "field",
+      "crash"
     ]
   },
   {
     "id": "08_Tossing_the_Caber/03_Field_MacWomble_Closeup",
     "episode": "Tossing the Caber",
-    "title": "Field MacWomble Closeup",
+    "title": "MacWomble Announces the Caber Toss",
     "description": "Oh, you're supposed to dance, no. Oh, never mind. Next, we have \"Tossing the Week\" cable by Tom's. Here he is.",
     "thumbnail": "assets/jpg/thumbs/08_Tossing_the_Caber/03_Field_MacWomble_Closeup.jpg",
     "src": "assets/mp4/08_Tossing_the_Caber/03_Field_MacWomble_Closeup.mp4",
@@ -875,202 +1255,290 @@
     "wombles": [
       "Tomsk",
       "MacWomble"
+    ],
+    "tags": [
+      "caber",
+      "field",
+      "closeup"
     ]
   },
   {
     "id": "08_Tossing_the_Caber/04_Lawn_Tomsk_With_Caber",
     "episode": "Tossing the Caber",
-    "title": "Lawn Tomsk With Caber",
+    "title": "Tomsk Struggles to Lift the Caber",
     "description": "Yeah, at the Kyber, I don't know, go out of it. Hang on, let's go to this stand-up. Go to that stand-in. Oh, heavy at the top, innit?",
     "thumbnail": "assets/jpg/thumbs/08_Tossing_the_Caber/04_Lawn_Tomsk_With_Caber.jpg",
     "src": "assets/mp4/08_Tossing_the_Caber/04_Lawn_Tomsk_With_Caber.mp4",
     "length": 15.14,
     "wombles": [
       "Tomsk"
+    ],
+    "tags": [
+      "caber",
+      "lawn"
     ]
   },
   {
     "id": "08_Tossing_the_Caber/05_Sky_Flying_Caber",
     "episode": "Tossing the Caber",
-    "title": "Sky Flying Caber",
+    "title": "The Caber Soars Through the Sky",
     "description": "(whistling)",
     "thumbnail": "assets/jpg/thumbs/08_Tossing_the_Caber/05_Sky_Flying_Caber.jpg",
     "src": "assets/mp4/08_Tossing_the_Caber/05_Sky_Flying_Caber.mp4",
     "length": 3.62,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "caber",
+      "sky",
+      "whistling"
+    ]
   },
   {
     "id": "08_Tossing_the_Caber/06_Judges_Bench_Watching",
     "episode": "Tossing the Caber",
-    "title": "Judges Bench Watching",
+    "title": "Judges Screaming as the Caber Falls",
     "description": "(screaming)",
     "thumbnail": "assets/jpg/thumbs/08_Tossing_the_Caber/06_Judges_Bench_Watching.jpg",
     "src": "assets/mp4/08_Tossing_the_Caber/06_Judges_Bench_Watching.mp4",
     "length": 1.9,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "caber",
+      "judges bench",
+      "shocked"
+    ]
   },
   {
     "id": "08_Tossing_the_Caber/07_Greenhouse_Caber_Impact_Closeup",
     "episode": "Tossing the Caber",
-    "title": "Greenhouse Caber Impact Closeup",
+    "title": "Caber Smashes into the Greenhouse",
     "description": "Oh! Oh! Stumps!",
     "thumbnail": "assets/jpg/thumbs/08_Tossing_the_Caber/07_Greenhouse_Caber_Impact_Closeup.jpg",
     "src": "assets/mp4/08_Tossing_the_Caber/07_Greenhouse_Caber_Impact_Closeup.mp4",
     "length": 3.66,
     "wombles": [
       "Tomsk"
+    ],
+    "tags": [
+      "caber",
+      "greenhouse",
+      "crash",
+      "closeup"
     ]
   },
   {
     "id": "08_Tossing_the_Caber/08_Garden_Madame_Cholet_Greenhouse",
     "episode": "Tossing the Caber",
-    "title": "Garden Madame Cholet Greenhouse",
+    "title": "Madame Cholet's Squashed Greenhouse",
     "description": "You foolish boy! My springlet is all squashed!",
     "thumbnail": "assets/jpg/thumbs/08_Tossing_the_Caber/08_Garden_Madame_Cholet_Greenhouse.jpg",
     "src": "assets/mp4/08_Tossing_the_Caber/08_Garden_Madame_Cholet_Greenhouse.mp4",
     "length": 5.06,
     "wombles": [
       "Madame Cholet"
+    ],
+    "tags": [
+      "caber",
+      "garden",
+      "greenhouse",
+      "crash"
     ]
   },
   {
     "id": "08_Tossing_the_Caber/09_Greenhouse_Wreckage_Closeup",
     "episode": "Tossing the Caber",
-    "title": "Greenhouse Wreckage Closeup",
+    "title": "Inspecting the Greenhouse Wreckage",
     "description": "Oh look at that!",
     "thumbnail": "assets/jpg/thumbs/08_Tossing_the_Caber/09_Greenhouse_Wreckage_Closeup.jpg",
     "src": "assets/mp4/08_Tossing_the_Caber/09_Greenhouse_Wreckage_Closeup.mp4",
     "length": 2.48,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "caber",
+      "greenhouse",
+      "closeup"
+    ]
   },
   {
     "id": "08_Tossing_the_Caber/10_Garden_Madame_Cholet_Aftermath",
     "episode": "Tossing the Caber",
-    "title": "Garden Madame Cholet Aftermath",
+    "title": "Making Tea Before the Tug of War",
     "description": "Oh, I'd better make some tea. It is safer. Oh, it was a very good throw in many ways. Hey. Oh, next. And finally, it's a great tug of war between me and all the young wumbles. [LAUGHS]",
     "thumbnail": "assets/jpg/thumbs/08_Tossing_the_Caber/10_Garden_Madame_Cholet_Aftermath.jpg",
     "src": "assets/mp4/08_Tossing_the_Caber/10_Garden_Madame_Cholet_Aftermath.mp4",
     "length": 15.44,
     "wombles": [
       "Madame Cholet"
+    ],
+    "tags": [
+      "caber",
+      "tug of war",
+      "garden",
+      "tea",
+      "laughing"
     ]
   },
   {
     "id": "09_Tug_of_War/01_Field_Team_Pulling_Rope",
     "episode": "Tug of War",
-    "title": "Field Team Pulling Rope",
+    "title": "Young Wombles Pulling the Rope",
     "description": "Yeah good girls. It's fine. Stay behind. Oh, I let go. Silly.",
     "thumbnail": "assets/jpg/thumbs/09_Tug_of_War/01_Field_Team_Pulling_Rope.jpg",
     "src": "assets/mp4/09_Tug_of_War/01_Field_Team_Pulling_Rope.mp4",
     "length": 6.54,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "tug of war",
+      "field"
+    ]
   },
   {
     "id": "09_Tug_of_War/02_Field_MacWomble_Pulling",
     "episode": "Tug of War",
-    "title": "Field MacWomble Pulling",
+    "title": "MacWomble Gains the Upper Hand",
     "description": "Ah, I got them!",
     "thumbnail": "assets/jpg/thumbs/09_Tug_of_War/02_Field_MacWomble_Pulling.jpg",
     "src": "assets/mp4/09_Tug_of_War/02_Field_MacWomble_Pulling.mp4",
     "length": 1.58,
     "wombles": [
       "MacWomble"
+    ],
+    "tags": [
+      "tug of war",
+      "field"
     ]
   },
   {
     "id": "09_Tug_of_War/03_Field_Team_Straining",
     "episode": "Tug of War",
-    "title": "Field Team Straining",
+    "title": "The Team Straining on the Rope",
     "description": "Come on, are we okay?",
     "thumbnail": "assets/jpg/thumbs/09_Tug_of_War/03_Field_Team_Straining.jpg",
     "src": "assets/mp4/09_Tug_of_War/03_Field_Team_Straining.mp4",
     "length": 2.18,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "tug of war",
+      "field"
+    ]
   },
   {
     "id": "09_Tug_of_War/04_Field_MacWomble_Heaving",
     "episode": "Tug of War",
-    "title": "Field MacWomble Heaving",
+    "title": "MacWomble Loses His Footing",
     "description": "Oh, did it make a strong luck? Huh? Oh no. I'm going... Oh!",
     "thumbnail": "assets/jpg/thumbs/09_Tug_of_War/04_Field_MacWomble_Heaving.jpg",
     "src": "assets/mp4/09_Tug_of_War/04_Field_MacWomble_Heaving.mp4",
     "length": 8.98,
     "wombles": [
       "MacWomble"
+    ],
+    "tags": [
+      "weightlifting",
+      "tug of war",
+      "field"
     ]
   },
   {
     "id": "09_Tug_of_War/05_Burrow_Entrance_Madame_Cholet",
     "episode": "Tug of War",
-    "title": "Burrow Entrance Madame Cholet",
+    "title": "Madame Cholet Calls Half-Time for Tea",
     "description": "Oh, half-time! Be-time! Be-time!",
     "thumbnail": "assets/jpg/thumbs/09_Tug_of_War/05_Burrow_Entrance_Madame_Cholet.jpg",
     "src": "assets/mp4/09_Tug_of_War/05_Burrow_Entrance_Madame_Cholet.mp4",
     "length": 4.13,
     "wombles": [
       "Madame Cholet"
+    ],
+    "tags": [
+      "tug of war",
+      "burrow"
     ]
   },
   {
     "id": "09_Tug_of_War/06_Field_Team_Near_Stump",
     "episode": "Tug of War",
-    "title": "Field Team Near Stump",
+    "title": "Tug of War Tactics Near the Stump",
     "description": "See time we can't go and tug in a war and then I'm going, yeah please have a rear, can't get around there. Yes, cop out of that bunker, yes whipper, granny, a reef, not on top of him. It's really the way now go, it's really cool.",
     "thumbnail": "assets/jpg/thumbs/09_Tug_of_War/06_Field_Team_Near_Stump.jpg",
     "src": "assets/mp4/09_Tug_of_War/06_Field_Team_Near_Stump.mp4",
     "length": 13.29,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "tug of war",
+      "field"
+    ]
   },
   {
     "id": "09_Tug_of_War/07_Field_MacWomble_End",
     "episode": "Tug of War",
-    "title": "Field MacWomble End",
+    "title": "MacWomble Singing After the Match",
     "description": "*sings*",
     "thumbnail": "assets/jpg/thumbs/09_Tug_of_War/07_Field_MacWomble_End.jpg",
     "src": "assets/mp4/09_Tug_of_War/07_Field_MacWomble_End.mp4",
     "length": 3.5,
     "wombles": [
       "MacWomble"
+    ],
+    "tags": [
+      "tug of war",
+      "field",
+      "music"
     ]
   },
   {
     "id": "09_Tug_of_War/08_Lawn_Camera_Crew_Arrival",
     "episode": "Tug of War",
-    "title": "Lawn Camera Crew Arrival",
+    "title": "Setting Up Tomsk for Press-Ups",
     "description": "Right, TomSka, would you do some press ups please? And when I say go, start. Right?",
     "thumbnail": "assets/jpg/thumbs/09_Tug_of_War/08_Lawn_Camera_Crew_Arrival.jpg",
     "src": "assets/mp4/09_Tug_of_War/08_Lawn_Camera_Crew_Arrival.mp4",
     "length": 5.17,
     "wombles": [
       "Tomsk"
+    ],
+    "tags": [
+      "tug of war",
+      "filming",
+      "exercise",
+      "lawn"
     ]
   },
   {
     "id": "10_Filming_the_Games/01_Camera_Tobermory_Closeup",
     "episode": "Filming the Games",
-    "title": "Camera Tobermory Closeup",
+    "title": "Tobermory Calls Action Behind the Camera",
     "description": "Yes, good. Oh, go!",
     "thumbnail": "assets/jpg/thumbs/10_Filming_the_Games/01_Camera_Tobermory_Closeup.jpg",
     "src": "assets/mp4/10_Filming_the_Games/01_Camera_Tobermory_Closeup.mp4",
     "length": 2.54,
     "wombles": [
       "Tobermory"
+    ],
+    "tags": [
+      "filming",
+      "closeup"
     ]
   },
   {
     "id": "10_Filming_the_Games/02_Lawn_Womble_Crawling",
     "episode": "Filming the Games",
-    "title": "Lawn Womble Crawling",
+    "title": "Struggling Through the Press-Ups",
     "description": "Hey, one, two, three. Can't stop now. Please, because I'm tired.",
     "thumbnail": "assets/jpg/thumbs/10_Filming_the_Games/02_Lawn_Womble_Crawling.jpg",
     "src": "assets/mp4/10_Filming_the_Games/02_Lawn_Womble_Crawling.mp4",
     "length": 6.78,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "filming",
+      "lawn",
+      "crawling"
+    ]
   },
   {
     "id": "10_Filming_the_Games/03_Camera_Tobermory_Operating",
     "episode": "Filming the Games",
-    "title": "Camera Tobermory Operating",
+    "title": "Tobermory's Camera Malfunctions",
     "description": "I... Sam, tell me, sorry. Camera wasn't working properly. Could you start again, please? Sorry, Tom's...",
     "thumbnail": "assets/jpg/thumbs/10_Filming_the_Games/03_Camera_Tobermory_Operating.jpg",
     "src": "assets/mp4/10_Filming_the_Games/03_Camera_Tobermory_Operating.mp4",
@@ -1078,100 +1546,144 @@
     "wombles": [
       "Tomsk",
       "Tobermory"
+    ],
+    "tags": [
+      "filming"
     ]
   },
   {
     "id": "10_Filming_the_Games/04_Lawn_Wide_Filming_Crew",
     "episode": "Filming the Games",
-    "title": "Lawn Wide Filming Crew",
+    "title": "Wide Shot of the Filming Crew",
     "description": "*mumbling*",
     "thumbnail": "assets/jpg/thumbs/10_Filming_the_Games/04_Lawn_Wide_Filming_Crew.jpg",
     "src": "assets/mp4/10_Filming_the_Games/04_Lawn_Wide_Filming_Crew.mp4",
     "length": 3.77,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "filming",
+      "lawn"
+    ]
   },
   {
     "id": "10_Filming_the_Games/05_Camera_Two_Wombles_Closeup",
     "episode": "Filming the Games",
-    "title": "Camera Two Wombles Closeup",
+    "title": "Asking the Wombles to Smile for the Camera",
     "description": "Could you smile? Who's both? Who's Tomsie? Smile and...",
     "thumbnail": "assets/jpg/thumbs/10_Filming_the_Games/05_Camera_Two_Wombles_Closeup.jpg",
     "src": "assets/mp4/10_Filming_the_Games/05_Camera_Two_Wombles_Closeup.mp4",
     "length": 3.33,
     "wombles": [
       "Tomsk"
+    ],
+    "tags": [
+      "filming",
+      "closeup"
     ]
   },
   {
     "id": "10_Filming_the_Games/06_Lawn_Wide_Filming_End",
     "episode": "Filming the Games",
-    "title": "Lawn Wide Filming End",
+    "title": "Wrapping Up the Filming Session",
     "description": "Press up at the same page. It's a difficult word.",
     "thumbnail": "assets/jpg/thumbs/10_Filming_the_Games/06_Lawn_Wide_Filming_End.jpg",
     "src": "assets/mp4/10_Filming_the_Games/06_Lawn_Wide_Filming_End.mp4",
     "length": 4.89,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "filming",
+      "exercise",
+      "lawn"
+    ]
   },
   {
     "id": "11_Building_a_Bicycle/01_Autumn_Hill_Tomsk_Tricycle",
     "episode": "Building a Bicycle",
-    "title": "Autumn Hill Tomsk Tricycle",
+    "title": "Tomsk Attempts to Ride the Tricycle",
     "description": "Hey, look out. I'm gonna try and ride this bicycle. Hmph. Gonna get on there and it's to the front.",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/01_Autumn_Hill_Tomsk_Tricycle.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/01_Autumn_Hill_Tomsk_Tricycle.mp4",
     "length": 8.6,
     "wombles": [
       "Tomsk"
+    ],
+    "tags": [
+      "tricycle",
+      "bicycle",
+      "hill",
+      "autumn"
     ]
   },
   {
     "id": "11_Building_a_Bicycle/02_Autumn_Woods_Leaves_Path",
     "episode": "Building a Bicycle",
-    "title": "Autumn Woods Leaves Path",
+    "title": "Speeding Down the Leafy Path",
     "description": "Whoa!",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/02_Autumn_Woods_Leaves_Path.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/02_Autumn_Woods_Leaves_Path.mp4",
     "length": 2.1,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "bicycle",
+      "woods",
+      "autumn"
+    ]
   },
   {
     "id": "11_Building_a_Bicycle/03_Autumn_Orinoco_Closeup",
     "episode": "Building a Bicycle",
-    "title": "Autumn Orinoco Closeup",
+    "title": "Orinoco Watching in Doubt",
     "description": "Oh, I don't know.",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/03_Autumn_Orinoco_Closeup.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/03_Autumn_Orinoco_Closeup.mp4",
     "length": 2.76,
     "wombles": [
       "Orinoco"
+    ],
+    "tags": [
+      "bicycle",
+      "autumn",
+      "closeup"
     ]
   },
   {
     "id": "11_Building_a_Bicycle/04_Autumn_Hill_Leaf_Pile_Crash",
     "episode": "Building a Bicycle",
-    "title": "Autumn Hill Leaf Pile Crash",
+    "title": "Crashing into a Pile of Autumn Leaves",
     "description": "Oh my stomach!",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/04_Autumn_Hill_Leaf_Pile_Crash.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/04_Autumn_Hill_Leaf_Pile_Crash.mp4",
     "length": 2.65,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "bicycle",
+      "hill",
+      "autumn",
+      "crash"
+    ]
   },
   {
     "id": "11_Building_a_Bicycle/05_Autumn_Hill_Tobermory_Wheel",
     "episode": "Building a Bicycle",
-    "title": "Autumn Hill Tobermory Wheel",
+    "title": "Finding Orinoco Buried in the Leaves",
     "description": "What a super real super runner. And good heavens. I say what a long rumble. Orenoka did you know you grown your",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/05_Autumn_Hill_Tobermory_Wheel.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/05_Autumn_Hill_Tobermory_Wheel.mp4",
     "length": 12.52,
     "wombles": [
       "Tobermory"
+    ],
+    "tags": [
+      "bicycle",
+      "hill",
+      "autumn",
+      "wheel"
     ]
   },
   {
     "id": "11_Building_a_Bicycle/06_Leaf_Pile_Tobermory_and_Orinoco",
     "episode": "Building a Bicycle",
-    "title": "Leaf Pile Tobermory and Orinoco",
+    "title": "Discussing the Leaf Pile Problem",
     "description": "Who are from there to that nittest as tall as a human being? Where'd my boss say, \"I can't ride, but back with all these leaves.\"",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/06_Leaf_Pile_Tobermory_and_Orinoco.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/06_Leaf_Pile_Tobermory_and_Orinoco.mp4",
@@ -1179,102 +1691,146 @@
     "wombles": [
       "Orinoco",
       "Tobermory"
+    ],
+    "tags": [
+      "bicycle",
+      "autumn"
     ]
   },
   {
     "id": "11_Building_a_Bicycle/07_Leaf_Pile_Tobermory_Thinking",
     "episode": "Building a Bicycle",
-    "title": "Leaf Pile Tobermory Thinking",
+    "title": "Tobermory Plans a Leaf-Collecting Bike",
     "description": "Hmm, here's a bike. Well, you know, it's a tricycle, tricycle, tricycle, and what else would we need? Oh!",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/07_Leaf_Pile_Tobermory_Thinking.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/07_Leaf_Pile_Tobermory_Thinking.mp4",
     "length": 7.7,
     "wombles": [
       "Tobermory"
+    ],
+    "tags": [
+      "tricycle",
+      "bicycle",
+      "autumn",
+      "thinking"
     ]
   },
   {
     "id": "11_Building_a_Bicycle/08_Bicycle_Wheel_In_Leaves_Closeup",
     "episode": "Building a Bicycle",
-    "title": "Bicycle Wheel In Leaves Closeup",
+    "title": "Spotting the Spare Bicycle Wheel",
     "description": "The wheel, of course.",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/08_Bicycle_Wheel_In_Leaves_Closeup.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/08_Bicycle_Wheel_In_Leaves_Closeup.mp4",
     "length": 1.57,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "bicycle",
+      "autumn",
+      "wheel",
+      "closeup"
+    ]
   },
   {
     "id": "11_Building_a_Bicycle/09_Leaf_Pile_Two_Wombles_Talking",
     "episode": "Building a Bicycle",
-    "title": "Leaf Pile Two Wombles Talking",
+    "title": "Examining the Thick Pile of Leaves",
     "description": "It is thick. It's thick. What is it? It's thick. How can they even think it?",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/09_Leaf_Pile_Two_Wombles_Talking.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/09_Leaf_Pile_Two_Wombles_Talking.mp4",
     "length": 4.84,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "bicycle",
+      "autumn"
+    ]
   },
   {
     "id": "11_Building_a_Bicycle/10_Workshop_Bicycle_Plans",
     "episode": "Building a Bicycle",
-    "title": "Workshop Bicycle Plans",
+    "title": "Drawing Up Bicycle Plans in the Workshop",
     "description": "Then we had this weird hair which... Look, Tom's don't make so much noise, please. I'm sorry I got a loud hammer.",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/10_Workshop_Bicycle_Plans.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/10_Workshop_Bicycle_Plans.mp4",
     "length": 8.64,
     "wombles": [
       "Tomsk"
+    ],
+    "tags": [
+      "bicycle",
+      "hammer throw",
+      "workshop"
     ]
   },
   {
     "id": "11_Building_a_Bicycle/11_Workshop_Orinoco_Carrying_Parts",
     "episode": "Building a Bicycle",
-    "title": "Workshop Orinoco Carrying Parts",
+    "title": "Orinoco Brings Wood to the Workshop",
     "description": "oh he got the wood yes I got the wood here yeah good now we've got the wood and we're gonna wheel",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/11_Workshop_Orinoco_Carrying_Parts.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/11_Workshop_Orinoco_Carrying_Parts.mp4",
     "length": 5.74,
     "wombles": [
       "Orinoco"
+    ],
+    "tags": [
+      "bicycle",
+      "workshop",
+      "wheel"
     ]
   },
   {
     "id": "11_Building_a_Bicycle/12_Workshop_Tobermory_Building",
     "episode": "Building a Bicycle",
-    "title": "Workshop Tobermory Building",
+    "title": "Using Knitting Needles as Wheel Spikes",
     "description": "Never mind, these old knitting needles here, they'll do a spice, you see, through there. Oh, got a wiggle on that. Oh, don't do me.",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/12_Workshop_Tobermory_Building.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/12_Workshop_Tobermory_Building.mp4",
     "length": 8.4,
     "wombles": [
       "Tobermory"
+    ],
+    "tags": [
+      "bicycle",
+      "workshop",
+      "knitting needles"
     ]
   },
   {
     "id": "11_Building_a_Bicycle/13_Burrow_Entrance_Autumn_Leaves",
     "episode": "Building a Bicycle",
-    "title": "Burrow Entrance Autumn Leaves",
+    "title": "Autumn Leaves Outside the Burrow",
     "description": "He's now heard. Dear me. Dear me, what is this?",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/13_Burrow_Entrance_Autumn_Leaves.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/13_Burrow_Entrance_Autumn_Leaves.mp4",
     "length": 7.24,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "bicycle",
+      "burrow",
+      "autumn"
+    ]
   },
   {
     "id": "11_Building_a_Bicycle/14_Workshop_Bulgaria_Inspecting",
     "episode": "Building a Bicycle",
-    "title": "Workshop Bulgaria Inspecting",
+    "title": "Great Uncle Bulgaria Inspects the Invention",
     "description": "What is that, dear boy?",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/14_Workshop_Bulgaria_Inspecting.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/14_Workshop_Bulgaria_Inspecting.mp4",
     "length": 4.42,
     "wombles": [
       "Great Uncle Bulgaria"
+    ],
+    "tags": [
+      "bicycle",
+      "workshop"
     ]
   },
   {
     "id": "11_Building_a_Bicycle/15_Autumn_Woods_Orinoco_Basket",
     "episode": "Building a Bicycle",
-    "title": "Autumn Woods Orinoco Basket",
+    "title": "Testing the Leaf-Picker Contraption",
     "description": "There's a leaf picker up out of grapes Uncle Bob goes she picks up leaves like that is the leaf pick them up off the barrel keep pedaling",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/15_Autumn_Woods_Orinoco_Basket.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/15_Autumn_Woods_Orinoco_Basket.mp4",
@@ -1282,50 +1838,76 @@
     "wombles": [
       "Great Uncle Bulgaria",
       "Orinoco"
+    ],
+    "tags": [
+      "bicycle",
+      "woods",
+      "autumn",
+      "basket"
     ]
   },
   {
     "id": "11_Building_a_Bicycle/16_Autumn_Tree_Trunk_Leaves",
     "episode": "Building a Bicycle",
-    "title": "Autumn Tree Trunk Leaves",
+    "title": "Picking Up Leaves on the Spiked Wheel",
     "description": "Tom set it, keep going round, let's go. All these spikes, you see, they stick in the leaves and come up and I get hold of them and I'm",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/16_Autumn_Tree_Trunk_Leaves.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/16_Autumn_Tree_Trunk_Leaves.mp4",
     "length": 8.46,
     "wombles": [
       "Tomsk"
+    ],
+    "tags": [
+      "bicycle",
+      "woods",
+      "autumn"
     ]
   },
   {
     "id": "11_Building_a_Bicycle/17_Bicycle_Wheel_Rolling_Closeup",
     "episode": "Building a Bicycle",
-    "title": "Bicycle Wheel Rolling Closeup",
+    "title": "Counting Thousands of Collected Leaves",
     "description": "We'll count them a month, chief. Well, I don't count them all because there's thousands of millions and trillions in zillion.",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/17_Bicycle_Wheel_Rolling_Closeup.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/17_Bicycle_Wheel_Rolling_Closeup.mp4",
     "length": 5.29,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "bicycle",
+      "wheel",
+      "closeup"
+    ]
   },
   {
     "id": "11_Building_a_Bicycle/18_Autumn_Path_Orinoco_Walking",
     "episode": "Building a Bicycle",
-    "title": "Autumn Path Orinoco Walking",
+    "title": "Orinoco Walking Along the Autumn Path",
     "description": "How are we doing over here? Oh fine. I've got one tip. I love these.",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/18_Autumn_Path_Orinoco_Walking.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/18_Autumn_Path_Orinoco_Walking.mp4",
     "length": 5.58,
     "wombles": [
       "Orinoco"
+    ],
+    "tags": [
+      "bicycle",
+      "autumn",
+      "walking"
     ]
   },
   {
     "id": "11_Building_a_Bicycle/19_Autumn_Woods_Tandem_Ride",
     "episode": "Building a Bicycle",
-    "title": "Autumn Woods Tandem Ride",
+    "title": "Riding the Tandem Through the Autumn Woods",
     "description": "I think we'll go back over that bit, please talk? Yeah, right, we'll go back over that bit on that.",
     "thumbnail": "assets/jpg/thumbs/11_Building_a_Bicycle/19_Autumn_Woods_Tandem_Ride.jpg",
     "src": "assets/mp4/11_Building_a_Bicycle/19_Autumn_Woods_Tandem_Ride.mp4",
     "length": 7.75,
-    "wombles": []
+    "wombles": [],
+    "tags": [
+      "bicycle",
+      "woods",
+      "autumn"
+    ]
   }
 ]

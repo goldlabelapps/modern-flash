@@ -41,13 +41,13 @@ export default function App() {
     return <ExamplesPage onNavigate={navigate} />;
   }
 
-  // Route-based movie slug or default to 3D Town
+  // Route-based movie slug or default to Womblator
   const pathSlug = currentPath.replace(/^\/+|\/+$/g, '');
   const movieFromRoute =
     pathSlug && pathSlug !== 'examples' && pathSlug !== 'sounds' && pathSlug !== 'soundboard'
       ? pathSlug
-      : '3d-town';
+      : 'womblator';
 
-  // Default studio view with 3D Town
+  // Default studio view with Womblator
   return <LandingPage onNavigate={navigate} movie={movieFromRoute} />;
 }

@@ -1,8 +1,51 @@
-import { useEffect, useRef, useState, type FC } from 'react';
+/// <reference types="vite/client" />
+import { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import { gsap } from 'gsap';
-import { HomeBtn } from '../../components/HomeBtn';
 import { prefersReducedMotion } from '../../themes/apple/sproing';
-import type { WomblatorMode, WomblatorProps } from './types';
+import clipsData from './assets/json/clips.json';
+import { ClipCard } from './ClipCard';
+import { ClipFinder } from './ClipFinder';
+import { ClipListCard } from './ClipListCard';
+import { IconButton } from './IconButton';
+import { RetroTV } from './RetroTV';
+import type {
+  WomblatorClip,
+  WomblatorMode,
+  WomblatorProps,
+  WomblatorStageMode,
+} from './types';
+
+const ALL_CLIPS = clipsData as WomblatorClip[];
+
+const ALL_WOMBLES = Array.from(
+  new Set(ALL_CLIPS.flatMap((c) => c.wombles)),
+).sort();
+
+const VIDEO_MODULES = import.meta.glob<string>('./assets/mp4/**/*.mp4', {
+  eager: true,
+  import: 'default',
+});
+
+function resolveVideoUrl(srcPath: string): string {
+  const normalized = srcPath.startsWith('./') ? srcPath : `./${srcPath}`;
+  return VIDEO_MODULES[normalized] ?? srcPath;
+}
+
+function filterClips(womble: string): WomblatorClip[] {
+  if (!womble) return ALL_CLIPS;
+  return ALL_CLIPS.filter((c) => c.wombles.includes(womble));
+}
+
+function pickRandomClip(
+  pool: WomblatorClip[] = ALL_CLIPS,
+  excludeId?: string,
+): WomblatorClip {
+  const source = pool.length > 0 ? pool : ALL_CLIPS;
+  if (source.length <= 1) return source[0];
+  const filtered = excludeId ? source.filter((c) => c.id !== excludeId) : source;
+  const finalPool = filtered.length > 0 ? filtered : source;
+  return finalPool[Math.floor(Math.random() * finalPool.length)];
+}
 
 function resolveHostMode(): WomblatorMode {
   if (typeof document !== 'undefined') {
@@ -46,12 +89,19 @@ export const Womblator: FC<WomblatorProps> = ({
   };
 
   const [currentMode, setCurrentMode] = useState<WomblatorMode>(initialMode);
+  const [stageMode, setStageMode] = useState<WomblatorStageMode>('notplaying');
+  const [selectedWomble, setSelectedWomble] = useState('');
+  const [clip, setClip] = useState<WomblatorClip>(() => pickRandomClip());
+  const [hasStarted, setHasStarted] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
-  const outerRingRef = useRef<SVGCircleElement>(null);
-  const innerRingRef = useRef<SVGCircleElement>(null);
-  const coreRef = useRef<SVGGElement>(null);
-  const titleRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
+
+  const filteredClips = useMemo(
+    () => filterClips(selectedWomble),
+    [selectedWomble],
+  );
 
   useEffect(() => {
     if (propMode) {
@@ -101,20 +151,16 @@ export const Womblator: FC<WomblatorProps> = ({
   }, [propMode, propTheme]);
 
   useEffect(() => {
-    const outerRing = outerRingRef.current;
-    const innerRing = innerRingRef.current;
-    const core = coreRef.current;
-    const title = titleRef.current;
+    const card = cardRef.current;
 
-    if (!outerRing || !innerRing || !core || !title) return;
+    if (!card) return;
 
     timelineRef.current?.kill();
 
     if (prefersReducedMotion()) {
-      gsap.set([outerRing, innerRing, core, title], {
+      gsap.set(card, {
         opacity: 1,
         scale: 1,
-        rotation: 0,
         y: 0,
       });
       return;
@@ -122,88 +168,24 @@ export const Womblator: FC<WomblatorProps> = ({
 
     const tl = gsap.timeline({
       paused: !autoPlay,
-      repeat: loop ? -1 : 0,
       onComplete: () => onComplete?.(),
-      onRepeat: () => onComplete?.(),
     });
     tl.timeScale(speed);
 
-    gsap.set(outerRing, {
+    gsap.set(card, {
       transformOrigin: '50% 50%',
-      scale: 0.72,
+      scale: 0.9,
       opacity: 0,
-      rotation: 0,
-    });
-    gsap.set(innerRing, {
-      transformOrigin: '50% 50%',
-      scale: 0.6,
-      opacity: 0,
-      rotation: 0,
-    });
-    gsap.set(core, {
-      transformOrigin: '50% 50%',
-      scale: 0.5,
-      opacity: 0,
-    });
-    gsap.set(title, {
-      opacity: 0,
-      y: 16,
+      y: 12,
     });
 
-    tl.to(outerRing, {
+    tl.to(card, {
       opacity: 1,
       scale: 1,
-      duration: 0.65,
-      ease: 'elastic.out(1, 0.65)',
-    })
-      .to(
-        innerRing,
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 0.6,
-          ease: 'elastic.out(1, 0.7)',
-        },
-        '-=0.45',
-      )
-      .to(
-        core,
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 0.55,
-          ease: 'back.out(1.7)',
-        },
-        '-=0.4',
-      )
-      .to(
-        title,
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.45,
-          ease: 'power2.out',
-        },
-        '-=0.35',
-      )
-      .to(
-        outerRing,
-        {
-          rotation: 360,
-          duration: 4,
-          ease: 'none',
-        },
-        '+=0.1',
-      )
-      .to(
-        innerRing,
-        {
-          rotation: -360,
-          duration: 4,
-          ease: 'none',
-        },
-        '<',
-      );
+      y: 0,
+      duration: 0.55,
+      ease: 'back.out(1.4)',
+    });
 
     timelineRef.current = tl;
 
@@ -216,14 +198,100 @@ export const Womblator: FC<WomblatorProps> = ({
   const isDark = currentMode === 'dark';
   const bg = isDark ? '#050814' : '#f8fafc';
   const fg = isDark ? '#f8fafc' : '#0f172a';
-  const muted = isDark ? '#94a3b8' : '#475569';
-  const accent = '#15868F';
-  const accentSecondary = '#f59e0b';
+  const videoUrl = resolveVideoUrl(clip.src);
+  const isPlaying = stageMode === 'playing';
+  const showTV = stageMode === 'playing' || stageMode === 'waiting';
+
+  const resetPlayback = () => {
+    const video = videoRef.current;
+    if (video) {
+      video.pause();
+      video.currentTime = 0;
+    }
+    setStageMode('notplaying');
+    setHasStarted(false);
+  };
+
+  const handleWombleChange = (nextWomble: string) => {
+    resetPlayback();
+    setSelectedWomble(nextWomble);
+    setClip(pickRandomClip(filterClips(nextWomble)));
+  };
+
+  const handleClearFilters = () => {
+    resetPlayback();
+    setSelectedWomble('');
+    setClip(pickRandomClip(ALL_CLIPS));
+  };
+
+  const handleSelectListClip = (nextClip: WomblatorClip) => {
+    resetPlayback();
+    setClip(nextClip);
+    cardRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'center',
+    });
+  };
+
+  const handleCardPlay = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    setHasStarted(true);
+    video.currentTime = 0;
+    void video.play();
+  };
+
+  const handleToggleVideo = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (!hasStarted) {
+      setHasStarted(true);
+      video.currentTime = 0;
+      void video.play();
+      return;
+    }
+    if (video.paused || video.ended) {
+      if (video.ended) {
+        video.currentTime = 0;
+      }
+      void video.play();
+    } else {
+      video.pause();
+    }
+  };
+
+  const handlePlayAgain = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    setHasStarted(true);
+    video.currentTime = 0;
+    void video.play();
+  };
+
+  const handleStepClip = (direction: -1 | 1) => {
+    const pool = filteredClips.length > 0 ? filteredClips : ALL_CLIPS;
+    const currentIndex = pool.findIndex((c) => c.id === clip.id);
+    const baseIndex = currentIndex >= 0 ? currentIndex : 0;
+    const nextIndex = (baseIndex + direction + pool.length) % pool.length;
+    const nextClip = pool[nextIndex];
+    setClip(nextClip);
+    const video = videoRef.current;
+    if (!video) return;
+    setHasStarted(true);
+    video.src = resolveVideoUrl(nextClip.src);
+    video.currentTime = 0;
+    void video.play();
+  };
+
+  const handleHome = () => {
+    resetPlayback();
+  };
 
   return (
     <div
       ref={stageRef}
       data-testid="womblator-movie-clip"
+      data-stage-mode={stageMode}
       className={className}
       style={{
         position: 'relative',
@@ -231,101 +299,132 @@ export const Womblator: FC<WomblatorProps> = ({
         height,
         background: bg,
         color: fg,
-        overflow: 'hidden',
+        overflowX: 'hidden',
+        overflowY: stageMode === 'notplaying' ? 'auto' : 'hidden',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: stageMode === 'notplaying' ? 'flex-start' : 'center',
+        padding: stageMode === 'notplaying' ? '24px 16px 32px' : 0,
+        boxSizing: 'border-box',
+        gap: 14,
         userSelect: 'none',
         ...style,
       }}
     >
-      <HomeBtn />
+      {stageMode === 'notplaying' && (
+        <>
+          <div ref={cardRef}>
+            <ClipCard clip={clip} mode={currentMode} onClick={handleCardPlay} />
+          </div>
 
-      <svg
-        viewBox="0 0 400 400"
-        width={260}
-        height={260}
-        aria-label="Womblator emblem"
-        style={{ display: 'block', overflow: 'visible' }}
-      >
-        <circle
-          ref={outerRingRef}
-          cx="200"
-          cy="200"
-          r="148"
-          fill="none"
-          stroke={accent}
-          strokeWidth="6"
-          strokeDasharray="24 14"
-          strokeLinecap="round"
-        />
-        <circle
-          ref={innerRingRef}
-          cx="200"
-          cy="200"
-          r="108"
-          fill="none"
-          stroke={accentSecondary}
-          strokeWidth="4"
-          strokeDasharray="12 12"
-          strokeLinecap="round"
-        />
-        <g ref={coreRef}>
-          <circle
-            cx="200"
-            cy="200"
-            r="64"
-            fill={accent}
-            stroke={isDark ? '#e2e8f0' : '#0f172a'}
-            strokeWidth="4"
+          <ClipFinder
+            wombles={ALL_WOMBLES}
+            selectedWomble={selectedWomble}
+            matchCount={filteredClips.length}
+            mode={currentMode}
+            onWombleChange={handleWombleChange}
+            onClear={handleClearFilters}
           />
-          <text
-            x="200"
-            y="218"
-            textAnchor="middle"
-            fill="#ffffff"
-            fontSize="56"
-            fontWeight="800"
-            fontFamily="system-ui, -apple-system, sans-serif"
-          >
-            W
-          </text>
-        </g>
-      </svg>
 
-      <div
-        ref={titleRef}
-        style={{
-          marginTop: 20,
-          textAlign: 'center',
-          fontFamily: 'system-ui, -apple-system, sans-serif',
-        }}
-      >
-        <h1
-          style={{
-            margin: 0,
-            fontSize: 42,
-            fontWeight: 800,
-            letterSpacing: '-0.03em',
-            lineHeight: 1.1,
-          }}
-        >
-          Womblator
-        </h1>
-        <p
-          style={{
-            margin: '8px 0 0',
-            fontSize: 14,
-            fontWeight: 600,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
-            color: muted,
-          }}
-        >
-          Modern Flash Stage Ready
-        </p>
+          {filteredClips.length > 0 && (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+                gap: 10,
+                width: 'min(800px, 92vw)',
+              }}
+            >
+              {filteredClips.map((item) => (
+                <ClipListCard
+                  key={item.id}
+                  clip={item}
+                  mode={currentMode}
+                  selected={item.id === clip.id}
+                  onSelect={handleSelectListClip}
+                />
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      <div style={{ display: showTV ? 'block' : 'none', width: 'min(800px, 92vw)' }}>
+        <RetroTV
+          videoRef={videoRef}
+          videoUrl={videoUrl}
+          title={clip.title}
+          hasStarted={hasStarted}
+          isPlaying={isPlaying}
+          mode={currentMode}
+          onTogglePlay={handleToggleVideo}
+          onPlayStateChange={(playing) =>
+            setStageMode(playing ? 'playing' : 'notplaying')
+          }
+          onEnded={() => setStageMode('waiting')}
+        />
       </div>
+
+      {showTV && (
+        <div
+          aria-hidden={stageMode !== 'waiting'}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 12,
+            width: 'min(800px, 92vw)',
+            visibility: stageMode === 'waiting' ? 'visible' : 'hidden',
+            pointerEvents: stageMode === 'waiting' ? 'auto' : 'none',
+          }}
+        >
+          <IconButton
+            label="Previous clip"
+            mode={currentMode}
+            onClick={() => handleStepClip(-1)}
+            icon={
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polygon points="19 20 9 12 19 4 19 20" />
+                <line x1="5" y1="19" x2="5" y2="5" />
+              </svg>
+            }
+          />
+          <IconButton
+            label="Home"
+            mode={currentMode}
+            onClick={handleHome}
+            icon={
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 10.5 12 3l9 7.5" />
+                <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+              </svg>
+            }
+          />
+          <IconButton
+            label="Play again"
+            mode={currentMode}
+            onClick={handlePlayAgain}
+            icon={
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+            }
+          />
+          <IconButton
+            label="Next clip"
+            mode={currentMode}
+            onClick={() => handleStepClip(1)}
+            icon={
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polygon points="5 4 15 12 5 20 5 4" />
+                <line x1="19" y1="5" x2="19" y2="19" />
+              </svg>
+            }
+          />
+        </div>
+      )}
     </div>
   );
 };
