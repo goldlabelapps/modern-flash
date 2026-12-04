@@ -34,6 +34,7 @@ export function useSound(): UseSoundReturn {
   // Listen to audio context unlock or state change if needed
   useEffect(() => {
     setMutedState(isAudioMuted());
+    return soundManager.subscribeMuteChange(setMutedState);
   }, []);
 
   const handleToggleMuted = useCallback(() => {

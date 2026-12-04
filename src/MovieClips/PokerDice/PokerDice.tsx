@@ -120,6 +120,7 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
       autoSpinSpeed,
       interactive = true,
       showControls = true,
+      shareRightOffset,
       onRollComplete,
       onFaceChange,
       onHomeFocusChange,
@@ -632,16 +633,16 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
         {/* Fullscreen Green Felt Background across the entire movie right to top and bottom */}
         {stageMode !== 'showcase' && <PokerFeltBackground />}
 
-        {/* Share Button: Top-left */}
+        {/* Share Button: Bottom-right (left of sound toggle when hosted in GameMenu) */}
         {stageMode !== 'showcase' && (
           <div
             style={{
               position: 'absolute',
-              top: 'clamp(12px, 2vh, 20px)',
-              left: 'clamp(12px, 2vw, 24px)',
+              bottom: 'clamp(12px, 2vh, 20px)',
+              right: shareRightOffset ?? 'clamp(12px, 2vw, 24px)',
               zIndex: 36,
               display: 'flex',
-              justifyContent: 'flex-start',
+              justifyContent: 'flex-end',
             }}
           >
             <ShareBtn

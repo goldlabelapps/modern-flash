@@ -10,4 +10,6 @@ export * from './PuffsMovieClip';
 export * from './Moonscape';
 export * from './ComedySignpost';
 export * from './LandingPad';
+export * from './LandingPadFireworks';
 export * from './types';
+export * from './avatars';

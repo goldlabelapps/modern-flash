@@ -30,6 +30,8 @@ export interface ShareBtnProps {
   description?: string;
   /** Share preview image passed to built-in ShareDialog. */
   image?: string;
+  /** Icon colour tone on rest state ('light' for dark backdrops, 'dark' for light backdrops). Default: 'light'. */
+  tone?: 'light' | 'dark';
 }
 
 export function ShareIcon({ size = 20 }: { size?: number }) {
@@ -77,6 +79,7 @@ export const ShareBtn = forwardRef<HTMLButtonElement, ShareBtnProps>(function Sh
     title,
     description,
     image,
+    tone = 'light',
   },
   ref
 ) {
@@ -87,6 +90,8 @@ export const ShareBtn = forwardRef<HTMLButtonElement, ShareBtnProps>(function Sh
 
   const currentSize = SIZE_MAP[size] ?? SIZE_MAP.md;
   const isHighlighted = isHovered || isActive;
+  const restColor = tone === 'dark' ? '#0F172A' : '#FFFFFF';
+  const focusOutlineColor = tone === 'dark' ? '#0F172A' : '#FFFFFF';
 
   const baseStyle: CSSProperties = {
     display: 'inline-flex',
@@ -98,18 +103,18 @@ export const ShareBtn = forwardRef<HTMLButtonElement, ShareBtnProps>(function Sh
     minHeight: currentSize.dimension,
     padding: 0,
     borderRadius: '9999px',
-    border: isHighlighted ? '1px solid rgba(0, 0, 0, 0.16)' : '1px solid transparent',
-    backgroundColor: isHighlighted ? '#FFFFFF' : '#000000',
-    color: isHighlighted ? '#000000' : '#FFFFFF',
+    border: isHighlighted ? '1px solid rgba(255, 255, 255, 0.18)' : '1px solid transparent',
+    backgroundColor: isHighlighted ? '#000000' : 'transparent',
+    color: isHighlighted ? '#FFFFFF' : restColor,
     boxShadow: isHighlighted
-      ? '0 4px 18px rgba(255, 255, 255, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.8)'
+      ? '0 4px 16px rgba(0, 0, 0, 0.45)'
       : 'none',
     transform: isActive ? 'scale(0.97)' : isHighlighted ? 'scale(1.02)' : 'scale(1)',
     transition:
       'background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease',
     cursor: disabled ? 'not-allowed' : 'pointer',
     opacity: disabled ? 0.4 : 1,
-    outline: isFocused ? '2px solid #FFFFFF' : 'none',
+    outline: isFocused ? `2px solid ${focusOutlineColor}` : 'none',
     outlineOffset: '2px',
     userSelect: 'none',
     WebkitTapHighlightColor: 'transparent',

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, type CSSProperties } from 'react';
 import { gsap } from 'gsap';
 import { CogsMovieClip } from './CogsMovieClip';
 import { ClocksMovieClip } from './ClocksMovieClip';
@@ -43,6 +43,10 @@ export interface TimemachineVehicleProps {
   isZoomingRight?: boolean;
   /** Grounded landing state: sits firmly on lunar surface, settling hover bob. */
   isLanded?: boolean;
+  /** Optional square avatar image URL (jpg, png, webp, gif, svg). Replaces pilot and controls when set. */
+  avatar?: string | null;
+  /** Optional click handler triggered when the time machine vehicle is clicked. */
+  onVehicleClick?: () => void;
 }
 
 /**
@@ -74,7 +78,11 @@ export function TimemachineVehicle({
   isZoomingLeft = false,
   isZoomingRight = false,
   isLanded = false,
+  avatar = null,
+  onVehicleClick,
 }: TimemachineVehicleProps) {
+  const clipId = useId();
+  const avatarClipId = `tm-avatar-clip-${clipId.replace(/:/g, '')}`;
   const resolved = resolveTimemachineColors({
     theme,
     mode,
@@ -174,19 +182,45 @@ export function TimemachineVehicle({
       />
 
       {/* 2. Main Time Machine Vehicle */}
-      <g id="timemachine" data-testid="timemachine-assembly" transform="translate(-57, 0)">
+      <g
+        id="timemachine"
+        data-testid="timemachine-assembly"
+        transform="translate(-57, 0)"
+        onClick={
+          onVehicleClick
+            ? (e) => {
+                e.stopPropagation();
+                onVehicleClick();
+              }
+            : undefined
+        }
+        onPointerDown={
+          onVehicleClick
+            ? (e) => {
+                e.stopPropagation();
+              }
+            : undefined
+        }
+        style={
+          onVehicleClick
+            ? { pointerEvents: 'auto', cursor: 'pointer' }
+            : undefined
+        }
+      >
         <g
           id="TimeMachine"
           data-testid="timemachine-core"
           transform="translate(315.982, 148.8539) rotate(-20) translate(-315.982, -148.8539)translate(222.1676, 25)"
         >
-          {/* Pilot Figure with micro-sway */}
-          <g
-            ref={pilotRef}
-            id="man"
-            data-testid="pilot-figure"
-            transform="translate(89.191, 95)"
-          >
+          {!avatar && (
+            <>
+              {/* Pilot Figure with micro-sway */}
+              <g
+                ref={pilotRef}
+                id="man"
+                data-testid="pilot-figure"
+                transform="translate(89.191, 95)"
+              >
         <path id="Fill-128" fill={resolved.primary} d="M28.2365799,8.31905073 C28.4157384,3.54981884 32.3953423,-0.171702898 37.1296988,0.00611594264 C41.8640552,0.184318841 45.5577681,4.19465217 45.3786097,8.96388406 C45.2032631,13.7331159 41.2236592,17.4550217 36.4893027,17.2768188 C31.7549463,17.0986159 28.0612334,13.0882826 28.2365799,8.31905073" fillRule="nonzero" />
         <path id="Fill-129" fill={resolved.secondary} d="M43.1295998,11.4437464 C39.0966295,12.6093623 33.9620255,9.95628986 33.9620255,9.95628986 C37.4918275,17.728471 43.1295998,11.4437464 43.1295998,11.4437464" fillRule="nonzero" />
         <path id="Fill-3" fill={resolved.primary} d="M44.8945007,18.6886159 L69.9309364,12.3362971 C70.8915304,12.0931884 70.7733621,9.93631884 70.1787087,8.28218116 L75.7631146,6.86577536 C76.3692037,6.71176812 76.7389562,6.09074638 76.5864809,5.47894203 C76.4301938,4.86713768 75.8164809,4.49575362 75.2065799,4.65014493 L65.4062334,7.13730435 L65.3109364,7.17225362 L45.5882631,12.1749928 C44.3532136,15.3131304 41.5209859,17.6339928 38.0293027,18.0879493 C37.5108869,18.1551594 36.9810354,18.178971 36.4549958,18.1593841 C33.9315304,18.0645217 31.5986592,16.9853188 29.8795007,15.1203333 C29.357273,14.5530797 28.9112829,13.9335942 28.5453423,13.2749348 L27.8630156,13.1896739 C27.5466295,13.1128623 27.207372,13.0848261 26.8643027,13.1190072 C24.8401938,13.316029 22.52257,14.6064638 20.3955403,16.1688116 C18.5010354,17.562942 16.7513819,19.1736812 15.4934611,20.418029 C10.6409364,18.5979783 4.99172846,17.1086014 2.18237203,18.6344638 C1.05786708,19.2458841 0.303114603,20.2605652 0.0591542073,21.4922391 C-0.268667575,23.1559783 0.798659158,24.7747826 2.45301559,25.1077609 C3.56989678,25.3320507 4.66390668,24.9122754 5.36148094,24.101913 C7.09588688,24.141087 11.3308869,25.3224493 15.1237087,26.864058 C15.4934611,27.0146087 15.8784611,27.0879638 16.2634611,27.0879638 C17.0906394,27.0879638 17.8987582,26.7496087 18.4857879,26.1193696 C19.4578176,25.0762681 20.59757,23.9836232 21.7449463,22.9808478 C22.4348968,22.3744203 23.1286592,21.8044783 23.7919265,21.2979058 L21.2608374,41.8231159 C21.2303423,42.0742899 21.2379661,42.3212391 21.2646493,42.5616594 C21.2760849,43.1196957 21.3790057,43.685413 21.6000948,44.2342319 L25.0041047,52.7799058 L41.7916295,43.8290507 L44.8945007,18.6886159" fillRule="nonzero" />
@@ -228,6 +262,8 @@ export function TimemachineVehicle({
         <path id="Fill-9" d="M2.45333333,4.78090502 L0,6.73241958 C6.93333333,14.2650992 18.8419048,21.5789244 32.0952381,27.2570215 L31.2152381,21.4410992 L2.45333333,4.78090502" fill={resolved.primary} />
         <path id="Fill-10" d="M48.4228571,33.2016817 C72.6628571,40.5287594 97.0552381,41.3678273 101.615238,28.9768079 C102.350476,26.9745555 102.96381,24.9567788 103.459048,22.9321866 L67.4057143,23.1449827 L48.4228571,33.2016817" fill={resolved.primary} />
           </g>
+            </>
+          )}
 
           {/* Main Chassis Frame, Dish, Antenna, Struts */}
           <g
@@ -242,6 +278,44 @@ export function TimemachineVehicle({
         <path id="Fill-11" fill={resolved.primary} d="M82.3332904,194.289578 L82.3332904,194.289578 C80.5600653,193.641578 79.6410389,191.662531 80.2893148,189.891864 L94.4369821,151.252245 C95.085258,149.481197 97.064406,148.56234 98.8376312,149.21034 C100.610856,149.857959 101.529883,151.836626 100.881607,153.607673 L86.7377529,192.246911 C86.089477,194.01834 84.1065156,194.937197 82.3332904,194.289578" fillRule="nonzero" />
         <path id="Fill-12" fill={resolved.primary} d="M1.90894965,164.934911 L1.90894965,164.934911 C4.02156629,166.529578 7.05702268,166.107483 8.65101862,163.996626 L40.8627022,121.408054 C42.4605115,119.296816 42.0372255,116.264435 39.9246089,114.669388 C37.8119922,113.07434 34.7765359,113.496054 33.1787265,115.607292 L0.96704296,158.195864 C-0.626952983,160.307102 -0.207480367,163.339483 1.90894965,164.934911" fillRule="nonzero" />
         <polyline id="Fill-13" fill={resolved.primary} points="35.4324385 121.479292 59.8228645 118.415673 59.159335 113.14215 34.7689091 116.205769 35.4324385 121.479292" fillRule="nonzero" />
+        {onVehicleClick && (
+          <circle
+            cx="117.0904"
+            cy="99.3609"
+            r="70.5"
+            fill="transparent"
+            data-testid="timemachine-avatar-hit-target"
+          />
+        )}
+        {avatar && (
+          <g data-testid="timemachine-avatar-layer">
+            <defs>
+              <clipPath id={avatarClipId}>
+                <circle cx="117.0904" cy="99.3609" r="59.5" />
+              </clipPath>
+            </defs>
+            <circle
+              cx="117.0904"
+              cy="99.3609"
+              r="59.5"
+              fill={resolved.secondary}
+            />
+            <g
+              clipPath={`url(#${avatarClipId})`}
+              transform="rotate(20 117.0904 99.3609)"
+            >
+              <image
+                href={avatar}
+                x={117.0904 - 59.5}
+                y={99.3609 - 59.5}
+                width={119}
+                height={119}
+                preserveAspectRatio="xMidYMid slice"
+                data-testid="timemachine-avatar"
+              />
+            </g>
+          </g>
+        )}
         <path id="Fill-20" fill={resolved.primary} d="M61.6075298,79.0876734 C72.7960085,48.5246258 106.788544,32.75434 137.383351,43.9326258 C167.978159,55.1112924 183.765583,89.0705305 172.57329,119.633959 C161.384812,150.196626 50.4152377,109.651102 61.6075298,79.0876734 Z M141.314954,33.1996734 C104.736942,19.835102 64.2387671,38.6225305 50.861404,75.16234 C37.4840409,111.70215 56.2878543,152.157388 92.8658665,165.521959 C129.443879,178.886531 169.942053,160.099483 183.319416,123.559673 C196.696779,87.0198639 177.889152,46.5642448 141.314954,33.1996734 L141.314954,33.1996734 Z" fillRule="nonzero" />
         <path id="Fill-16" fill={resolved.primary} d="M162.742378,223.700626 L162.742378,223.700626 C160.095887,223.557388 158.048098,221.27815 158.193006,218.636245 L161.087368,165.336435 C161.232276,162.69415 163.512682,160.649578 166.159173,160.793197 C168.80185,160.936435 170.849639,163.215292 170.704731,165.857578 L167.81037,219.157388 C167.665461,221.799673 165.385055,223.844245 162.742378,223.700626" fillRule="nonzero" />
         <polyline id="Fill-17" fill={resolved.primary} points="165.194386 168.891483 148.537509 150.829388 152.450045 147.227864 169.106921 165.289959 165.194386 168.891483" fillRule="nonzero" />

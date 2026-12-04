@@ -41,13 +41,13 @@ export default function App() {
     return <ExamplesPage onNavigate={navigate} />;
   }
 
-  // Route-based movie slug or default to Typewriter
+  // Route-based movie slug or default to 3D Town
   const pathSlug = currentPath.replace(/^\/+|\/+$/g, '');
   const movieFromRoute =
     pathSlug && pathSlug !== 'examples' && pathSlug !== 'sounds' && pathSlug !== 'soundboard'
       ? pathSlug
-      : 'typewriter';
+      : '3d-town';
 
-  // Default studio view with Typewriter
+  // Default studio view with 3D Town
   return <LandingPage onNavigate={navigate} movie={movieFromRoute} />;
 }

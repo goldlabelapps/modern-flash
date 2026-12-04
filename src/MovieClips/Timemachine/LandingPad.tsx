@@ -1,4 +1,5 @@
 import { useId, type CSSProperties } from 'react';
+import { LandingPadFireworks } from './LandingPadFireworks';
 
 export interface LandingPadProps {
   /** Horizontal world position across lunar stage (e.g. '250%' for Screen 3) */
@@ -11,6 +12,8 @@ export interface LandingPadProps {
   isWon?: boolean;
   /** Pad identifier stencilled onto the deck (default: "01") */
   padNumber?: string;
+  /** Visible nameplate label (defaults to "PAD 1" / "PAD 2" from padNumber) */
+  label?: string;
   className?: string;
   style?: CSSProperties;
 }
@@ -32,11 +35,14 @@ export function LandingPad({
   parallaxFactor = 0.8,
   isWon = false,
   padNumber = '01',
+  label,
   className = '',
   style,
 }: LandingPadProps) {
   const gradientId = useId();
   const parallaxPixelOffset = scrollOffset * parallaxFactor;
+  const resolvedLabel =
+    label ?? `PAD ${Number.isNaN(Number(padNumber)) ? padNumber : Number(padNumber)}`;
 
   const beaconColor = isWon ? '#10B981' : '#F59E0B';
   const beaconGlow = isWon ? '#34D399' : '#FDE047';
@@ -62,6 +68,7 @@ export function LandingPad({
         ...style,
       }}
     >
+      <LandingPadFireworks active={isWon} />
       <svg
         viewBox="0 0 340 90"
         style={{
@@ -284,6 +291,34 @@ export function LandingPad({
           />
           <circle cx="320" cy="12" r="4.5" fill={beaconColor} stroke="#000000" strokeWidth="1.5" />
           <circle cx="318.5" cy="10.5" r="1.5" fill="#FFFFFF" />
+        </g>
+
+        {/* 7. Visible Pad Nameplate Label */}
+        <g id="pad-label-plate" data-testid={`landing-pad-label-${padNumber}`}>
+          <rect
+            x="126"
+            y="53"
+            width="88"
+            height="22"
+            rx="5"
+            fill="#04070E"
+            stroke={isWon ? '#22C55E' : '#4ADE80'}
+            strokeWidth="2"
+          />
+          <text
+            x="170"
+            y="68"
+            textAnchor="middle"
+            fill="#FFFFFF"
+            style={{
+              fontFamily: '"Arial Black", "Impact", system-ui, sans-serif',
+              fontSize: '12px',
+              fontWeight: 900,
+              letterSpacing: '0.12em',
+            }}
+          >
+            {resolvedLabel}
+          </text>
         </g>
       </svg>
     </div>

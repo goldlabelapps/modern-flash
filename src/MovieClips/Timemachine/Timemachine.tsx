@@ -4,6 +4,8 @@ import {
   useRef,
   useCallback,
   type CSSProperties,
+  type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
   type RefObject,
 } from 'react';
@@ -13,12 +15,12 @@ import { Moonscape } from './Moonscape';
 import { ComedySignpost } from './ComedySignpost';
 import { LandingPad } from './LandingPad';
 import { CrashExplosion, CRASH_SPARK_VECTORS } from './CrashExplosion';
-import { ConfettiBurst } from '../PokerDice/ConfettiBurst';
 import { TimemachineControls, type ControlState } from './TimemachineControls';
 import { ShareBtn } from '../../components/ShareBtn';
-import { playSound, preloadSound } from '../../Sound';
+import { playSound } from '../../Sound';
 import { gsap } from 'gsap';
 import type { TimemachineTheme, TimemachineTone, TimemachineColors } from './types';
+import { pickRandomAvatar } from './avatars';
 
 export interface TimemachineProps {
   title?: string;
@@ -53,8 +55,12 @@ export interface TimemachineProps {
   interactive?: boolean;
   /** Display comedy guide signposts (default: true). */
   showSignpost?: boolean;
-  /** Text on initial comedy guide signpost (default: "Fly this way"). */
+  /** Text on initial comedy guide signpost (default: "THIS WAY"). */
   signpostText?: string;
+  /** Optional right offset for the Share button when a sound toggle sits to its right. */
+  shareRightOffset?: string;
+  /** Optional square avatar image URL (jpg, png, webp, gif, svg). */
+  avatar?: string | null;
 }
 
 export type TimemachineFlashMovieProps = TimemachineProps;
@@ -230,11 +236,11 @@ function CrashSmoke({
  * - 3-Button Gameplay: Left, Right, Spacebar/Thrust.
  * - Horizontal Velocity: Clamped [-5, 5] with Option B inertial decay when unsteered.
  * - Parallax Camera: Seamless horizontal camera scrolling across multi-screen mission space.
- * Guided Waypoints: First signpost ("Fly this way") on Screen 1; second signpost ("Land here") on adjacent Screen 2.
- * - Mission Objective: Spaceport Landing Pad anchored on adjacent Screen 2 (at 1.5x stage width).
+ * Guided Waypoints: First signpost ("THIS WAY") on Screen 1; second signpost ("Land here") on adjacent Screen 2.
+ * - Mission Objective: Spaceport Landing Pad anchored on adjacent Screen 2 (at 1.75x stage width).
  * - Finite Fuel Tank: 100 units with progressive burn; unpowered ballistic descent upon exhaustion.
  * - Touchdown Evaluation: Controlled soft touchdown onto Pad 01 before fuel depletion triggers victory celebration!
- * - Celebratory Showdown: Exploding confetti burst and "YOU WIN!" banner upon achieving mission objective.
+ * - Celebratory Showdown: Fireworks launched from the left and right edges of the landing pad upon achieving mission objective.
  */
 export function Timemachine({
   className = '',
@@ -250,11 +256,24 @@ export function Timemachine({
   initialFuel = 100,
   interactive = true,
   showSignpost = true,
-  signpostText = 'Fly this way',
+  signpostText = 'THIS WAY',
+  shareRightOffset,
+  avatar,
   onControlChange,
   onComplete,
   children,
 }: TimemachineProps) {
+  const [selectedAvatar, setSelectedAvatar] = useState<string | null>(avatar ?? null);
+
+  useEffect(() => {
+    if (avatar !== undefined) {
+      setSelectedAvatar(avatar);
+    }
+  }, [avatar]);
+
+  const handleVehicleClick = useCallback(() => {
+    setSelectedAvatar((prev) => pickRandomAvatar(prev));
+  }, []);
   const isLight =
     onDark === false ||
     inverted === false ||
@@ -267,6 +286,8 @@ export function Timemachine({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const startButtonRef = useRef<HTMLButtonElement | null>(null);
   const restartButtonRef = useRef<HTMLButtonElement | null>(null);
+  const exitLinkRef = useRef<HTMLAnchorElement | null>(null);
+  const [menuSelection, setMenuSelection] = useState<'primary' | 'exit'>('primary');
   const vehicleCrashRef = useRef<HTMLDivElement | null>(null);
   const crashTimelineRef = useRef<gsap.core.Timeline | null>(null);
   const dustCloudRef = useRef<HTMLDivElement | null>(null);
@@ -280,6 +301,42 @@ export function Timemachine({
   const sparksRef = useRef<SVGGElement | null>(null);
   const smokePuffsRef = useRef<SVGGElement | null>(null);
   const crashOffsetXRef = useRef<number>(0);
+  const isExitingRef = useRef<boolean>(false);
+
+  const triggerExit = useCallback(() => {
+    if (isExitingRef.current) return;
+    isExitingRef.current = true;
+
+    const targetUrl = '/';
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stageEl = stageRef.current;
+
+    if (!stageEl || prefersReducedMotion) {
+      window.location.assign(targetUrl);
+      return;
+    }
+
+    gsap.killTweensOf(stageEl);
+    gsap.to(stageEl, {
+      opacity: 0,
+      duration: 0.35,
+      ease: 'power2.out',
+      onComplete: () => {
+        window.location.assign(targetUrl);
+      },
+    });
+  }, []);
+
+  const handleExit = useCallback(
+    (e: MouseEvent<HTMLAnchorElement>) => {
+      e.preventDefault();
+      triggerExit();
+    },
+    [triggerExit]
+  );
 
   const initialStatus = interactive ? 'ready' : 'flying';
 
@@ -329,6 +386,123 @@ export function Timemachine({
     thrust: false,
   });
 
+  const [pointerVisualControls, setPointerVisualControls] = useState<{
+    left: boolean;
+    right: boolean;
+    thrust: boolean;
+  }>({
+    left: false,
+    right: false,
+    thrust: false,
+  });
+
+  const wasThrustingRef = useRef(false);
+  const isThrusterActive = hudState.status === 'flying' && hudState.isThrusting;
+
+  useEffect(() => {
+    if (isThrusterActive && !wasThrustingRef.current) {
+      try {
+        playSound('movement/swipe-03');
+      } catch {
+        // Audio context may require user interaction first
+      }
+    }
+    wasThrustingRef.current = isThrusterActive;
+  }, [isThrusterActive]);
+
+  const stagePointerRef = useRef<{
+    active: boolean;
+    pointerId: number | null;
+    x: number;
+    y: number;
+  }>({
+    active: false,
+    pointerId: null,
+    x: 0,
+    y: 0,
+  });
+  const lastPointerControlsRef = useRef<{
+    left: boolean;
+    right: boolean;
+    thrust: boolean;
+  }>({
+    left: false,
+    right: false,
+    thrust: false,
+  });
+  const touchReticleRef = useRef<HTMLDivElement | null>(null);
+
+  const clearStagePointer = useCallback(() => {
+    stagePointerRef.current.active = false;
+    stagePointerRef.current.pointerId = null;
+    if (touchReticleRef.current) {
+      touchReticleRef.current.style.opacity = '0';
+    }
+    if (
+      lastPointerControlsRef.current.left ||
+      lastPointerControlsRef.current.right ||
+      lastPointerControlsRef.current.thrust
+    ) {
+      lastPointerControlsRef.current = { left: false, right: false, thrust: false };
+      setPointerVisualControls({ left: false, right: false, thrust: false });
+    }
+  }, []);
+
+  const updateStagePointerPosition = useCallback((clientX: number, clientY: number) => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+    const y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+    stagePointerRef.current.x = x;
+    stagePointerRef.current.y = y;
+    if (touchReticleRef.current) {
+      touchReticleRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      touchReticleRef.current.style.opacity = '1';
+    }
+  }, []);
+
+  const handleStagePointerDown = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (physicsRef.current.status !== 'flying') return;
+      e.preventDefault();
+      stagePointerRef.current.active = true;
+      stagePointerRef.current.pointerId = e.pointerId;
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if pointer capture is unsupported in synthetic environments
+      }
+      updateStagePointerPosition(e.clientX, e.clientY);
+    },
+    [updateStagePointerPosition]
+  );
+
+  const handleStagePointerMove = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (!stagePointerRef.current.active) return;
+      if (stagePointerRef.current.pointerId !== e.pointerId) return;
+      updateStagePointerPosition(e.clientX, e.clientY);
+    },
+    [updateStagePointerPosition]
+  );
+
+  const handleStagePointerEnd = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (stagePointerRef.current.pointerId !== e.pointerId) return;
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore if pointer capture is already released
+      }
+      clearStagePointer();
+    },
+    [clearStagePointer]
+  );
+
   const [gameSessionId, setGameSessionId] = useState(0);
 
   const handleControlChange = useCallback(
@@ -345,9 +519,10 @@ export function Timemachine({
   // Programmatic GSAP Crash Animation Controller
   const triggerCrashAnimation = useCallback((impactVx: number, impactVy: number) => {
     try {
-      playSound('explosions/arcade-01', { volume: 0.85 });
-    } catch {}
-
+      playSound('explosions/arcade-02');
+    } catch {
+      // Audio context may require user interaction first
+    }
     const el = vehicleCrashRef.current;
     if (!el) {
       physicsRef.current.status = 'crashed';
@@ -669,9 +844,6 @@ export function Timemachine({
   // Initialize stage measurements and restart mission
   const resetGame = useCallback((targetLevel: 1 | 2 = 1) => {
     crashOffsetXRef.current = 0;
-    try {
-      void preloadSound('explosions/arcade-01');
-    } catch {}
 
     if (crashTimelineRef.current) {
       crashTimelineRef.current.kill();
@@ -724,7 +896,7 @@ export function Timemachine({
     const isLevel2 = targetLevel === 2;
     const startX = isLevel2 ? width * 0.68 : width * 0.5;
     const startY = isLevel2 ? padGroundY : height * 0.32;
-    const startScrollX = isLevel2 ? (1.5 * width - width * 0.68) / 0.8 : 0;
+    const startScrollX = isLevel2 ? (1.75 * width - width * 0.68) / 0.8 : 0;
 
     physicsRef.current = {
       shipX: startX,
@@ -747,6 +919,7 @@ export function Timemachine({
     };
 
     setControls({ left: false, right: false, thrust: false });
+    clearStagePointer();
 
     setHudState({
       sideVelocity: 0,
@@ -766,7 +939,7 @@ export function Timemachine({
       rotation: 0,
     });
     setGameSessionId((prev) => prev + 1);
-  }, [initialFuel]);
+  }, [initialFuel, clearStagePointer]);
 
   // Advance from Level 1 touchdown on Pad 01 to Level 2 takeoff with full fuel
   const startLevel2 = useCallback(() => {
@@ -782,6 +955,7 @@ export function Timemachine({
     p.controls = { left: false, right: false, thrust: false };
 
     setControls({ left: false, right: false, thrust: false });
+    clearStagePointer();
 
     setHudState((prev) => ({
       ...prev,
@@ -799,7 +973,7 @@ export function Timemachine({
       rotation: 0,
     }));
     setGameSessionId((prev) => prev + 1);
-  }, [initialFuel]);
+  }, [initialFuel, clearStagePointer]);
 
   const startGame = useCallback(() => {
     if (physicsRef.current.status !== 'ready') return;
@@ -826,6 +1000,7 @@ export function Timemachine({
     physicsRef.current.tumbleDirection = 1;
 
     setControls({ left: false, right: false, thrust: false });
+    clearStagePointer();
 
     setHudState((prev) => ({
       ...prev,
@@ -845,37 +1020,53 @@ export function Timemachine({
       rotation: 0,
     }));
     setGameSessionId((prev) => prev + 1);
-  }, [initialFuel]);
+  }, [initialFuel, clearStagePointer]);
 
-  // Start game on Enter keypress when ready, or restart when mission status modal is displayed
+  // Reset menu selection to primary button whenever ready, won, or crashed modal opens
   useEffect(() => {
-    if (hudState.status === 'ready') {
-      startButtonRef.current?.focus({ preventScroll: true });
+    if (
+      hudState.status === 'ready' ||
+      hudState.status === 'won' ||
+      hudState.status === 'crashed'
+    ) {
+      setMenuSelection('primary');
+    }
+  }, [hudState.status]);
 
-      const handleReadyKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          startGame();
-        } else if (e.key === 'Escape') {
-          e.preventDefault();
-          onComplete?.();
-        }
-      };
-
-      window.addEventListener('keydown', handleReadyKeyDown);
-      return () => {
-        window.removeEventListener('keydown', handleReadyKeyDown);
-      };
+  // Keyboard navigation for ready (PLAY / EXIT), won (LEVEL 2 / EXIT), and crashed (RETRY? / EXIT) modals
+  useEffect(() => {
+    if (
+      hudState.status !== 'ready' &&
+      hudState.status !== 'landed' &&
+      hudState.status !== 'crashed' &&
+      hudState.status !== 'won'
+    ) {
+      return;
     }
 
-    if (hudState.status !== 'landed' && hudState.status !== 'crashed' && hudState.status !== 'won') return;
-
-    restartButtonRef.current?.focus({ preventScroll: true });
+    const hasExitMenu =
+      hudState.status === 'ready' ||
+      hudState.status === 'won' ||
+      hudState.status === 'crashed';
+    if (hasExitMenu && menuSelection === 'exit') {
+      exitLinkRef.current?.focus({ preventScroll: true });
+    } else if (hudState.status === 'ready') {
+      startButtonRef.current?.focus({ preventScroll: true });
+    } else {
+      restartButtonRef.current?.focus({ preventScroll: true });
+    }
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Enter') {
+      if (hasExitMenu && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
         e.preventDefault();
-        if (hudState.status === 'won' && hudState.level === 1) {
+        setMenuSelection((prev) => (prev === 'primary' ? 'exit' : 'primary'));
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (hasExitMenu && menuSelection === 'exit') {
+          triggerExit();
+        } else if (hudState.status === 'ready') {
+          startGame();
+        } else if (hudState.status === 'won' && hudState.level === 1) {
           startLevel2();
         } else {
           resetGame(1);
@@ -890,7 +1081,23 @@ export function Timemachine({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [hudState.status, hudState.level, startGame, startLevel2, resetGame, onComplete]);
+  }, [
+    hudState.status,
+    hudState.level,
+    menuSelection,
+    startGame,
+    startLevel2,
+    resetGame,
+    triggerExit,
+    onComplete,
+  ]);
+
+  // Clear active stage pointer whenever flight ends
+  useEffect(() => {
+    if (hudState.status !== 'flying') {
+      clearStagePointer();
+    }
+  }, [hudState.status, clearStagePointer]);
 
   // Main 60 FPS physics loop
   useEffect(() => {
@@ -915,14 +1122,55 @@ export function Timemachine({
 
       if (p.status === 'flying') {
         const ctrl = p.controls;
+        const ptr = stagePointerRef.current;
+
+        // Evaluate continuous stage tap-and-hold vector relative to vehicle centre
+        let pointerLeft = false;
+        let pointerRight = false;
+        let pointerThrust = false;
+
+        if (ptr.active && !p.tumbling) {
+          const dx = ptr.x - p.shipX;
+          const dy = ptr.y - p.shipY;
+          const horizontalDeadzone = Math.max(24, p.stageWidth * 0.035);
+          if (dx < -horizontalDeadzone) {
+            pointerLeft = true;
+          } else if (dx > horizontalDeadzone) {
+            pointerRight = true;
+          }
+          if (dy < 12) {
+            pointerThrust = true;
+          }
+        }
+
+        if (
+          lastPointerControlsRef.current.left !== pointerLeft ||
+          lastPointerControlsRef.current.right !== pointerRight ||
+          lastPointerControlsRef.current.thrust !== pointerThrust
+        ) {
+          lastPointerControlsRef.current = {
+            left: pointerLeft,
+            right: pointerRight,
+            thrust: pointerThrust,
+          };
+          setPointerVisualControls({
+            left: pointerLeft,
+            right: pointerRight,
+            thrust: pointerThrust,
+          });
+        }
+
+        const effectiveLeft = ctrl.left || pointerLeft;
+        const effectiveRight = ctrl.right || pointerRight;
+        const effectiveThrust = ctrl.thrust || (ctrl.up ?? false) || pointerThrust;
 
         // 1. Horizontal Acceleration & Option B Velocity Decay (Requires fuel & control)
         const hasFuel = p.fuel > 0;
         const canControl = !p.tumbling;
-        if (canControl && ctrl.left && hasFuel) {
+        if (canControl && effectiveLeft && hasFuel) {
           p.sideVelocity = Math.max(MIN_SIDE_VELOCITY, p.sideVelocity - SIDE_ACCEL);
           p.fuel = Math.max(0, p.fuel - HORIZONTAL_FUEL_BURN_RATE);
-        } else if (canControl && ctrl.right && hasFuel) {
+        } else if (canControl && effectiveRight && hasFuel) {
           p.sideVelocity = Math.min(MAX_SIDE_VELOCITY, p.sideVelocity + SIDE_ACCEL);
           p.fuel = Math.max(0, p.fuel - HORIZONTAL_FUEL_BURN_RATE);
         } else {
@@ -936,7 +1184,7 @@ export function Timemachine({
         // 2. Vertical Dynamics (Gravity & Finite Fuel Thrust)
         p.verticalVelocity += GRAVITY;
 
-        const wantsThrust = ctrl.thrust || (ctrl.up ?? false);
+        const wantsThrust = effectiveThrust;
         let thrusting = false;
 
         if (canControl && wantsThrust && hasFuel) {
@@ -950,8 +1198,8 @@ export function Timemachine({
         // 3. Horizontal Travel & Parallax Camera Boundary Tracking
         const leftBoundary = p.stageWidth * 0.32;
         const rightBoundary = p.stageWidth * 0.68;
-        // Bounded mission space: Pad 01 is at 1.5x; Level 2 Pad 02 is at -0.3x
-        const maxWorldScroll = (1.9 * p.stageWidth) / 0.8;
+        // Bounded mission space: Pad 01 is at 1.75x; Level 2 Pad 02 is at -0.3x
+        const maxWorldScroll = (2.15 * p.stageWidth) / 0.8;
         const minWorldScroll = p.level === 2 ? (-0.8 * p.stageWidth) / 0.8 : 0;
 
         if (p.sideVelocity > 0) {
@@ -984,7 +1232,7 @@ export function Timemachine({
         // 4. Vertical Position & Landing / Crash Surface Gate
         const minY = 50; // Ceiling
         const groundY = getLunarSurfaceGroundY(p.stageWidth, p.stageHeight); // Lunar surface baseline
-        const pad1ScreenX = 1.5 * p.stageWidth - p.worldScrollX * 0.8;
+        const pad1ScreenX = 1.75 * p.stageWidth - p.worldScrollX * 0.8;
         const pad2ScreenX = -0.3 * p.stageWidth - p.worldScrollX * 0.8;
         const padWidth = Math.min(360, Math.max(240, p.stageWidth * 0.30));
         // Generous landing bullseye tolerance across the pad deck
@@ -1083,10 +1331,10 @@ export function Timemachine({
           ? p.tumbleAngle
           : (p.sideVelocity / MAX_SIDE_VELOCITY) * 12;
         const isSteeringLeft = Boolean(
-          !p.tumbling && ctrl.left && p.status === 'flying' && hasFuel
+          !p.tumbling && effectiveLeft && p.status === 'flying' && hasFuel
         );
         const isSteeringRight = Boolean(
-          !p.tumbling && ctrl.right && p.status === 'flying' && hasFuel
+          !p.tumbling && effectiveRight && p.status === 'flying' && hasFuel
         );
         // Swapped speed line indications per directive:
         const isZoomingRight = Boolean(
@@ -1182,7 +1430,7 @@ export function Timemachine({
           {/* Guide Signpost 2: To the left of Pad 01 (points right to Pad 01 in Level 1; flips left to Pad 02 in Level 2) */}
           {showSignpost && (
             <ComedySignpost
-              text={hudState.level === 2 ? 'Fly this way' : 'Land here'}
+              text={hudState.level === 2 ? 'THIS WAY' : 'Land here'}
               direction={hudState.level === 2 ? 'left' : 'right'}
               left="125%"
               scrollOffset={hudState.worldScrollX}
@@ -1213,10 +1461,11 @@ export function Timemachine({
           )}
         </Moonscape>
 
-        {/* Spaceport Landing Pad 01: Anchored on adjacent Screen 2 (at 150%) */}
+        {/* Spaceport Landing Pad 01: Anchored on adjacent Screen 2 (at 175%) */}
         <LandingPad
-          left="150%"
+          left="175%"
           padNumber="01"
+          label="PAD 1"
           scrollOffset={hudState.worldScrollX}
           isWon={hudState.status === 'won' && hudState.level === 1}
         />
@@ -1231,19 +1480,63 @@ export function Timemachine({
           />
         )}
 
-        {/* Share Button: Top-left */}
+        {/* Stage Vector Tap-and-Hold Control Surface (zIndex 25: above moonscape/vehicle, below HUD buttons) */}
+        {interactive && hudState.status === 'flying' && (
+          <>
+            <div
+              data-testid="timemachine-touch-surface"
+              onPointerDown={handleStagePointerDown}
+              onPointerMove={handleStagePointerMove}
+              onPointerUp={handleStagePointerEnd}
+              onPointerCancel={handleStagePointerEnd}
+              onLostPointerCapture={handleStagePointerEnd}
+              style={{
+                position: 'absolute',
+                inset: 0,
+                zIndex: 25,
+                touchAction: 'none',
+                userSelect: 'none',
+                WebkitUserSelect: 'none',
+                cursor: 'crosshair',
+              }}
+            />
+            <div
+              ref={touchReticleRef}
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                left: 0,
+                top: 0,
+                width: '44px',
+                height: '44px',
+                borderRadius: '9999px',
+                border: '2px solid rgba(74, 222, 128, 0.78)',
+                backgroundColor: 'rgba(74, 222, 128, 0.14)',
+                boxShadow: '0 0 16px rgba(74, 222, 128, 0.35)',
+                pointerEvents: 'none',
+                zIndex: 26,
+                opacity: 0,
+                transform: 'translate3d(-999px, -999px, 0) translate(-50%, -50%)',
+                transition: 'opacity 0.1s ease',
+              }}
+            />
+          </>
+        )}
+
+        {/* Share Button: Bottom-right (left of sound toggle when hosted in GameMenu) */}
         <div
           style={{
             position: 'absolute',
-            top: 'clamp(12px, 2vh, 20px)',
-            left: 'clamp(12px, 2vw, 24px)',
+            bottom: 'clamp(12px, 2vh, 20px)',
+            right: shareRightOffset ?? 'clamp(12px, 2vw, 24px)',
             zIndex: 36,
             display: 'flex',
-            justifyContent: 'flex-start',
+            justifyContent: 'flex-end',
           }}
         >
           <ShareBtn
             size="fat"
+            tone="dark"
             title="Time Machine"
             description="Interactive lunar lander stage with vector graphics, physics, and retro audio."
             image="/timemachine-og.png"
@@ -1367,59 +1660,101 @@ export function Timemachine({
                 onDark={onDark}
                 inverted={inverted}
                 tone={tone}
+                avatar={selectedAvatar}
+                onVehicleClick={handleVehicleClick}
               />
             </svg>
           </div>
         </div>
 
-        {/* 3.5. Ready / Start Gate: Green Play Level 1 Button */}
+        {/* 3.5. Ready / Start Gate: Green PLAY & EXIT Modal */}
         {interactive && hudState.status === 'ready' && (
-          <button
-            ref={startButtonRef}
-            type="button"
-            data-testid="timemachine-start-message"
-            aria-label="Play Level 1"
-            onClick={startGame}
-            className="active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4ADE80]"
+          <div
+            role="dialog"
+            aria-label="Start Mission"
             style={{
               position: 'absolute',
-              top: 'calc(56% - 20px)',
+              top: '56%',
               left: '50%',
               transform: 'translate(-50%, -50%)',
               zIndex: 40,
-              minHeight: '44px',
-              padding: '16px 32px',
-              borderRadius: '10px',
-              border: '2px solid #22C55E',
               backgroundColor: 'rgba(2, 6, 23, 0.92)',
-              color: '#4ADE80',
-              boxShadow: '0px 12px 36px rgba(0, 0, 0, 0.85), 0px 0px 28px rgba(34, 197, 94, 0.35)',
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
+              border: 'none',
+              borderRadius: '8px',
+              padding: '20px 28px',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
+              gap: '12px',
+              boxShadow: '0px 12px 36px rgba(0, 0, 0, 0.8)',
               textAlign: 'center',
             }}
           >
-            <span
+            <button
+              ref={startButtonRef}
+              type="button"
+              autoFocus
+              data-testid="timemachine-start-message"
+              aria-label="Play"
+              onClick={startGame}
+              onMouseEnter={() => setMenuSelection('primary')}
+              onFocus={() => setMenuSelection('primary')}
               style={{
-                fontSize: '22px',
-                fontWeight: 900,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                color: '#4ADE80',
-                lineHeight: 1.2,
+                width: '140px',
+                padding: '10px 24px',
+                minHeight: '44px',
+                borderRadius: '6px',
+                border: '2px solid #2A2A2A',
+                backgroundColor: '#15803D',
+                color: '#FFFFFF',
+                fontWeight: 700,
+                fontSize: '14px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxSizing: 'border-box',
+                cursor: 'pointer',
+                outline: menuSelection === 'primary' ? '2px solid #FFFFFF' : 'none',
+                outlineOffset: '3px',
+                boxShadow: '2px 2px 0px 0px #2A2A2A',
               }}
             >
-              Play Level 1
-            </span>
-          </button>
+              PLAY
+            </button>
+            <a
+              ref={exitLinkRef}
+              href="/"
+              target="_self"
+              onClick={handleExit}
+              onMouseEnter={() => setMenuSelection('exit')}
+              onFocus={() => setMenuSelection('exit')}
+              style={{
+                width: '140px',
+                padding: '10px 24px',
+                minHeight: '44px',
+                borderRadius: '6px',
+                border: '2px solid #2A2A2A',
+                backgroundColor: '#1E293B',
+                color: '#FFFFFF',
+                fontWeight: 700,
+                fontSize: '14px',
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxSizing: 'border-box',
+                cursor: 'pointer',
+                outline: menuSelection === 'exit' ? '2px solid #FFFFFF' : 'none',
+                outlineOffset: '3px',
+                boxShadow: '2px 2px 0px 0px #2A2A2A',
+              }}
+            >
+              EXIT
+            </a>
+          </div>
         )}
 
-        {/* 4. Touchdown Victory Banner */}
+        {/* 4. Touchdown Victory Modal (matches Play screen: green primary button + EXIT) */}
         {hudState.status === 'won' && (
           <div
             data-testid="timemachine-victory-modal"
@@ -1431,59 +1766,80 @@ export function Timemachine({
               left: '50%',
               transform: 'translate(-50%, -50%)',
               zIndex: 40,
-              backgroundColor: 'rgba(2, 6, 23, 0.94)',
-              border: '2px solid #10B981',
-              borderRadius: '12px',
-              padding: '24px 32px',
+              backgroundColor: 'rgba(2, 6, 23, 0.92)',
+              border: 'none',
+              borderRadius: '8px',
+              padding: '20px 28px',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: '16px',
-              color: '#FFFFFF',
-              boxShadow: '0px 16px 48px rgba(0, 0, 0, 0.9), 0px 0px 32px rgba(16, 185, 129, 0.35)',
+              gap: '12px',
+              boxShadow: '0px 12px 36px rgba(0, 0, 0, 0.8)',
               textAlign: 'center',
             }}
           >
-            <h2
-              style={{
-                margin: 0,
-                fontSize: '24px',
-                fontWeight: 900,
-                letterSpacing: '0.08em',
-                color: '#10B981',
-                textTransform: 'uppercase',
-              }}
-            >
-              {hudState.level === 1 ? 'LEVEL 1 COMPLETE' : 'LEVEL 2 COMPLETE'}
-            </h2>
             <button
               ref={restartButtonRef}
               type="button"
               autoFocus
               onClick={hudState.level === 1 ? startLevel2 : () => resetGame(1)}
+              onMouseEnter={() => setMenuSelection('primary')}
+              onFocus={() => setMenuSelection('primary')}
               style={{
+                width: '140px',
                 padding: '10px 24px',
                 minHeight: '44px',
                 borderRadius: '6px',
                 border: '2px solid #2A2A2A',
-                backgroundColor: '#10B981',
-                color: '#020617',
-                fontWeight: 800,
+                backgroundColor: '#15803D',
+                color: '#FFFFFF',
+                fontWeight: 700,
                 fontSize: '14px',
-                letterSpacing: '0.04em',
+                whiteSpace: 'nowrap',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxSizing: 'border-box',
                 cursor: 'pointer',
-                outline: '2px solid #FFFFFF',
+                outline: menuSelection === 'primary' ? '2px solid #FFFFFF' : 'none',
                 outlineOffset: '3px',
-                boxShadow: '3px 3px 0px 0px #2A2A2A',
+                boxShadow: '2px 2px 0px 0px #2A2A2A',
               }}
             >
-              {hudState.level === 1 ? 'START LEVEL 2' : 'PLAY AGAIN'}
+              {hudState.level === 1 ? 'LEVEL 2' : 'PLAY AGAIN'}
             </button>
+            <a
+              ref={exitLinkRef}
+              href="/"
+              target="_self"
+              onClick={handleExit}
+              onMouseEnter={() => setMenuSelection('exit')}
+              onFocus={() => setMenuSelection('exit')}
+              style={{
+                width: '140px',
+                padding: '10px 24px',
+                minHeight: '44px',
+                borderRadius: '6px',
+                border: '2px solid #2A2A2A',
+                backgroundColor: '#1E293B',
+                color: '#FFFFFF',
+                fontWeight: 700,
+                fontSize: '14px',
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxSizing: 'border-box',
+                cursor: 'pointer',
+                outline: menuSelection === 'exit' ? '2px solid #FFFFFF' : 'none',
+                outlineOffset: '3px',
+                boxShadow: '2px 2px 0px 0px #2A2A2A',
+              }}
+            >
+              EXIT
+            </a>
           </div>
         )}
-
-        {/* Confetti Explosion Burst on Victory (like in poker dice game) */}
-        <ConfettiBurst active={hudState.status === 'won'} count={140} durationMs={4500} />
 
         {/* 5. Crashed Screen Modal */}
         {hudState.status === 'crashed' && (
@@ -1502,6 +1858,7 @@ export function Timemachine({
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
+              gap: '12px',
               boxShadow: '0px 12px 36px rgba(0, 0, 0, 0.8)',
               textAlign: 'center',
             }}
@@ -1511,7 +1868,10 @@ export function Timemachine({
               type="button"
               autoFocus
               onClick={() => resetGame(1)}
+              onMouseEnter={() => setMenuSelection('primary')}
+              onFocus={() => setMenuSelection('primary')}
               style={{
+                width: '140px',
                 padding: '10px 24px',
                 minHeight: '44px',
                 borderRadius: '6px',
@@ -1520,25 +1880,60 @@ export function Timemachine({
                 color: '#FFFFFF',
                 fontWeight: 700,
                 fontSize: '14px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxSizing: 'border-box',
                 cursor: 'pointer',
-                outline: '2px solid #FFFFFF',
+                outline: menuSelection === 'primary' ? '2px solid #FFFFFF' : 'none',
                 outlineOffset: '3px',
                 boxShadow: '2px 2px 0px 0px #2A2A2A',
               }}
             >
-              Retry?
+              RETRY?
             </button>
+            <a
+              ref={exitLinkRef}
+              href="/"
+              target="_self"
+              onClick={handleExit}
+              onMouseEnter={() => setMenuSelection('exit')}
+              onFocus={() => setMenuSelection('exit')}
+              style={{
+                width: '140px',
+                padding: '10px 24px',
+                minHeight: '44px',
+                borderRadius: '6px',
+                border: '2px solid #2A2A2A',
+                backgroundColor: '#1E293B',
+                color: '#FFFFFF',
+                fontWeight: 700,
+                fontSize: '14px',
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxSizing: 'border-box',
+                cursor: 'pointer',
+                outline: menuSelection === 'exit' ? '2px solid #FFFFFF' : 'none',
+                outlineOffset: '3px',
+                boxShadow: '2px 2px 0px 0px #2A2A2A',
+              }}
+            >
+              EXIT
+            </a>
           </div>
         )}
 
-        {/* 5. Minimalist On-Screen Control Cluster (Fuel Gauge directly above 3-Button cluster, bottom-centre) */}
+        {/* 5. Minimalist On-Screen Control Cluster (3-Button cluster directly above Fuel Gauge, bottom-centre) */}
         {interactive && hudState.status === 'flying' && (
           <div
             style={{
               position: 'absolute',
               bottom: 'clamp(8px, 1.2vh, 14px)',
               left: '50%',
-              transform: 'translateX(-50%)',
+              transform: 'translateX(-50%) scale(0.8)',
+              transformOrigin: 'bottom center',
               zIndex: 35,
               pointerEvents: 'auto',
               display: 'flex',
@@ -1549,7 +1944,20 @@ export function Timemachine({
               maxWidth: 'calc(100% - 32px)',
             }}
           >
-            {/* Centered Fuel Tank Gauge directly above buttons */}
+            <TimemachineControls
+              controls={{
+                left: controls.left || pointerVisualControls.left,
+                right: controls.right || pointerVisualControls.right,
+                thrust: controls.thrust || pointerVisualControls.thrust,
+                up: (controls.up ?? false) || pointerVisualControls.thrust,
+                down: controls.down,
+              }}
+              onControlChange={handleControlChange}
+              fuel={hudState.fuel}
+              disabled={false}
+            />
+
+            {/* Centered Fuel Tank Gauge at the bottom */}
             <div
               data-testid="timemachine-telemetry-hud"
               aria-label="Fuel Gauge"
@@ -1616,13 +2024,6 @@ export function Timemachine({
                 {fuelPercent}%
               </span>
             </div>
-
-            <TimemachineControls
-              controls={controls}
-              onControlChange={handleControlChange}
-              fuel={hudState.fuel}
-              disabled={false}
-            />
           </div>
         )}
 

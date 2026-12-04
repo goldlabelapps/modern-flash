@@ -89,6 +89,12 @@ interface SocialNetworkConfig {
 
 const SOCIAL_NETWORKS: SocialNetworkConfig[] = [
   {
+    name: 'WhatsApp',
+    Button: WhatsappShareButton,
+    Icon: WhatsappIcon,
+    getProps: (url, title) => ({ url, title, separator: ' - ' }),
+  },
+  {
     name: 'Facebook',
     Button: FacebookShareButton,
     Icon: FacebookIcon,
@@ -105,12 +111,6 @@ const SOCIAL_NETWORKS: SocialNetworkConfig[] = [
     Button: LinkedinShareButton,
     Icon: LinkedinIcon,
     getProps: (url, title, desc) => ({ url, title, summary: desc }),
-  },
-  {
-    name: 'WhatsApp',
-    Button: WhatsappShareButton,
-    Icon: WhatsappIcon,
-    getProps: (url, title) => ({ url, title, separator: ' - ' }),
   },
   {
     name: 'Reddit',
@@ -505,10 +505,6 @@ export function ShareDialog({
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <div
               style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '10px',
-                background: '#15868F',
                 color: '#ffffff',
                 display: 'flex',
                 alignItems: 'center',
@@ -516,7 +512,7 @@ export function ShareDialog({
                 flexShrink: 0,
               }}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="18" cy="5" r="3" />
                 <circle cx="6" cy="12" r="3" />
                 <circle cx="18" cy="19" r="3" />
@@ -544,73 +540,8 @@ export function ShareDialog({
 
         {/* Body */}
         <div className="pd-share-body">
-          {/* Column 1: Copy Link & OG Card Preview */}
+          {/* Column 1: OG Card Preview & Copy Link */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 }}>
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="pd-share-copy-btn"
-            >
-              <div
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '8px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  background: copied ? '#15868F' : 'rgba(15, 23, 42, 0.85)',
-                  color: '#ffffff',
-                }}
-              >
-                {copied ? (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                ) : (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                  </svg>
-                )}
-              </div>
-              <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
-                  <span style={{ fontSize: '13px', fontWeight: 700, color: '#ffffff' }}>
-                    {copied ? 'Link Copied!' : 'Copy Link'}
-                  </span>
-                  {copied && (
-                    <span
-                      style={{
-                        fontSize: '10px',
-                        fontWeight: 800,
-                        color: '#5eead4',
-                        background: 'rgba(21, 134, 143, 0.25)',
-                        padding: '2px 6px',
-                        borderRadius: '6px',
-                        border: '1px solid rgba(21, 134, 143, 0.45)',
-                      }}
-                    >
-                      Copied
-                    </span>
-                  )}
-                </div>
-                <span
-                  style={{
-                    fontSize: '11px',
-                    color: '#94a3b8',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                    marginTop: '2px',
-                  }}
-                >
-                  {currentUrl}
-                </span>
-              </div>
-            </button>
-
             <figure
               style={{
                 margin: 0,
@@ -696,6 +627,71 @@ export function ShareDialog({
                 )}
               </figcaption>
             </figure>
+
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="pd-share-copy-btn"
+            >
+              <div
+                style={{
+                  width: '32px',
+                  height: '32px',
+                  borderRadius: '8px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                  background: copied ? '#15868F' : 'rgba(15, 23, 42, 0.85)',
+                  color: '#ffffff',
+                }}
+              >
+                {copied ? (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                ) : (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                )}
+              </div>
+              <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 700, color: '#ffffff' }}>
+                    {copied ? 'Link Copied!' : 'Copy Link'}
+                  </span>
+                  {copied && (
+                    <span
+                      style={{
+                        fontSize: '10px',
+                        fontWeight: 800,
+                        color: '#5eead4',
+                        background: 'rgba(21, 134, 143, 0.25)',
+                        padding: '2px 6px',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(21, 134, 143, 0.45)',
+                      }}
+                    >
+                      Copied
+                    </span>
+                  )}
+                </div>
+                <span
+                  style={{
+                    fontSize: '11px',
+                    color: '#94a3b8',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    marginTop: '2px',
+                  }}
+                >
+                  {currentUrl}
+                </span>
+              </div>
+            </button>
           </div>
 
           {/* Column 2: Social Share Buttons */}

@@ -29,4 +29,6 @@ export interface HomeBtnProps {
   onMouseLeave?: (event: MouseEvent<HTMLButtonElement>) => void;
   /** Custom child elements (overrides label if provided). */
   children?: ReactNode;
+  /** Icon colour tone on rest state for iconOnly buttons ('light' for dark backdrops, 'dark' for light backdrops). Default: 'light'. */
+  tone?: 'light' | 'dark';
 }

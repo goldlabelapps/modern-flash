@@ -42,8 +42,10 @@ export function GameSplash({
 }: GameSplashProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
+  const playButtonRef = useRef<HTMLButtonElement | null>(null);
+  const exitLinkRef = useRef<HTMLAnchorElement | null>(null);
   const isExitingRef = useRef(false);
-  const [focusTarget, setFocusTarget] = useState<'start' | 'home'>('start');
+  const [focusTarget, setFocusTarget] = useState<'start' | 'exit'>('start');
 
   // Lightweight entrance on mount
   useEffect(() => {
@@ -89,9 +91,14 @@ export function GameSplash({
     };
   }, []);
 
-  // Sync top HomeBtn focus highlight
+  // Sync top HomeBtn focus highlight and DOM focus between Play and Exit
   useEffect(() => {
-    onHomeFocusChange?.(focusTarget === 'home');
+    onHomeFocusChange?.(false);
+    if (focusTarget === 'exit') {
+      exitLinkRef.current?.focus({ preventScroll: true });
+    } else {
+      playButtonRef.current?.focus({ preventScroll: true });
+    }
   }, [focusTarget, onHomeFocusChange]);
 
   const handleFlipOut = (callback: () => void, _direction: 'back' | 'forward' = 'back') => {
@@ -115,6 +122,20 @@ export function GameSplash({
     });
   };
 
+  const triggerExitToRoot = () => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      window.location.assign('/');
+      return;
+    }
+    handleFlipOut(() => {
+      window.location.assign('/');
+    }, 'back');
+  };
+
   // Keyboard navigation while splash screen is active
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -124,7 +145,7 @@ export function GameSplash({
         case 'ArrowRight':
         case 'ArrowDown': {
           event.preventDefault();
-          setFocusTarget((prev) => (prev === 'start' ? 'home' : 'start'));
+          setFocusTarget((prev) => (prev === 'start' ? 'exit' : 'start'));
           break;
         }
         case 'Enter':
@@ -132,8 +153,8 @@ export function GameSplash({
           event.preventDefault();
           if (focusTarget === 'start') {
             handleFlipOut(() => onStart?.(), 'forward');
-          } else if (focusTarget === 'home') {
-            onExit?.();
+          } else if (focusTarget === 'exit') {
+            triggerExitToRoot();
           }
           break;
         }
@@ -165,7 +186,7 @@ export function GameSplash({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '16px 20px 94px',
+        padding: '16px',
         boxSizing: 'border-box',
       }}
     >
@@ -175,7 +196,8 @@ export function GameSplash({
         style={{
           width: 'min(600px, 100%)',
           maxHeight: '100%',
-          padding: 'clamp(18px, 3vw, 28px)',
+          overflowY: 'auto',
+          padding: 'clamp(16px, 3vw, 28px)',
           borderRadius: appleTheme.radii.lg,
           border: '1.5px solid rgba(255, 255, 255, 0.2)',
           background: 'rgba(24, 24, 28, 0.88)',
@@ -202,6 +224,7 @@ export function GameSplash({
             style={{
               display: 'flex',
               justifyContent: 'center',
+              marginTop: '12px',
               marginBottom: '10px',
             }}
           >
@@ -314,7 +337,7 @@ export function GameSplash({
             </div>
           </div>
 
-          {/* Action Row: Play Button */}
+          {/* Action Row: Back & Play Buttons */}
           <div
             style={{
               flexShrink: 0,
@@ -322,26 +345,73 @@ export function GameSplash({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '10px',
+              gap: '12px',
               paddingTop: '6px',
             }}
           >
+            <a
+              ref={exitLinkRef}
+              href="/"
+              target="_self"
+              onClick={(e) => {
+                e.preventDefault();
+                triggerExitToRoot();
+              }}
+              onMouseEnter={() => setFocusTarget('exit')}
+              onFocus={() => setFocusTarget('exit')}
+              style={{
+                flex: 1,
+                minWidth: 0,
+                maxWidth: '128px',
+                minHeight: '44px',
+                padding: '8px 20px',
+                borderRadius: '9999px',
+                border: '1.5px solid rgba(255, 255, 255, 0.22)',
+                backgroundColor: '#1E293B',
+                color: '#FFFFFF',
+                fontWeight: 800,
+                fontSize: '14px',
+                letterSpacing: '0.02em',
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxSizing: 'border-box',
+                cursor: 'pointer',
+                outline: focusTarget === 'exit' ? '2px solid #FFFFFF' : 'none',
+                outlineOffset: '3px',
+                boxShadow:
+                  focusTarget === 'exit'
+                    ? '0 0 0 3px rgba(255, 255, 255, 0.25), 0 4px 16px rgba(0, 0, 0, 0.45)'
+                    : '0 3px 12px rgba(0, 0, 0, 0.35)',
+              }}
+            >
+              Back
+            </a>
             <AppleButton
+              ref={playButtonRef}
               variant="primary"
-              size="fat"
+              size="md"
+              selected={focusTarget === 'start'}
               label={isResume ? 'Resume' : 'Play'}
               onMouseEnter={() => setFocusTarget('start')}
               onClick={() => handleFlipOut(() => onStart?.(), 'forward')}
               style={{
-                minWidth: '160px',
+                flex: 1,
+                minWidth: 0,
+                maxWidth: '128px',
+                minHeight: '44px',
+                padding: '8px 20px',
                 fontWeight: 800,
-                fontSize: '16px',
+                fontSize: '14px',
                 letterSpacing: '0.02em',
                 background: 'linear-gradient(180deg, #fdfd5e 0%, #FCFF20 100%)',
                 color: '#000000',
+                outline: focusTarget === 'start' ? '2px solid #FFFFFF' : 'none',
+                outlineOffset: '3px',
                 boxShadow:
                   focusTarget === 'start'
-                    ? '0 0 0 3px rgba(255, 255, 255, 0.45), 0 4px 16px rgba(252, 255, 32, 0.45)'
+                    ? '0 0 0 3px rgba(255, 255, 255, 0.25), 0 4px 16px rgba(252, 255, 32, 0.45)'
                     : '0 3px 12px rgba(252, 255, 32, 0.35)',
               }}
             />

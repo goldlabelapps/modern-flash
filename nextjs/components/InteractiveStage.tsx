@@ -8,8 +8,12 @@ import {
   HomeBtn,
   PokerDice,
   SoundFX,
+  SoundOffIcon,
+  SoundOnIcon,
   Timemachine,
+  playSound,
   soundManager,
+  useSound,
   type MovieName,
 } from 'modern-flash';
 
@@ -31,6 +35,21 @@ export function InteractiveStage({
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [homeSelected, setHomeSelected] = useState(false);
+  const { isMuted, toggleMuted } = useSound();
+
+  const isTimemachine =
+    slug === 'timemachine' || movie === 'timemachine' || movie === 'Timemachine';
+  const isPokerDice =
+    slug === 'poker-dice' || movie === 'poker-dice' || movie === 'PokerDice';
+  const isSoundFx =
+    slug === 'sound-fx' ||
+    slug === 'soundfx' ||
+    movie === 'sound-fx' ||
+    movie === 'soundfx' ||
+    movie === 'SoundFX';
+  const isBottomBar = isTimemachine || isPokerDice || isSoundFx;
+  const hasSoundToggle = isTimemachine || isPokerDice;
+  const controlTone: 'light' | 'dark' = isTimemachine ? 'dark' : 'light';
 
   useEffect(() => {
     setMounted(true);
@@ -87,6 +106,7 @@ export function InteractiveStage({
         <PokerDice
           width="100%"
           height="100%"
+          shareRightOffset="calc(clamp(12px, 2vw, 24px) + 64px)"
           onHomeFocusChange={setHomeSelected}
           onComplete={handleReturnToMenu}
         />
@@ -97,6 +117,7 @@ export function InteractiveStage({
       return (
         <Timemachine
           style={{ width: '100%', height: '100%' }}
+          shareRightOffset="calc(clamp(12px, 2vw, 24px) + 64px)"
           onComplete={handleReturnToMenu}
         />
       );
@@ -140,11 +161,20 @@ export function InteractiveStage({
         <div
           style={{
             position: 'absolute',
-            top: 'clamp(12px, 2vh, 20px)',
-            right: 'clamp(12px, 2vw, 24px)',
-            zIndex: 10,
+            ...(isBottomBar
+              ? {
+                  bottom: 'clamp(12px, 2vh, 20px)',
+                  left: 'clamp(12px, 2vw, 24px)',
+                  justifyContent: 'flex-start',
+                }
+              : {
+                  top: 'clamp(12px, 2vh, 20px)',
+                  right: 'clamp(12px, 2vw, 24px)',
+                  justifyContent: 'flex-end',
+                }),
+            zIndex: 40,
             display: 'flex',
-            justifyContent: 'flex-end',
+            alignItems: 'center',
           }}
         >
           <HomeBtn
@@ -153,8 +183,40 @@ export function InteractiveStage({
             iconOnly
             leadingIcon={<GamepadIcon size={26} />}
             size="fat"
+            tone={isBottomBar ? controlTone : 'light'}
             selected={homeSelected}
             onClick={handleReturnToMenu}
+          />
+        </div>
+      )}
+      {mounted && hasSoundToggle && (
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 'clamp(12px, 2vh, 20px)',
+            right: 'clamp(12px, 2vw, 24px)',
+            zIndex: 40,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+          }}
+        >
+          <HomeBtn
+            label={isMuted ? 'Unmute Sound' : 'Mute Sound'}
+            ariaLabel={isMuted ? 'Unmute Sound' : 'Mute Sound'}
+            iconOnly
+            leadingIcon={isMuted ? <SoundOffIcon size={26} /> : <SoundOnIcon size={26} />}
+            size="fat"
+            tone={controlTone}
+            soundEnabled={false}
+            onClick={() => {
+              const nextMuted = toggleMuted();
+              if (!nextMuted) {
+                try {
+                  playSound('ui/click-02', { volume: 0.18 });
+                } catch {}
+              }
+            }}
           />
         </div>
       )}

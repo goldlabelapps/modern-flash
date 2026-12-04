@@ -26,7 +26,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         return pathSlug;
       }
     }
-    return 'typewriter';
+    return '3d-town';
   })();
 
   // Studio canvas is dark-themed; mark host document for MovieClip auto-detection
@@ -123,35 +123,6 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
           />
         </div>
       </main>
-
-      {/* Studio FAB Trigger */}
-      <button
-        onClick={() => setIsDialogOpen(true)}
-        aria-label="Open Studio Menu"
-        style={{
-          position: 'fixed',
-          bottom: 12,
-          right: 12,
-          zIndex: 75,
-          background: '#0d1527',
-          color: '#38bdf8',
-          border: '2px solid #2A2A2A',
-          boxShadow: '3px 3px 0px 0px #2A2A2A',
-          borderRadius: 6,
-          padding: '6px 12px',
-          fontSize: 11,
-          fontWeight: 800,
-          letterSpacing: '0.04em',
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 6,
-        }}
-        className="active:scale-95"
-      >
-        <span>⚡</span>
-        <span>STUDIO</span>
-      </button>
 
       {/* Popover Dialog Backdrop */}
       {isDialogOpen && (
@@ -302,6 +273,8 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
               {[
+                { id: '3d-town', label: '3D Town 🏙️' },
+                { id: 'womblator', label: 'Womblator 🌀' },
                 { id: 'typewriter', label: 'Typewriter ⌨️' },
                 { id: 'goldlabel', label: 'Goldlabel° ✨' },
                 { id: 'battletank', label: 'Battletank 🛡️' },
