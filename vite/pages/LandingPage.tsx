@@ -26,7 +26,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         return pathSlug;
       }
     }
-    return 'game-menu';
+    return '3d-town';
   })();
 
   // Studio canvas is dark-themed; mark host document for MovieClip auto-detection
@@ -273,6 +273,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
               {[
+                { id: '3d-town', label: '3D Town 🏙️' },
                 { id: 'typewriter', label: 'Typewriter ⌨️' },
                 { id: 'goldlabel', label: 'Goldlabel° ✨' },
                 { id: 'battletank', label: 'Battletank 🛡️' },

@@ -659,8 +659,6 @@ export const Typewriter: FC<TypewriterProps> = ({
             <div
               ref={textBlockRef}
               style={{
-                fontFamily:
-                  "'Courier Prime', 'American Typewriter', 'Courier New', 'Nimbus Mono PS', Courier, monospace",
                 fontSize,
                 lineHeight: 1.18,
                 letterSpacing: '0.025em',

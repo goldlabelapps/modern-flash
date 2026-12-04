@@ -20,6 +20,7 @@ import { ShareBtn } from '../../components/ShareBtn';
 import { playSound } from '../../Sound';
 import { gsap } from 'gsap';
 import type { TimemachineTheme, TimemachineTone, TimemachineColors } from './types';
+import { pickRandomAvatar } from './avatars';
 
 export interface TimemachineProps {
   title?: string;
@@ -58,6 +59,8 @@ export interface TimemachineProps {
   signpostText?: string;
   /** Optional right offset for the Share button when a sound toggle sits to its right. */
   shareRightOffset?: string;
+  /** Optional square avatar image URL (jpg, png, webp, gif, svg). */
+  avatar?: string | null;
 }
 
 export type TimemachineFlashMovieProps = TimemachineProps;
@@ -255,10 +258,22 @@ export function Timemachine({
   showSignpost = true,
   signpostText = 'THIS WAY',
   shareRightOffset,
+  avatar,
   onControlChange,
   onComplete,
   children,
 }: TimemachineProps) {
+  const [selectedAvatar, setSelectedAvatar] = useState<string | null>(avatar ?? null);
+
+  useEffect(() => {
+    if (avatar !== undefined) {
+      setSelectedAvatar(avatar);
+    }
+  }, [avatar]);
+
+  const handleVehicleClick = useCallback(() => {
+    setSelectedAvatar((prev) => pickRandomAvatar(prev));
+  }, []);
   const isLight =
     onDark === false ||
     inverted === false ||
@@ -1645,6 +1660,8 @@ export function Timemachine({
                 onDark={onDark}
                 inverted={inverted}
                 tone={tone}
+                avatar={selectedAvatar}
+                onVehicleClick={handleVehicleClick}
               />
             </svg>
           </div>

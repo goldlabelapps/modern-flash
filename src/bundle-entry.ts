@@ -14,6 +14,7 @@ import { Ident, IdentChar, Sky } from './MovieClips/Ident';
 import { Govmint } from './MovieClips/Govmint';
 import { Goldlabel } from './MovieClips/Goldlabel';
 import { Typewriter } from './MovieClips/Typewriter';
+import { ThreeDTown } from './MovieClips/ThreeDTown';
 import { HomeBtn } from './components/HomeBtn';
 import { soundManager, FlashSound, playSound, stopAllSounds, SOUND_MANIFEST, SOUND_CATALOG } from './Sound';
 import { themes, getTheme, appleTheme, AppleButton } from './themes';
@@ -103,6 +104,7 @@ if (typeof window !== 'undefined') {
     Govmint,
     Goldlabel,
     Typewriter,
+    ThreeDTown,
     HomeBtn,
     parsePrompt,
     actionScripts,
@@ -138,6 +140,7 @@ export {
   Govmint,
   Goldlabel,
   Typewriter,
+  ThreeDTown,
   HomeBtn,
   parsePrompt,
   actionScripts,

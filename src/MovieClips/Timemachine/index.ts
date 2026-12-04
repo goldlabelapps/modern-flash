@@ -12,3 +12,4 @@ export * from './ComedySignpost';
 export * from './LandingPad';
 export * from './LandingPadFireworks';
 export * from './types';
+export * from './avatars';

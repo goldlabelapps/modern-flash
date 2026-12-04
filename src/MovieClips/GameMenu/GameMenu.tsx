@@ -19,6 +19,7 @@ import { SoundFX } from '../SoundFX';
 import { Ident } from '../Ident';
 import { Goldlabel } from '../Goldlabel';
 import { Typewriter } from '../Typewriter';
+import { ThreeDTown } from '../ThreeDTown';
 import { Govmint } from '../Govmint';
 import { SpriteMC } from '../Sprite';
 import { AgentText } from '../Typography/AgentText';
@@ -631,6 +632,9 @@ export function GameMenu({
       case 'typewriter':
       case 'Typewriter':
         return <Typewriter />;
+      case '3d-town':
+      case 'ThreeDTown':
+        return <ThreeDTown />;
       case 'govmint':
       case 'Govmint':
         return <Govmint />;
