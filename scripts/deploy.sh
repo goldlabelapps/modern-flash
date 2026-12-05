@@ -39,7 +39,8 @@ if [ "${TARGET}" = "all" ] || [ "${TARGET}" = "studio" ]; then
   echo "[Studio] Setting remote directory permissions..."
   ${SSH_CMD} "${SSH_TARGET}" "sudo mkdir -p /var/www/modern-flash-studio && sudo chown -R ${VM_USER}:www-data /var/www/modern-flash-studio"
   echo "[Studio] Synchronising Vite Studio artifacts via rsync..."
-  rsync -avz --delete -e "${SSH_CMD}" "${ROOT_DIR}/dist-studio/" "${SSH_TARGET}:/var/www/modern-flash-studio/"
+  rsync -avz --delete --exclude 'womblator/mp4' -e "${SSH_CMD}" "${ROOT_DIR}/dist-studio/" "${SSH_TARGET}:/var/www/modern-flash-studio/"
+  rsync -avz -e "${SSH_CMD}" "${ROOT_DIR}/public/womblator/mp4/" "${SSH_TARGET}:/var/www/modern-flash-studio/womblator/mp4/"
   echo "[Studio] Reloading Caddy edge server..."
   ${SSH_CMD} "${SSH_TARGET}" "sudo systemctl reload caddy"
 fi

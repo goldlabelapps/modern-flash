@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import {
   useState,
   useEffect,
@@ -20,7 +21,8 @@ import { Ident } from '../Ident';
 import { Goldlabel } from '../Goldlabel';
 import { Typewriter } from '../Typewriter';
 import { ThreeDTown } from '../ThreeDTown';
-import { Womblator } from '../Womblator';
+import { Womblator, WomblatorLogo } from '../Womblator';
+import womblatorBgThumb from '../Womblator/assets/jpg/thumbs/06_Tricycle_Race/01_Empty_Track_Start.jpg';
 import { Govmint } from '../Govmint';
 import { SpriteMC } from '../Sprite';
 import { AgentText } from '../Typography/AgentText';
@@ -198,6 +200,47 @@ function TimeMachineCardStarfield() {
   );
 }
 
+function WomblatorCardBackground() {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        inset: 0,
+        width: '100%',
+        height: '100%',
+        pointerEvents: 'none',
+        zIndex: 0,
+        overflow: 'hidden',
+      }}
+    >
+      <img
+        src={womblatorBgThumb}
+        alt=""
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          objectPosition: 'center 42%',
+          // Crop out 4:3 black pillarbox bars baked into the source frame
+          transform: 'scale(1.36)',
+          display: 'block',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'radial-gradient(ellipse 88% 82% at 50% 50%, rgba(15, 23, 42, 0.34) 0%, rgba(2, 6, 23, 0.64) 100%)',
+        }}
+      />
+    </div>
+  );
+}
+
 interface LogoMenuButtonProps {
   label: string;
   selected: boolean;
@@ -282,7 +325,7 @@ function LogoMenuButton({
         position: 'relative',
         width: '100%',
         height: '100%',
-        minHeight: '152px',
+        minHeight: '102px',
         margin: 0,
         padding: '16px 20px',
         boxSizing: 'border-box',
@@ -361,6 +404,14 @@ export function GameMenu({
 
   // Default menu covering primary games
   const defaultItems: GameMenuItem[] = [
+    {
+      id: 'womblator',
+      label: 'Womblator',
+      description: '1970s PAL-era Womblator television',
+      badge: 'TV',
+      icon: '📺',
+      movie: 'womblator',
+    },
     {
       id: 'poker-dice',
       label: 'Poker Dice',
@@ -827,11 +878,11 @@ export function GameMenu({
                   gap: 20px;
                 }
                 .flash-game-menu-tv-header {
-                  height: 224px !important;
-                  min-height: 224px !important;
+                  height: 174px !important;
+                  min-height: 174px !important;
                 }
                 .flash-game-menu-card {
-                  min-height: 224px !important;
+                  min-height: 174px !important;
                   padding: 24px 22px !important;
                 }
               }
@@ -840,12 +891,12 @@ export function GameMenu({
               {navStack.length === 0 && (
                 <header
                   aria-label="Featured Flash Movie"
-                  className="flash-game-menu-row-full flash-game-menu-tv-header"
+                  className="flash-game-menu-tv-header"
                   style={{
                     position: 'relative',
                     width: '100%',
-                    height: '152px',
-                    minHeight: '152px',
+                    height: '102px',
+                    minHeight: '102px',
                     margin: 0,
                     padding: '12px',
                     boxSizing: 'border-box',
@@ -946,6 +997,28 @@ export function GameMenu({
                       onFocusSelect={() => setSelectedIndex(idx)}
                     >
                       <TimemachineLogo width="100%" height="auto" decorative animated={false} />
+                    </LogoMenuButton>
+                  );
+                }
+
+                if (item.id === 'womblator' || item.movie === 'womblator') {
+                  return (
+                    <LogoMenuButton
+                      key={item.id}
+                      label={item.label || 'Womblator'}
+                      selected={isSelected}
+                      background={<WomblatorCardBackground />}
+                      onClick={() => {
+                        setSelectedIndex(idx);
+                        activateItem(item);
+                      }}
+                      onMouseEnter={() => {
+                        setSelectedIndex(idx);
+                        triggerSound('blip');
+                      }}
+                      onFocusSelect={() => setSelectedIndex(idx)}
+                    >
+                      <WomblatorLogo width="100%" height="auto" mode="dark" decorative />
                     </LogoMenuButton>
                   );
                 }

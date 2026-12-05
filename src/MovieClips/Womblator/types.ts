@@ -2,6 +2,26 @@ import type { CSSProperties } from 'react';
 
 export type WomblatorMode = 'light' | 'dark';
 
+export type WomblatorStageMode = 'notplaying' | 'playing' | 'waiting';
+
+export interface WomblatorClip {
+  id: string;
+  episode: string;
+  title: string;
+  description: string;
+  thumbnail: string;
+  src: string;
+  length: number;
+  wombles: string[];
+  tags: string[];
+}
+
+export interface ClipCardProps {
+  clip: WomblatorClip;
+  mode?: WomblatorMode;
+  onClick?: (clip: WomblatorClip) => void;
+}
+
 export interface WomblatorProps {
   /**
    * Stage presentation width (defaults to '100%').

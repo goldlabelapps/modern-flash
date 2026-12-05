@@ -1,8 +1,84 @@
+/// <reference types="vite/client" />
 import { useEffect, useRef, useState, type FC } from 'react';
 import { gsap } from 'gsap';
-import { HomeBtn } from '../../components/HomeBtn';
 import { prefersReducedMotion } from '../../themes/apple/sproing';
-import type { WomblatorMode, WomblatorProps } from './types';
+import { VintageButton } from '../../themes';
+import clipsData from './assets/json/clips.json';
+import { ClipListCard } from './ClipListCard';
+import { RetroTV } from './RetroTV';
+import { WomblatorLogo } from './WomblatorLogo';
+import type {
+  WomblatorClip,
+  WomblatorMode,
+  WomblatorProps,
+} from './types';
+
+const ALL_CLIPS = clipsData as WomblatorClip[];
+
+const FAVOURITES_STORAGE_KEY = 'womblator:favourites';
+const CURRENT_CLIP_STORAGE_KEY = 'womblator:current-clip';
+
+function loadInitialClip(): WomblatorClip {
+  if (typeof window === 'undefined') return ALL_CLIPS[0];
+  try {
+    const savedId = window.localStorage.getItem(CURRENT_CLIP_STORAGE_KEY);
+    if (!savedId) return ALL_CLIPS[0];
+    return ALL_CLIPS.find((c) => c.id === savedId) ?? ALL_CLIPS[0];
+  } catch {
+    return ALL_CLIPS[0];
+  }
+}
+
+function saveCurrentClip(id: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(CURRENT_CLIP_STORAGE_KEY, id);
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
+}
+
+function loadFavourites(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(FAVOURITES_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveFavourites(ids: string[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(FAVOURITES_STORAGE_KEY, JSON.stringify(ids));
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
+}
+
+function resolveVideoUrl(srcPath: string): string {
+  const clean = srcPath.replace(/^\.\//, '').replace(/^assets\/mp4\//, '');
+  const relativeUrl = `/womblator/mp4/${clean}`;
+
+  if (typeof window !== 'undefined') {
+    const { hostname, port } = window.location;
+    const isFlashOrigin =
+      hostname === 'modern-flash.pro' ||
+      hostname === 'studio.modern-flash.pro' ||
+      ((hostname === 'localhost' || hostname === '127.0.0.1') &&
+        (port === '3800' || port === '3830' || port === '3880'));
+    if (!isFlashOrigin) {
+      return `https://modern-flash.pro${relativeUrl}`;
+    }
+  }
+
+  return relativeUrl;
+}
 
 function resolveHostMode(): WomblatorMode {
   if (typeof document !== 'undefined') {
@@ -46,12 +122,35 @@ export const Womblator: FC<WomblatorProps> = ({
   };
 
   const [currentMode, setCurrentMode] = useState<WomblatorMode>(initialMode);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(autoPlay);
+  const [isAutoPlayEnabled, setIsAutoPlayEnabled] = useState(autoPlay);
+  const [clip, setClip] = useState<WomblatorClip>(() => loadInitialClip());
+  const [favouriteIds, setFavouriteIds] = useState<string[]>(() =>
+    loadFavourites(),
+  );
+  const [shareFeedback, setShareFeedback] = useState(false);
+  const [isWide, setIsWide] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 1201px)').matches
+      : false,
+  );
   const stageRef = useRef<HTMLDivElement>(null);
-  const outerRingRef = useRef<SVGCircleElement>(null);
-  const innerRingRef = useRef<SVGCircleElement>(null);
-  const coreRef = useRef<SVGGElement>(null);
-  const titleRef = useRef<HTMLDivElement>(null);
+  const tvRef = useRef<HTMLDivElement>(null);
+  const clipListRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
+  const shouldAutoPlayRef = useRef<boolean>(autoPlay);
+  const wasAutoMutedRef = useRef<boolean>(autoPlay);
+
+  const activeIndex = Math.max(
+    0,
+    ALL_CLIPS.findIndex((c) => c.id === clip.id),
+  );
+  const orderedClips = [
+    ...ALL_CLIPS.slice(activeIndex),
+    ...ALL_CLIPS.slice(0, activeIndex),
+  ];
 
   useEffect(() => {
     if (propMode) {
@@ -101,20 +200,25 @@ export const Womblator: FC<WomblatorProps> = ({
   }, [propMode, propTheme]);
 
   useEffect(() => {
-    const outerRing = outerRingRef.current;
-    const innerRing = innerRingRef.current;
-    const core = coreRef.current;
-    const title = titleRef.current;
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 1201px)');
+    setIsWide(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsWide(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
-    if (!outerRing || !innerRing || !core || !title) return;
+  useEffect(() => {
+    const tv = tvRef.current;
+
+    if (!tv) return;
 
     timelineRef.current?.kill();
 
     if (prefersReducedMotion()) {
-      gsap.set([outerRing, innerRing, core, title], {
+      gsap.set(tv, {
         opacity: 1,
         scale: 1,
-        rotation: 0,
         y: 0,
       });
       return;
@@ -122,88 +226,24 @@ export const Womblator: FC<WomblatorProps> = ({
 
     const tl = gsap.timeline({
       paused: !autoPlay,
-      repeat: loop ? -1 : 0,
       onComplete: () => onComplete?.(),
-      onRepeat: () => onComplete?.(),
     });
     tl.timeScale(speed);
 
-    gsap.set(outerRing, {
+    gsap.set(tv, {
       transformOrigin: '50% 50%',
-      scale: 0.72,
+      scale: 0.9,
       opacity: 0,
-      rotation: 0,
-    });
-    gsap.set(innerRing, {
-      transformOrigin: '50% 50%',
-      scale: 0.6,
-      opacity: 0,
-      rotation: 0,
-    });
-    gsap.set(core, {
-      transformOrigin: '50% 50%',
-      scale: 0.5,
-      opacity: 0,
-    });
-    gsap.set(title, {
-      opacity: 0,
-      y: 16,
+      y: 12,
     });
 
-    tl.to(outerRing, {
+    tl.to(tv, {
       opacity: 1,
       scale: 1,
-      duration: 0.65,
-      ease: 'elastic.out(1, 0.65)',
-    })
-      .to(
-        innerRing,
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 0.6,
-          ease: 'elastic.out(1, 0.7)',
-        },
-        '-=0.45',
-      )
-      .to(
-        core,
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 0.55,
-          ease: 'back.out(1.7)',
-        },
-        '-=0.4',
-      )
-      .to(
-        title,
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.45,
-          ease: 'power2.out',
-        },
-        '-=0.35',
-      )
-      .to(
-        outerRing,
-        {
-          rotation: 360,
-          duration: 4,
-          ease: 'none',
-        },
-        '+=0.1',
-      )
-      .to(
-        innerRing,
-        {
-          rotation: -360,
-          duration: 4,
-          ease: 'none',
-        },
-        '<',
-      );
+      y: 0,
+      duration: 0.55,
+      ease: 'back.out(1.4)',
+    });
 
     timelineRef.current = tl;
 
@@ -216,14 +256,157 @@ export const Womblator: FC<WomblatorProps> = ({
   const isDark = currentMode === 'dark';
   const bg = isDark ? '#050814' : '#f8fafc';
   const fg = isDark ? '#f8fafc' : '#0f172a';
-  const muted = isDark ? '#94a3b8' : '#475569';
-  const accent = '#15868F';
-  const accentSecondary = '#f59e0b';
+  const videoUrl = resolveVideoUrl(clip.src);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.currentTime = 0;
+    if (!shouldAutoPlayRef.current) {
+      video.pause();
+      setIsPlaying(false);
+      return;
+    }
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        setIsPlaying(false);
+      });
+    }
+  }, [clip.id, videoUrl]);
+
+  useEffect(() => {
+    saveCurrentClip(clip.id);
+    clipListRef.current?.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  }, [clip.id]);
+
+  const handleStepClip = (direction: -1 | 1) => {
+    if (ALL_CLIPS.length === 0) return;
+    shouldAutoPlayRef.current = true;
+    const nextIndex =
+      (activeIndex + direction + ALL_CLIPS.length) % ALL_CLIPS.length;
+    setClip(ALL_CLIPS[nextIndex]);
+  };
+
+  const handleSelectListClip = (nextClip: WomblatorClip) => {
+    shouldAutoPlayRef.current = true;
+    if (wasAutoMutedRef.current) {
+      wasAutoMutedRef.current = false;
+      setIsMuted(false);
+      if (videoRef.current) {
+        videoRef.current.muted = false;
+      }
+    }
+    tvRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'center',
+    });
+
+    if (nextClip.id === clip.id) {
+      const video = videoRef.current;
+      if (!video) return;
+      video.currentTime = 0;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          setIsPlaying(false);
+        });
+      }
+      return;
+    }
+
+    setClip(nextClip);
+  };
+
+  const handleToggleVideo = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused || video.ended) {
+      if (video.ended) {
+        video.currentTime = 0;
+      }
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          setIsPlaying(false);
+        });
+      }
+    } else {
+      video.pause();
+    }
+  };
+
+  const handleToggleMute = () => {
+    wasAutoMutedRef.current = false;
+    setIsMuted((prev) => {
+      const next = !prev;
+      if (videoRef.current) {
+        videoRef.current.muted = next;
+      }
+      return next;
+    });
+  };
+
+  const handleToggleFavourite = () => {
+    setFavouriteIds((prev) => {
+      const next = prev.includes(clip.id)
+        ? prev.filter((id) => id !== clip.id)
+        : [...prev, clip.id];
+      saveFavourites(next);
+      return next;
+    });
+  };
+
+  const handleSendToFriend = async () => {
+    if (typeof window === 'undefined') return;
+    const shareUrl = window.location.href;
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try {
+        await navigator.share({
+          title: clip.title,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // User cancelled or share unavailable; fall back to clipboard copy
+      }
+    }
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        setShareFeedback(true);
+        window.setTimeout(() => setShareFeedback(false), 2000);
+      } catch {
+        // Ignore clipboard permission errors
+      }
+    }
+  };
+
+  const handleVideoEnded = () => {
+    setIsPlaying(false);
+    if (!isAutoPlayEnabled || ALL_CLIPS.length === 0) return;
+    const currentIndex = ALL_CLIPS.findIndex((c) => c.id === clip.id);
+    const nextIndex = currentIndex + 1;
+    if (nextIndex >= ALL_CLIPS.length) {
+      if (!loop) return;
+      shouldAutoPlayRef.current = true;
+      setClip(ALL_CLIPS[0]);
+      return;
+    }
+    shouldAutoPlayRef.current = true;
+    setClip(ALL_CLIPS[nextIndex]);
+  };
+
+  const isFavourite = favouriteIds.includes(clip.id);
 
   return (
     <div
       ref={stageRef}
       data-testid="womblator-movie-clip"
+      data-playing={isPlaying ? 'true' : 'false'}
       className={className}
       style={{
         position: 'relative',
@@ -231,100 +414,214 @@ export const Womblator: FC<WomblatorProps> = ({
         height,
         background: bg,
         color: fg,
-        overflow: 'hidden',
+        overflowX: 'hidden',
+        overflowY: 'auto',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: 'flex-start',
+        padding: '16px 16px 24px',
+        boxSizing: 'border-box',
+        gap: 12,
         userSelect: 'none',
         ...style,
       }}
     >
-      <HomeBtn />
-
-      <svg
-        viewBox="0 0 400 400"
-        width={260}
-        height={260}
-        aria-label="Womblator emblem"
-        style={{ display: 'block', overflow: 'visible' }}
-      >
-        <circle
-          ref={outerRingRef}
-          cx="200"
-          cy="200"
-          r="148"
-          fill="none"
-          stroke={accent}
-          strokeWidth="6"
-          strokeDasharray="24 14"
-          strokeLinecap="round"
-        />
-        <circle
-          ref={innerRingRef}
-          cx="200"
-          cy="200"
-          r="108"
-          fill="none"
-          stroke={accentSecondary}
-          strokeWidth="4"
-          strokeDasharray="12 12"
-          strokeLinecap="round"
-        />
-        <g ref={coreRef}>
-          <circle
-            cx="200"
-            cy="200"
-            r="64"
-            fill={accent}
-            stroke={isDark ? '#e2e8f0' : '#0f172a'}
-            strokeWidth="4"
-          />
-          <text
-            x="200"
-            y="218"
-            textAnchor="middle"
-            fill="#ffffff"
-            fontSize="56"
-            fontWeight="800"
-            fontFamily="system-ui, -apple-system, sans-serif"
-          >
-            W
-          </text>
-        </g>
-      </svg>
-
-      <div
-        ref={titleRef}
+      <header
+        data-testid="womblator-logo-header"
         style={{
-          marginTop: 20,
-          textAlign: 'center',
-          fontFamily: 'system-ui, -apple-system, sans-serif',
+          display: 'flex',
+          justifyContent: 'center',
+          width: isWide ? 'min(1220px, 94vw)' : 'min(1000px, 92vw)',
         }}
       >
-        <h1
+        <WomblatorLogo mode={currentMode} width="min(340px, 82vw)" />
+      </header>
+
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: isWide ? 'row-reverse' : 'column',
+          alignItems: isWide ? 'flex-start' : 'center',
+          gap: isWide ? 24 : 14,
+          width: isWide ? 'min(1220px, 94vw)' : 'min(1000px, 92vw)',
+        }}
+      >
+        <div
+          ref={tvRef}
           style={{
-            margin: 0,
-            fontSize: 42,
-            fontWeight: 800,
-            letterSpacing: '-0.03em',
-            lineHeight: 1.1,
+            width: '100%',
+            flex: isWide ? '1 1 0' : undefined,
+            minWidth: 0,
+            maxWidth: isWide ? 760 : 1000,
           }}
         >
-          Womblator
-        </h1>
-        <p
+          <RetroTV
+            videoRef={videoRef}
+            videoUrl={videoUrl}
+            title={clip.title}
+            hasStarted={true}
+            isPlaying={isPlaying}
+            isMuted={isMuted}
+            isFavourite={isFavourite}
+            mode={currentMode}
+            onTogglePlay={handleToggleVideo}
+            onToggleMute={handleToggleMute}
+            onToggleFavourite={handleToggleFavourite}
+            onPlayStateChange={setIsPlaying}
+            onEnded={handleVideoEnded}
+          />
+
+          <VintageButton
+            variant="secondary"
+            size="md"
+            label={shareFeedback ? 'Link copied' : 'Send to a friend'}
+            leadingIcon={
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+            }
+            onClick={() => void handleSendToFriend()}
+            style={{ width: '100%', marginTop: 14 }}
+          />
+        </div>
+
+        <div
           style={{
-            margin: '8px 0 0',
-            fontSize: 14,
-            fontWeight: 600,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
-            color: muted,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+            width: isWide ? 420 : '100%',
+            paddingTop: isWide ? 28 : 0,
+            flexShrink: isWide ? 0 : undefined,
           }}
         >
-          Modern Flash Stage Ready
-        </p>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+            }}
+          >
+            <label
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 10,
+                minHeight: 44,
+                padding: '0 4px',
+                fontFamily: 'Georgia, "Times New Roman", Times, serif',
+                fontSize: 15,
+                fontWeight: 700,
+                color: fg,
+                cursor: 'pointer',
+                userSelect: 'none',
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={isAutoPlayEnabled}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setIsAutoPlayEnabled(checked);
+                  shouldAutoPlayRef.current = checked;
+                }}
+                style={{
+                  width: 20,
+                  height: 20,
+                  accentColor: '#c26d1f',
+                  cursor: 'pointer',
+                }}
+              />
+              <span>Autoplay</span>
+            </label>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <VintageButton
+                variant="secondary"
+                size="sm"
+                ariaLabel="Previous clip"
+                onClick={() => handleStepClip(-1)}
+                style={{ padding: '6px 10px' }}
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </VintageButton>
+              <VintageButton
+                variant="secondary"
+                size="sm"
+                ariaLabel="Next clip"
+                onClick={() => handleStepClip(1)}
+                style={{ padding: '6px 10px' }}
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </VintageButton>
+            </div>
+          </div>
+
+          {orderedClips.length > 0 && (
+            <div
+              ref={clipListRef}
+              style={{
+                display: 'grid',
+                gridTemplateColumns: isWide
+                  ? '1fr'
+                  : 'repeat(auto-fill, minmax(240px, 1fr))',
+                gap: 10,
+                width: '100%',
+                maxHeight: isWide ? 520 : 380,
+                overflowY: 'auto',
+                padding: '2px 4px 6px 2px',
+                boxSizing: 'border-box',
+              }}
+            >
+              {orderedClips.map((item) => (
+                <ClipListCard
+                  key={item.id}
+                  clip={item}
+                  mode={currentMode}
+                  selected={item.id === clip.id}
+                  onSelect={handleSelectListClip}
+                />
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -26,7 +26,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         return pathSlug;
       }
     }
-    return '3d-town';
+    return 'goldlabel';
   })();
 
   // Studio canvas is dark-themed; mark host document for MovieClip auto-detection

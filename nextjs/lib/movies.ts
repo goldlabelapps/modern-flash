@@ -180,6 +180,17 @@ export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
     loop: false,
     speed: 1,
   },
+  {
+    slug: 'womblator',
+    movie: 'Womblator',
+    title: 'Womblator',
+    description:
+      '1970s PAL-era Womblator television stage MovieClip.',
+    keywords: ['Modern Flash', 'Womblator', 'Television', 'MovieClip', 'Retro'],
+    showHomeButton: true,
+    loop: false,
+    speed: 1,
+  },
 ] as const;
 
 const MOVIE_ROUTE_MAP = new Map<string, MovieRouteConfig>(
