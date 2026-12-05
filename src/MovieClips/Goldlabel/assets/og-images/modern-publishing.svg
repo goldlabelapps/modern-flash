@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Modern Publishing: Books. Guides. Standards.">
+  <defs>
+    <radialGradient id="mp-bg" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#0A3A4A" />
+      <stop offset="55%" stop-color="#062432" />
+      <stop offset="100%" stop-color="#03141E" />
+    </radialGradient>
+    <radialGradient id="mp-glow" cx="50%" cy="33%" r="34%">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="mp-badge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B3244" />
+      <stop offset="100%" stop-color="#041926" />
+    </linearGradient>
+    <linearGradient id="mp-bar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="50%" stop-color="#0D9488" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+    <pattern id="mp-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#22D3EE" stroke-opacity="0.05" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#mp-bg)" />
+  <rect width="1200" height="630" fill="url(#mp-grid)" />
+  <rect width="1200" height="630" fill="url(#mp-glow)" />
+
+  <circle cx="600" cy="206" r="186" fill="none" stroke="#22D3EE" stroke-opacity="0.1" stroke-width="1.5" />
+  <circle cx="600" cy="206" r="254" fill="none" stroke="#22D3EE" stroke-opacity="0.06" stroke-width="1.5" />
+
+  <path d="M0 572 C240 546, 460 604, 720 578 C960 554, 1080 574, 1200 556 L1200 630 L0 630 Z" fill="#0E7490" fill-opacity="0.28" />
+  <path d="M0 594 C280 612, 520 568, 820 590 C1000 602, 1110 584, 1200 596 L1200 630 L0 630 Z" fill="#155E75" fill-opacity="0.45" />
+
+  <circle cx="600" cy="206" r="126" fill="url(#mp-badge)" stroke="#FFFFFF" stroke-width="5" />
+  <circle cx="600" cy="206" r="110" fill="none" stroke="#22D3EE" stroke-opacity="0.7" stroke-width="2" />
+
+  <!-- Open book with bookmark ribbon -->
+  <path d="M534 160 C556 156, 582 162, 598 172 L598 242 C582 232, 556 226, 534 230 Z" fill="#FFFFFF" />
+  <path d="M666 160 C644 156, 618 162, 602 172 L602 242 C618 232, 644 226, 666 230 Z" fill="#FFFFFF" />
+  <path d="M534 238 C556 234, 582 240, 600 250 C618 240, 644 234, 666 238" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+  <path d="M595 162 L605 162 L605 212 L600 205 L595 212 Z" fill="#22D3EE" />
+
+  <text x="600" y="410" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-1.5">Modern Publishing</text>
+  <text x="600" y="462" text-anchor="middle" fill="#22D3EE" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="28" font-weight="600">Books. Guides. Standards.</text>
+  <rect x="532" y="492" width="136" height="5" rx="2.5" fill="url(#mp-bar)" />
+</svg>

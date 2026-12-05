@@ -3,8 +3,8 @@
   "flash-player.min.js": "54a0bd6b39f5",
   "movies/3d-town.swf.iife.js": "819bca91d9b4",
   "movies/3d-town.swf.js": "871896d8e6a7",
-  "movies/goldlabel.swf.iife.js": "b4828c2df76c",
-  "movies/goldlabel.swf.js": "63bfc0aa1c48",
+  "movies/goldlabel.swf.iife.js": "cde5643fe27e",
+  "movies/goldlabel.swf.js": "b464a342d5e9",
   "movies/govmint.swf.iife.js": "b1d2ed2cd0a7",
   "movies/govmint.swf.js": "f3322f5f385e",
   "movies/ident.swf.iife.js": "c4c192459ddc",
@@ -13,6 +13,6 @@
   "movies/poker-dice.swf.js": "c01349e0b198",
   "movies/typewriter.swf.iife.js": "e1166207f868",
   "movies/typewriter.swf.js": "9f2ea1c6ed23",
-  "movies/womblator.swf.iife.js": "f84d5156fba5",
-  "movies/womblator.swf.js": "390fccf8a714"
+  "movies/womblator.swf.iife.js": "c34e20387441",
+  "movies/womblator.swf.js": "2fb8ea796c17"
 }

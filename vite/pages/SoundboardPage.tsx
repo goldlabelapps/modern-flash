@@ -67,7 +67,7 @@ export function SoundboardPage({ onNavigate }: SoundboardPageProps) {
       <header
         style={{
           marginBottom: 28,
-          borderBottom: '1px solid #1e293b',
+          borderBottom: '1px solid #e2e8f0',
           paddingBottom: 20,
         }}
       >
@@ -83,6 +83,7 @@ export function SoundboardPage({ onNavigate }: SoundboardPageProps) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <HomeBtn
               size="sm"
+              tone="dark"
               onClick={() => {
                 if (onNavigate) onNavigate('/');
                 else window.location.pathname = '/';
@@ -94,13 +95,13 @@ export function SoundboardPage({ onNavigate }: SoundboardPageProps) {
                   fontSize: 26,
                   fontWeight: 800,
                   letterSpacing: '-0.02em',
-                  color: '#38bdf8',
+                  color: '#0f172a',
                   margin: 0,
                 }}
               >
                 Soundboard & Audio Asset Explorer
               </h1>
-              <p style={{ color: '#94a3b8', margin: '4px 0 0 0', fontSize: 13 }}>
+              <p style={{ color: '#475569', margin: '4px 0 0 0', fontSize: 13 }}>
                 Curated retro sound library, single-format AAC architecture (.m4a), and Web Audio API engine
               </p>
             </div>
@@ -130,10 +131,10 @@ export function SoundboardPage({ onNavigate }: SoundboardPageProps) {
             <span
               style={{
                 fontSize: 12,
-                background: '#1e293b',
+                background: '#e2e8f0',
                 padding: '6px 10px',
                 borderRadius: 4,
-                color: '#10b981',
+                color: '#047857',
                 fontWeight: 600,
               }}
             >
@@ -146,8 +147,8 @@ export function SoundboardPage({ onNavigate }: SoundboardPageProps) {
         <div
           style={{
             marginTop: 20,
-            background: '#0d1527',
-            border: '1px solid #1e293b',
+            background: '#ffffff',
+            border: '1px solid #e2e8f0',
             borderRadius: 8,
             padding: '12px 18px',
             display: 'flex',
@@ -179,7 +180,7 @@ export function SoundboardPage({ onNavigate }: SoundboardPageProps) {
             </button>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 12, color: '#94a3b8' }}>Volume:</span>
+              <span style={{ fontSize: 12, color: '#475569' }}>Volume:</span>
               <input
                 type="range"
                 min="0"
@@ -189,7 +190,7 @@ export function SoundboardPage({ onNavigate }: SoundboardPageProps) {
                 onChange={(e) => setMasterVolume(parseFloat(e.target.value))}
                 style={{ cursor: 'pointer', width: 90 }}
               />
-              <span style={{ fontSize: 12, color: '#f8fafc', width: 34 }}>
+              <span style={{ fontSize: 12, color: '#0f172a', width: 34 }}>
                 {Math.round(masterVolume * 100)}%
               </span>
             </div>
@@ -221,12 +222,12 @@ export function SoundboardPage({ onNavigate }: SoundboardPageProps) {
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{
               width: '100%',
-              background: '#0d1527',
-              border: '1px solid #334155',
+              background: '#ffffff',
+              border: '1px solid #cbd5e1',
               borderRadius: 8,
               padding: '12px 16px',
               fontSize: 14,
-              color: '#ffffff',
+              color: '#0f172a',
               boxSizing: 'border-box',
               outline: 'none',
             }}
@@ -244,9 +245,9 @@ export function SoundboardPage({ onNavigate }: SoundboardPageProps) {
             <button
               onClick={() => setSelectedCategory('all')}
               style={{
-                background: selectedCategory === 'all' ? '#15868F' : '#0d1527',
-                color: selectedCategory === 'all' ? '#ffffff' : '#94a3b8',
-                border: selectedCategory === 'all' ? '2px solid #2A2A2A' : '1px solid #1e293b',
+                background: selectedCategory === 'all' ? '#15868F' : '#ffffff',
+                color: selectedCategory === 'all' ? '#ffffff' : '#334155',
+                border: selectedCategory === 'all' ? '2px solid #2A2A2A' : '1px solid #cbd5e1',
                 boxShadow: selectedCategory === 'all' ? '2px 2px 0px 0px #2A2A2A' : 'none',
                 padding: '6px 12px',
                 borderRadius: 6,
@@ -263,9 +264,9 @@ export function SoundboardPage({ onNavigate }: SoundboardPageProps) {
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
                 style={{
-                  background: selectedCategory === cat.id ? '#15868F' : '#0d1527',
-                  color: selectedCategory === cat.id ? '#ffffff' : '#94a3b8',
-                  border: selectedCategory === cat.id ? '2px solid #2A2A2A' : '1px solid #1e293b',
+                  background: selectedCategory === cat.id ? '#15868F' : '#ffffff',
+                  color: selectedCategory === cat.id ? '#ffffff' : '#334155',
+                  border: selectedCategory === cat.id ? '2px solid #2A2A2A' : '1px solid #cbd5e1',
                   boxShadow: selectedCategory === cat.id ? '2px 2px 0px 0px #2A2A2A' : 'none',
                   padding: '6px 12px',
                   borderRadius: 6,
@@ -282,7 +283,7 @@ export function SoundboardPage({ onNavigate }: SoundboardPageProps) {
                   style={{
                     fontSize: 10,
                     opacity: 0.8,
-                    background: 'rgba(0,0,0,0.25)',
+                    background: selectedCategory === cat.id ? 'rgba(0,0,0,0.2)' : 'rgba(15,23,42,0.08)',
                     padding: '2px 5px',
                     borderRadius: 3,
                   }}
@@ -310,9 +311,9 @@ export function SoundboardPage({ onNavigate }: SoundboardPageProps) {
               <div
                 key={sound.id}
                 style={{
-                  background: '#0d1527',
-                  border: isPlaying ? '2px solid #38bdf8' : '1px solid #1e293b',
-                  boxShadow: isPlaying ? '0 0 12px rgba(56, 189, 248, 0.25)' : 'none',
+                  background: '#ffffff',
+                  border: isPlaying ? '2px solid #15868F' : '1px solid #e2e8f0',
+                  boxShadow: isPlaying ? '0 0 12px rgba(21, 134, 143, 0.2)' : 'none',
                   borderRadius: 8,
                   padding: '16px',
                   display: 'flex',
@@ -337,8 +338,8 @@ export function SoundboardPage({ onNavigate }: SoundboardPageProps) {
                         fontWeight: 700,
                         letterSpacing: '0.06em',
                         textTransform: 'uppercase',
-                        color: '#38bdf8',
-                        background: 'rgba(56, 189, 248, 0.12)',
+                        color: '#0284c7',
+                        background: 'rgba(2, 132, 199, 0.1)',
                         padding: '2px 6px',
                         borderRadius: 3,
                       }}
@@ -354,7 +355,7 @@ export function SoundboardPage({ onNavigate }: SoundboardPageProps) {
                     style={{
                       fontSize: 15,
                       fontWeight: 700,
-                      color: '#f8fafc',
+                      color: '#0f172a',
                       margin: '0 0 4px 0',
                     }}
                   >
@@ -365,7 +366,7 @@ export function SoundboardPage({ onNavigate }: SoundboardPageProps) {
                     style={{
                       fontSize: 11,
                       fontFamily: 'monospace',
-                      color: '#94a3b8',
+                      color: '#475569',
                       marginBottom: 8,
                     }}
                   >
@@ -419,9 +420,9 @@ export function SoundboardPage({ onNavigate }: SoundboardPageProps) {
                     onClick={() => handleCopyCode(sound.id)}
                     title="Copy ActionScript / TS usage code"
                     style={{
-                      background: copiedId === sound.id ? '#10b981' : '#1e293b',
-                      color: copiedId === sound.id ? '#ffffff' : '#94a3b8',
-                      border: '1px solid #334155',
+                      background: copiedId === sound.id ? '#10b981' : '#f1f5f9',
+                      color: copiedId === sound.id ? '#ffffff' : '#334155',
+                      border: '1px solid #cbd5e1',
                       borderRadius: 6,
                       padding: '8px 10px',
                       fontSize: 11,

@@ -57,22 +57,23 @@ export default function MyAnimation() {
   return (
     <div style={{ maxWidth: 1100, margin: '0 auto', padding: '32px 20px', minHeight: '100vh', overflowY: 'auto' }}>
       {/* Header */}
-      <header style={{ marginBottom: 32, borderBottom: '1px solid #1e293b', paddingBottom: 24 }}>
+      <header style={{ marginBottom: 32, borderBottom: '1px solid #e2e8f0', paddingBottom: 24 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <HomeBtn
                 size="sm"
+                tone="dark"
                 onClick={() => {
                   if (onNavigate) onNavigate('/');
                   else window.location.pathname = '/';
                 }}
               />
-              <h1 style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', color: '#38bdf8', margin: 0 }}>
+              <h1 style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', color: '#0f172a', margin: 0 }}>
                 Modern Flash
               </h1>
             </div>
-            <p style={{ color: '#94a3b8', marginTop: 8, fontSize: 14 }}>
+            <p style={{ color: '#475569', marginTop: 8, fontSize: 14 }}>
               Prompt-driven vector graphics and GSAP ActionScript choreography for Next.js & WordPress
             </p>
           </div>
@@ -99,10 +100,10 @@ export default function MyAnimation() {
             >
               🔊 Soundboard (108)
             </button>
-            <span style={{ fontSize: 12, background: '#1e293b', padding: '6px 10px', borderRadius: 4, color: '#38bdf8', fontWeight: 600 }}>
+            <span style={{ fontSize: 12, background: '#e2e8f0', padding: '6px 10px', borderRadius: 4, color: '#0369a1', fontWeight: 600 }}>
               ROUTE: /examples
             </span>
-            <span style={{ fontSize: 12, background: '#1e293b', padding: '6px 10px', borderRadius: 4, color: '#10b981', fontWeight: 600 }}>
+            <span style={{ fontSize: 12, background: '#e2e8f0', padding: '6px 10px', borderRadius: 4, color: '#047857', fontWeight: 600 }}>
               PORT 3800
             </span>
           </div>
@@ -112,8 +113,8 @@ export default function MyAnimation() {
       {/* Main Content Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 24 }}>
         {/* Chat Prompt Box */}
-        <section style={{ background: '#1e293b', padding: 20, borderRadius: 8, border: '1px solid #334155' }}>
-          <label style={{ display: 'block', fontSize: 13, fontWeight: 700, textTransform: 'uppercase', color: '#cbd5e1', marginBottom: 8 }}>
+        <section style={{ background: '#ffffff', padding: 20, borderRadius: 8, border: '1px solid #e2e8f0' }}>
+          <label style={{ display: 'block', fontSize: 13, fontWeight: 700, textTransform: 'uppercase', color: '#334155', marginBottom: 8 }}>
             Chat Prompt / Animation Directive:
           </label>
           <div style={{ display: 'flex', gap: 12 }}>
@@ -130,9 +131,9 @@ export default function MyAnimation() {
                 padding: '12px 16px',
                 fontSize: 15,
                 borderRadius: 6,
-                border: '2px solid #475569',
-                background: '#0f172a',
-                color: '#ffffff',
+                border: '2px solid #cbd5e1',
+                background: '#f8fafc',
+                color: '#0f172a',
                 outline: 'none',
               }}
             />
@@ -166,9 +167,9 @@ export default function MyAnimation() {
                   handleGenerate(p);
                 }}
                 style={{
-                  background: '#0f172a',
-                  border: '1px solid #334155',
-                  color: '#94a3b8',
+                  background: '#f1f5f9',
+                  border: '1px solid #cbd5e1',
+                  color: '#334155',
                   padding: '4px 10px',
                   borderRadius: 4,
                   fontSize: 12,
@@ -182,33 +183,33 @@ export default function MyAnimation() {
         </section>
 
         {/* Studio Stage Canvas */}
-        <section style={{ background: '#0f172a', borderRadius: 8, border: '2px solid #334155', overflow: 'hidden' }}>
-          <div style={{ padding: '12px 16px', background: '#1e293b', borderBottom: '1px solid #334155', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <section style={{ background: '#ffffff', borderRadius: 8, border: '2px solid #cbd5e1', overflow: 'hidden' }}>
+          <div style={{ padding: '12px 16px', background: '#f1f5f9', borderBottom: '1px solid #cbd5e1', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
-              <span style={{ fontWeight: 700, fontSize: 14, color: '#e2e8f0' }}>Stage Preview: </span>
-              <span style={{ color: '#38bdf8', fontSize: 13 }}>{activeScene.title}</span>
+              <span style={{ fontWeight: 700, fontSize: 14, color: '#0f172a' }}>Stage Preview: </span>
+              <span style={{ color: '#0284c7', fontSize: 13 }}>{activeScene.title}</span>
             </div>
             {/* Playback Controls */}
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               <button
                 onClick={() => flashRef.current?.play()}
-                style={{ background: '#334155', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: 4, cursor: 'pointer', fontSize: 12 }}
+                style={{ background: '#ffffff', color: '#0f172a', border: '1px solid #cbd5e1', padding: '6px 12px', borderRadius: 4, cursor: 'pointer', fontSize: 12 }}
               >
                 ▶ Play
               </button>
               <button
                 onClick={() => flashRef.current?.pause()}
-                style={{ background: '#334155', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: 4, cursor: 'pointer', fontSize: 12 }}
+                style={{ background: '#ffffff', color: '#0f172a', border: '1px solid #cbd5e1', padding: '6px 12px', borderRadius: 4, cursor: 'pointer', fontSize: 12 }}
               >
                 ⏸ Pause
               </button>
               <button
                 onClick={() => flashRef.current?.restart()}
-                style={{ background: '#334155', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: 4, cursor: 'pointer', fontSize: 12 }}
+                style={{ background: '#ffffff', color: '#0f172a', border: '1px solid #cbd5e1', padding: '6px 12px', borderRadius: 4, cursor: 'pointer', fontSize: 12 }}
               >
                 ↺ Restart
               </button>
-              <label style={{ fontSize: 12, color: '#94a3b8', marginLeft: 8 }}>Speed: {speed}x</label>
+              <label style={{ fontSize: 12, color: '#475569', marginLeft: 8 }}>Speed: {speed}x</label>
               <input
                 type="range"
                 min="0.25"
@@ -235,16 +236,16 @@ export default function MyAnimation() {
         </section>
 
         {/* Dual Integration Exporter */}
-        <section style={{ background: '#1e293b', padding: 20, borderRadius: 8, border: '1px solid #334155' }}>
+        <section style={{ background: '#ffffff', padding: 20, borderRadius: 8, border: '1px solid #e2e8f0' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <h3 style={{ fontSize: 15, fontWeight: 700, color: '#f1f5f9' }}>Dual Integration Exporter</h3>
+            <h3 style={{ fontSize: 15, fontWeight: 700, color: '#0f172a' }}>Dual Integration Exporter</h3>
             <div style={{ display: 'flex', gap: 6 }}>
               <button
                 onClick={() => setExportTab('nextjs')}
                 style={{
-                  background: exportTab === 'nextjs' ? '#15868F' : '#0f172a',
-                  color: '#fff',
-                  border: 'none',
+                  background: exportTab === 'nextjs' ? '#15868F' : '#f1f5f9',
+                  color: exportTab === 'nextjs' ? '#ffffff' : '#334155',
+                  border: '1px solid #cbd5e1',
                   padding: '6px 12px',
                   borderRadius: 4,
                   fontSize: 12,
@@ -257,9 +258,9 @@ export default function MyAnimation() {
               <button
                 onClick={() => setExportTab('wordpress')}
                 style={{
-                  background: exportTab === 'wordpress' ? '#15868F' : '#0f172a',
-                  color: '#fff',
-                  border: 'none',
+                  background: exportTab === 'wordpress' ? '#15868F' : '#f1f5f9',
+                  color: exportTab === 'wordpress' ? '#ffffff' : '#334155',
+                  border: '1px solid #cbd5e1',
                   padding: '6px 12px',
                   borderRadius: 4,
                   fontSize: 12,
@@ -272,9 +273,9 @@ export default function MyAnimation() {
               <button
                 onClick={() => setExportTab('json')}
                 style={{
-                  background: exportTab === 'json' ? '#15868F' : '#0f172a',
-                  color: '#fff',
-                  border: 'none',
+                  background: exportTab === 'json' ? '#15868F' : '#f1f5f9',
+                  color: exportTab === 'json' ? '#ffffff' : '#334155',
+                  border: '1px solid #cbd5e1',
                   padding: '6px 12px',
                   borderRadius: 4,
                   fontSize: 12,
@@ -289,13 +290,13 @@ export default function MyAnimation() {
 
           <pre
             style={{
-              background: '#0a0f1d',
+              background: '#f8fafc',
               padding: 16,
               borderRadius: 6,
               fontSize: 13,
-              color: '#38bdf8',
+              color: '#0369a1',
               overflowX: 'auto',
-              border: '1px solid #1e293b',
+              border: '1px solid #e2e8f0',
               lineHeight: 1.5,
             }}
           >
