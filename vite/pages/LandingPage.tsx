@@ -26,7 +26,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         return pathSlug;
       }
     }
-    return 'game-menu';
+    return 'goldlabel';
   })();
 
   // Studio canvas is dark-themed; mark host document for MovieClip auto-detection

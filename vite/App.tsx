@@ -41,13 +41,13 @@ export default function App() {
     return <ExamplesPage onNavigate={navigate} />;
   }
 
-  // Route-based movie slug or default to GameMenu
+  // Route-based movie slug or default to Goldlabel
   const pathSlug = currentPath.replace(/^\/+|\/+$/g, '');
   const movieFromRoute =
     pathSlug && pathSlug !== 'examples' && pathSlug !== 'sounds' && pathSlug !== 'soundboard'
       ? pathSlug
-      : 'game-menu';
+      : 'goldlabel';
 
-  // Default studio view with GameMenu
+  // Default studio view with Goldlabel
   return <LandingPage onNavigate={navigate} movie={movieFromRoute} />;
 }

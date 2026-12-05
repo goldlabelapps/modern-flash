@@ -325,7 +325,7 @@ function LogoMenuButton({
         position: 'relative',
         width: '100%',
         height: '100%',
-        minHeight: '152px',
+        minHeight: '102px',
         margin: 0,
         padding: '16px 20px',
         boxSizing: 'border-box',
@@ -405,6 +405,14 @@ export function GameMenu({
   // Default menu covering primary games
   const defaultItems: GameMenuItem[] = [
     {
+      id: 'womblator',
+      label: 'Womblator',
+      description: '1970s PAL-era Womblator television',
+      badge: 'TV',
+      icon: '📺',
+      movie: 'womblator',
+    },
+    {
       id: 'poker-dice',
       label: 'Poker Dice',
       description: 'Single die vector placeholder graphic',
@@ -419,14 +427,6 @@ export function GameMenu({
       badge: 'TIME',
       icon: '⏳',
       movie: 'timemachine',
-    },
-    {
-      id: 'womblator',
-      label: 'Womblator',
-      description: '1970s PAL-era Womblator television',
-      badge: 'TV',
-      icon: '📺',
-      movie: 'womblator',
     },
   ];
 
@@ -878,11 +878,11 @@ export function GameMenu({
                   gap: 20px;
                 }
                 .flash-game-menu-tv-header {
-                  height: 224px !important;
-                  min-height: 224px !important;
+                  height: 174px !important;
+                  min-height: 174px !important;
                 }
                 .flash-game-menu-card {
-                  min-height: 224px !important;
+                  min-height: 174px !important;
                   padding: 24px 22px !important;
                 }
               }
@@ -891,12 +891,12 @@ export function GameMenu({
               {navStack.length === 0 && (
                 <header
                   aria-label="Featured Flash Movie"
-                  className="flash-game-menu-row-full flash-game-menu-tv-header"
+                  className="flash-game-menu-tv-header"
                   style={{
                     position: 'relative',
                     width: '100%',
-                    height: '152px',
-                    minHeight: '152px',
+                    height: '102px',
+                    minHeight: '102px',
                     margin: 0,
                     padding: '12px',
                     boxSizing: 'border-box',
