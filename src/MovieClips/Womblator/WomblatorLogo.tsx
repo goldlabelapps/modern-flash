@@ -1,5 +1,6 @@
 import { useId, type CSSProperties } from 'react';
 import type { WomblatorMode } from './types';
+import madameCholetImg from './assets/chatGPT/womble chairlift.jpg';
 
 export interface WomblatorLogoProps {
   /** Rendered width of the vector logo (CSS length or pixels). */
@@ -27,17 +28,18 @@ export function WomblatorLogo({
   mode = 'light',
   className,
   style,
-  ariaLabel = 'Womblator',
+  ariaLabel = 'The Womblator',
   decorative = false,
 }: WomblatorLogoProps) {
   const uid = useId().replace(/:/g, '');
   const wordGradId = `${uid}-word`;
   const woodGradId = `${uid}-wood`;
-  const chipGradId = `${uid}-chip`;
-  const chipBorderId = `${uid}-chip-border`;
-  const noisePatternId = `${uid}-noise`;
+  const pillGradId = `${uid}-pill`;
+  const pillBorderId = `${uid}-pill-border`;
+  const thePillGradId = `${uid}-the-pill`;
   const scanlinePatternId = `${uid}-scanlines`;
   const crtClipId = `${uid}-crt-clip`;
+  const noseClipId = `${uid}-nose-clip`;
   const isDark = mode === 'dark';
 
   return (
@@ -48,7 +50,7 @@ export function WomblatorLogo({
         display: 'inline-block',
         width,
         height: height === 'auto' ? undefined : height,
-        aspectRatio: '460 / 96',
+        aspectRatio: '480 / 96',
         overflow: 'visible',
         ...style,
       }}
@@ -57,7 +59,7 @@ export function WomblatorLogo({
       aria-hidden={decorative ? true : undefined}
     >
       <svg
-        viewBox="0 0 460 96"
+        viewBox="0 0 480 96"
         width="100%"
         height="100%"
         style={{ display: 'block', overflow: 'visible', pointerEvents: 'none' }}
@@ -76,52 +78,31 @@ export function WomblatorLogo({
             <stop offset="100%" stopColor="#3d2210" />
           </linearGradient>
 
-          <linearGradient id={chipGradId} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor={isDark ? '#332820' : '#2e241d'} />
-            <stop offset="100%" stopColor={isDark ? '#18120e' : '#16110d'} />
+          <linearGradient id={pillGradId} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#1e4d3b" />
+            <stop offset="55%" stopColor="#133528" />
+            <stop offset="100%" stopColor="#0b2219" />
           </linearGradient>
 
-          <linearGradient id={chipBorderId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#14b8a6" stopOpacity="0.85" />
-            <stop offset="50%" stopColor="#fde047" stopOpacity="0.75" />
-            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.7" />
+          <linearGradient id={pillBorderId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.9" />
+            <stop offset="50%" stopColor="#fde68a" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#d97706" stopOpacity="0.9" />
+          </linearGradient>
+
+          <linearGradient id={thePillGradId} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#c94132" />
+            <stop offset="100%" stopColor="#852016" />
           </linearGradient>
 
           <clipPath id={crtClipId}>
             <rect x="10" y="26" width="40" height="36" rx="4.5" />
           </clipPath>
 
-          {/* 1970s CRT white-noise snow pattern */}
-          <pattern id={noisePatternId} width="12" height="12" patternUnits="userSpaceOnUse">
-            <rect width="12" height="12" fill="#232933" />
-            <rect x="0" y="0" width="2" height="1.5" fill="#f8fafc" opacity="0.85" />
-            <rect x="4" y="0" width="2" height="1.5" fill="#94a3b8" opacity="0.65" />
-            <rect x="8" y="0" width="2" height="1.5" fill="#0f172a" opacity="0.8" />
-            <rect x="2" y="1.5" width="2.5" height="1.5" fill="#e2e8f0" opacity="0.75" />
-            <rect x="6" y="1.5" width="2" height="1.5" fill="#475569" opacity="0.7" />
-            <rect x="10" y="1.5" width="2" height="1.5" fill="#f1f5f9" opacity="0.9" />
-            <rect x="1" y="3" width="2" height="1.5" fill="#64748b" opacity="0.75" />
-            <rect x="5" y="3" width="2.5" height="1.5" fill="#f8fafc" opacity="0.9" />
-            <rect x="9" y="3" width="2" height="1.5" fill="#cbd5e1" opacity="0.6" />
-            <rect x="0" y="4.5" width="2" height="1.5" fill="#cbd5e1" opacity="0.7" />
-            <rect x="3" y="4.5" width="2" height="1.5" fill="#0f172a" opacity="0.85" />
-            <rect x="7" y="4.5" width="2.5" height="1.5" fill="#e2e8f0" opacity="0.85" />
-            <rect x="10" y="4.5" width="2" height="1.5" fill="#334155" opacity="0.75" />
-            <rect x="2" y="6" width="2" height="1.5" fill="#f8fafc" opacity="0.9" />
-            <rect x="5" y="6" width="2" height="1.5" fill="#475569" opacity="0.75" />
-            <rect x="8" y="6" width="2" height="1.5" fill="#f1f5f9" opacity="0.7" />
-            <rect x="0" y="7.5" width="2.5" height="1.5" fill="#1e293b" opacity="0.8" />
-            <rect x="4" y="7.5" width="2" height="1.5" fill="#cbd5e1" opacity="0.85" />
-            <rect x="7" y="7.5" width="2" height="1.5" fill="#64748b" opacity="0.65" />
-            <rect x="10" y="7.5" width="2" height="1.5" fill="#f8fafc" opacity="0.8" />
-            <rect x="1" y="9" width="2" height="1.5" fill="#e2e8f0" opacity="0.8" />
-            <rect x="5" y="9" width="2.5" height="1.5" fill="#0f172a" opacity="0.75" />
-            <rect x="9" y="9" width="2" height="1.5" fill="#f1f5f9" opacity="0.85" />
-            <rect x="0" y="10.5" width="2" height="1.5" fill="#94a3b8" opacity="0.75" />
-            <rect x="3" y="10.5" width="2" height="1.5" fill="#f8fafc" opacity="0.8" />
-            <rect x="7" y="10.5" width="2" height="1.5" fill="#334155" opacity="0.8" />
-            <rect x="10" y="10.5" width="2" height="1.5" fill="#cbd5e1" opacity="0.65" />
-          </pattern>
+          {/* Tight snout & nose-tip clip so Madame Cholet's nose pops out of the TV bezel */}
+          <clipPath id={noseClipId}>
+            <ellipse cx="52.5" cy="46.2" rx="6.5" ry="4.4" />
+          </clipPath>
 
           {/* 625-line PAL horizontal raster scanlines */}
           <pattern id={scanlinePatternId} width="4" height="3" patternUnits="userSpaceOnUse">
@@ -130,7 +111,7 @@ export function WomblatorLogo({
         </defs>
 
         {/* Left emblem: mini 1970s rabbit-ear CRT */}
-        <g transform="translate(8, 6)">
+        <g transform="translate(0, 1) scale(1.2)">
           {/* Aerials */}
           <line
             x1="38"
@@ -150,8 +131,6 @@ export function WomblatorLogo({
             strokeWidth="2.8"
             strokeLinecap="round"
           />
-          <circle cx="20" cy="3" r="2.8" fill="#15868F" />
-          <circle cx="56" cy="3" r="2.8" fill="#15868F" />
 
           {/* Shadow */}
           <rect x="6" y="21" width="68" height="54" rx="10" fill="#14100d" />
@@ -178,17 +157,21 @@ export function WomblatorLogo({
             strokeWidth="2"
           />
           <g clipPath={`url(#${crtClipId})`}>
-            <rect x="10" y="26" width="40" height="36" fill={`url(#${noisePatternId})`} />
-            {/* Horizontal static tear streaks */}
-            <rect x="10" y="34" width="40" height="2" fill="#f8fafc" fillOpacity="0.28" />
-            <rect x="10" y="49" width="40" height="1.5" fill="#e2e8f0" fillOpacity="0.22" />
-            {/* Raster scanlines */}
-            <rect x="10" y="26" width="40" height="36" fill={`url(#${scanlinePatternId})`} />
+            <image
+              href={madameCholetImg}
+              x="-4"
+              y="9"
+              width="140"
+              height="140"
+              preserveAspectRatio="xMidYMid slice"
+            />
+            {/* Subtle raster scanlines */}
+            <rect x="10" y="26" width="40" height="36" fill={`url(#${scanlinePatternId})`} opacity="0.4" />
             {/* Curved CRT glass sheen */}
             <path
               d="M11 27 H36 L20 45 H11 Z"
               fill="#ffffff"
-              fillOpacity="0.1"
+              fillOpacity="0.12"
             />
           </g>
 
@@ -197,20 +180,62 @@ export function WomblatorLogo({
           <rect x="56" y="42" width="8" height="2.5" rx="1" fill="#14100d" />
           <rect x="56" y="48" width="8" height="2.5" rx="1" fill="#14100d" />
           <rect x="56" y="54" width="8" height="2.5" rx="1" fill="#14100d" />
+
+          {/* Pop-out nose & snout over the CRT bezel */}
+          <ellipse
+            cx="53.2"
+            cy="47.2"
+            rx="6.2"
+            ry="4.2"
+            fill="#000000"
+            fillOpacity="0.35"
+          />
+          <g clipPath={`url(#${noseClipId})`}>
+            <image
+              href={madameCholetImg}
+              x="-4"
+              y="9"
+              width="140"
+              height="140"
+              preserveAspectRatio="xMidYMid slice"
+            />
+          </g>
         </g>
 
-        {/* Retro WOMBLATOR wordmark */}
-        <g transform="translate(96, 0)">
+        {/* Retro THE WOMBLATOR wordmark */}
+        <g transform="translate(106, 0)">
+          {/* Widened horizontal background pill behind WOMBLATOR */}
+          <rect
+            x="-10"
+            y="28"
+            width="376"
+            height="58"
+            rx="14"
+            fill="#000000"
+            fillOpacity="0.42"
+            transform="translate(0, 3)"
+          />
+          <rect
+            x="-10"
+            y="28"
+            width="376"
+            height="58"
+            rx="14"
+            fill={`url(#${pillGradId})`}
+            stroke={`url(#${pillBorderId})`}
+            strokeWidth="2"
+          />
+
           <text
             x="178"
-            y="60"
+            y="73"
             textAnchor="middle"
-            fill={isDark ? '#020617' : '#2b2118'}
-            fillOpacity={isDark ? 0.85 : 0.25}
-            transform="translate(3, 3)"
+            fill="#000000"
+            fillOpacity="0.45"
+            transform="translate(0, 2)"
             style={{
               fontFamily: 'Georgia, "Times New Roman", Times, serif',
-              fontSize: 48,
+              fontSize: 46,
               fontWeight: 900,
               letterSpacing: '0.03em',
             }}
@@ -219,16 +244,16 @@ export function WomblatorLogo({
           </text>
           <text
             x="178"
-            y="60"
+            y="73"
             textAnchor="middle"
             fill={`url(#${wordGradId})`}
-            stroke={isDark ? '#1c140d' : '#231a14'}
+            stroke="#1c140d"
             strokeWidth="2"
             strokeLinejoin="round"
             paintOrder="stroke fill"
             style={{
               fontFamily: 'Georgia, "Times New Roman", Times, serif',
-              fontSize: 48,
+              fontSize: 46,
               fontWeight: 900,
               letterSpacing: '0.03em',
             }}
@@ -236,79 +261,57 @@ export function WomblatorLogo({
             WOMBLATOR
           </text>
 
-          {/* PAL ARCHIVE broadcast chip centered under WOMBLATOR */}
-          <g transform="translate(78, 0)">
-            {/* Offset shadow */}
-            <rect
-              x="4"
-              y="69"
-              width="196"
-              height="24"
-              rx="6"
-              fill={isDark ? '#020617' : '#14100d'}
-              fillOpacity={isDark ? 0.75 : 0.35}
-            />
-            {/* Chip body */}
-            <rect
-              x="2"
-              y="67"
-              width="196"
-              height="24"
-              rx="6"
-              fill={`url(#${chipGradId})`}
-              stroke={`url(#${chipBorderId})`}
-              strokeWidth="1.4"
-            />
-            {/* Subtle top bevel highlight */}
-            <line
-              x1="8"
-              y1="68.5"
-              x2="192"
-              y2="68.5"
-              stroke="#ffffff"
-              strokeOpacity="0.16"
-              strokeWidth="1"
-              strokeLinecap="round"
-            />
-            {/* Mini PAL colour-bar swatch */}
-            <rect
-              x="9"
-              y="72"
-              width="24"
-              height="14"
-              rx="2.5"
-              fill="#0b0f14"
-              stroke="rgba(255, 255, 255, 0.2)"
-              strokeWidth="0.8"
-            />
-            <rect x="11" y="73.5" width="5" height="11" fill="#f5efe0" />
-            <rect x="16" y="73.5" width="5" height="11" fill="#f59e0b" />
-            <rect x="21" y="73.5" width="5" height="11" fill="#14b8a6" />
-            <rect x="26" y="73.5" width="5" height="11" fill="#ef4444" />
-            {/* Hairline divider */}
-            <line
-              x1="40"
-              y1="72"
-              x2="40"
-              y2="86"
-              stroke="rgba(255, 255, 255, 0.18)"
-              strokeWidth="1"
-            />
-            <text
-              x="118"
-              y="83.2"
-              textAnchor="middle"
-              fill="#fffbeb"
-              style={{
-                fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-                fontSize: 12,
-                fontWeight: 800,
-                letterSpacing: '0.14em',
-              }}
-            >
-              PAL ARCHIVE
-            </text>
-          </g>
+          {/* Supertext badge: THE overlapping the top edge of the WOMBLATOR pill */}
+          <rect
+            x="141"
+            y="12"
+            width="74"
+            height="22"
+            rx="7"
+            fill="#000000"
+            fillOpacity="0.4"
+            transform="translate(0, 2)"
+          />
+          <rect
+            x="141"
+            y="12"
+            width="74"
+            height="22"
+            rx="7"
+            fill={`url(#${thePillGradId})`}
+            stroke={`url(#${pillBorderId})`}
+            strokeWidth="1.6"
+          />
+          <text
+            x="178"
+            y="27.5"
+            textAnchor="middle"
+            fill="#000000"
+            fillOpacity="0.4"
+            transform="translate(0, 1)"
+            style={{
+              fontFamily: '"Arial Black", "Impact", system-ui, sans-serif',
+              fontSize: 13,
+              fontWeight: 900,
+              letterSpacing: '0.26em',
+            }}
+          >
+            THE
+          </text>
+          <text
+            x="178"
+            y="27.5"
+            textAnchor="middle"
+            fill="#ffffff"
+            style={{
+              fontFamily: '"Arial Black", "Impact", system-ui, sans-serif',
+              fontSize: 13,
+              fontWeight: 900,
+              letterSpacing: '0.26em',
+            }}
+          >
+            THE
+          </text>
         </g>
       </svg>
     </div>

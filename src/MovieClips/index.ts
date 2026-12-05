@@ -16,6 +16,6 @@ export * from './Timemachine';
 export * from './Battletank';
 export * from './Goldlabel';
 export * from './Typewriter';
-export * from './ThreeDTown';
 export * from './Womblator';
+export * from './GPXRoute';
 

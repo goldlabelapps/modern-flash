@@ -26,12 +26,12 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         return pathSlug;
       }
     }
-    return 'goldlabel';
+    return 'game-menu';
   })();
 
-  // Studio canvas is light-themed; mark host document for MovieClip auto-detection
+  // Studio canvas is dark-themed; mark host document for MovieClip auto-detection
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', 'light');
+    document.documentElement.setAttribute('data-theme', 'dark');
   }, []);
 
   // Close dialog on Escape key
@@ -77,10 +77,10 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         width: '100vw',
         height: '100vh',
         overflow: 'hidden',
-        backgroundColor: '#f8fafc',
+        backgroundColor: '#0f172a',
         backgroundImage:
-          'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(76, 151, 156, 0.14), transparent 70%)',
-        color: '#0f172a',
+          'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(76, 151, 156, 0.22), transparent 70%)',
+        color: '#f8fafc',
         boxSizing: 'border-box',
         userSelect: 'none',
       }}

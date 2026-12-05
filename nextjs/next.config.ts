@@ -14,6 +14,15 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['mysql2'],
   reactStrictMode: true,
   devIndicators: false,
+  async redirects() {
+    return [
+      {
+        source: '/menu',
+        destination: '/',
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default withPWA(nextConfig);

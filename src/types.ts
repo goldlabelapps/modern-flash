@@ -85,10 +85,10 @@ export type BuiltinMovie =
   | 'Goldlabel'
   | 'typewriter'
   | 'Typewriter'
-  | '3d-town'
-  | 'ThreeDTown'
   | 'womblator'
-  | 'Womblator';
+  | 'Womblator'
+  | 'gpx-route'
+  | 'GPXRoute';
 
 export type { StarWarsProps, StarWarsProps as MacromediaProps } from './MovieClips/StarWars';
 export type { FlashStoryProps } from './MovieClips/FlashStory';
@@ -110,8 +110,8 @@ export type {
 export type { BattletankProps } from './MovieClips/Battletank';
 export type { GoldlabelProps, GoldlabelMode } from './MovieClips/Goldlabel';
 export type { TypewriterProps, TypewriterMode } from './MovieClips/Typewriter';
-export type { ThreeDTownProps, ThreeDTownMode } from './MovieClips/ThreeDTown';
 export type { WomblatorProps, WomblatorMode } from './MovieClips/Womblator';
+export type { GPXRouteProps, GPXRouteMode, GpxPoint, GpxRouteData, RouteType } from './MovieClips/GPXRoute';
 export type { HomeBtnProps } from './components/HomeBtn';
 
 /**
