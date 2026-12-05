@@ -201,17 +201,38 @@ else
   exit 1
 fi
 
-# 4. Publish standalone Flash Player runtime and compiled .swf.js movies to Goldlabel app
+# 4. Publish standalone Flash Player runtime and compiled .swf.js movies to Goldlabel app(s)
 GITHUB_ROOT="$(cd "${TRILOGY_ROOT}/.." && pwd)"
-GOLDLABEL_APP_PUBLIC="${GITHUB_ROOT}/nx-private/apps/goldlabel/public"
-GOLDLABEL_FLASH_DIR="${GOLDLABEL_FLASH_DIR:-${GOLDLABEL_APP_PUBLIC}/flash}"
+publish_goldlabel_target() {
+  local app_public="$1"
+  local label="$2"
+  local flash_dir="${app_public}/flash"
+  mkdir -p "${flash_dir}/movies"
+  cp "${FLASH_DIR}/dist/flash-player.js" "${flash_dir}/flash-player.js"
+  cp "${FLASH_DIR}/dist/flash-player.min.js" "${flash_dir}/flash-player.min.js"
+  publish_movies_to_dir "${flash_dir}/movies" "${label}/flash"
+  write_flash_manifest "${flash_dir}" "${label}/flash"
+}
 
-if [ -d "${GOLDLABEL_APP_PUBLIC}" ]; then
+PUBLISHED_GOLDLABEL=false
+if [ -n "${GOLDLABEL_FLASH_DIR:-}" ]; then
   mkdir -p "${GOLDLABEL_FLASH_DIR}/movies"
   cp "${FLASH_DIR}/dist/flash-player.js" "${GOLDLABEL_FLASH_DIR}/flash-player.js"
   cp "${FLASH_DIR}/dist/flash-player.min.js" "${GOLDLABEL_FLASH_DIR}/flash-player.min.js"
-  publish_movies_to_dir "${GOLDLABEL_FLASH_DIR}/movies" "nx-private/apps/goldlabel/public/flash"
-  write_flash_manifest "${GOLDLABEL_FLASH_DIR}" "nx-private/apps/goldlabel/public/flash"
+  publish_movies_to_dir "${GOLDLABEL_FLASH_DIR}/movies" "goldlabel-custom"
+  write_flash_manifest "${GOLDLABEL_FLASH_DIR}" "goldlabel-custom"
+  PUBLISHED_GOLDLABEL=true
 else
-  echo "[*] Skipping Goldlabel app SWF publish (sibling directory not found at ${GOLDLABEL_APP_PUBLIC})."
+  if [ -d "${TRILOGY_ROOT}/modern-nx/apps/goldlabel/public" ]; then
+    publish_goldlabel_target "${TRILOGY_ROOT}/modern-nx/apps/goldlabel/public" "modern-nx/apps/goldlabel/public"
+    PUBLISHED_GOLDLABEL=true
+  fi
+  if [ -d "${GITHUB_ROOT}/nx-private/apps/goldlabel/public" ]; then
+    publish_goldlabel_target "${GITHUB_ROOT}/nx-private/apps/goldlabel/public" "nx-private/apps/goldlabel/public"
+    PUBLISHED_GOLDLABEL=true
+  fi
+fi
+
+if [ "${PUBLISHED_GOLDLABEL}" = false ]; then
+  echo "[*] Skipping Goldlabel app SWF publish (no Goldlabel public directory found)."
 fi

@@ -1,25 +1,15 @@
 import { useEffect, useRef, useState, type FC } from 'react';
 import { gsap } from 'gsap';
-import { HomeBtn } from '../../components/HomeBtn';
 import { prefersReducedMotion } from '../../themes/apple/sproing';
 import type { GoldlabelMode, GoldlabelProps } from './types';
 import { WORDMARK_LETTERS } from './wordmarkPaths';
 
 // =============================================================================
 // Logo Geometry Constants (1200x630 Stage)
-// Vertical stacked lockup: Logo icon centered above "Goldlabel" wordmark paths.
-// Raw vector circle path spans Y: -184 to 184 (diameter 368 units).
-// ICON_SCALE = 128 / 368 ≈ 0.34783 renders the icon at 128px diameter (radius 64px).
-// ICON_CENTER_X = 600, ICON_CENTER_Y = 232 (bottom at 296, 48px above ascenders at 344).
-// DEGREE_X = 848, DEGREE_Y = 340 (target spot for Pingpongball degree character).
+// DEGREE_X = 848, DEGREE_Y = 210 (target spot for Pingpongball degree character).
 // =============================================================================
-const ICON_DIAMETER = 128;
-const RAW_CIRCLE_DIAMETER = 368;
-const ICON_SCALE = ICON_DIAMETER / RAW_CIRCLE_DIAMETER;
-const ICON_CENTER_X = 600;
-const ICON_CENTER_Y = 184;
 const DEGREE_X = 848;
-const DEGREE_Y = 292;
+const DEGREE_Y = 210;
 
 /**
  * Resolves the host document's active colour mode from explicit DOM markers
@@ -137,12 +127,9 @@ export const Goldlabel: FC<GoldlabelProps> = ({
   // DOM & GSAP references
   const containerRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<SVGGElement>(null);
-  const ringRef = useRef<SVGPathElement>(null);
-  const coreRef = useRef<SVGPolygonElement>(null);
   const letterRefs = useRef<(SVGPathElement | null)[]>([]);
   const ballBehindRef = useRef<SVGGElement>(null);
   const ballFrontRef = useRef<SVGGElement>(null);
-  const ctaRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const lettersTlRef = useRef<gsap.core.Timeline | null>(null);
   const lastReplayAtRef = useRef<number>(0);
@@ -189,21 +176,15 @@ export const Goldlabel: FC<GoldlabelProps> = ({
 
   useEffect(() => {
     const container = containerRef.current;
-    const ring = ringRef.current;
-    const core = coreRef.current;
     const letters = letterRefs.current.filter((el): el is SVGPathElement => el !== null);
     const ballBehind = ballBehindRef.current;
     const ballFront = ballFrontRef.current;
-    const cta = ctaRef.current;
 
     if (
       !container ||
-      !ring ||
-      !core ||
       letters.length !== WORDMARK_LETTERS.length ||
       !ballBehind ||
-      !ballFront ||
-      !cta
+      !ballFront
     ) {
       return;
     }
@@ -211,13 +192,10 @@ export const Goldlabel: FC<GoldlabelProps> = ({
     const balls = [ballBehind, ballFront];
 
     if (prefersReducedMotion()) {
-      gsap.set(ring, { opacity: 1, scale: 1, rotation: 0, svgOrigin: '0 0' });
-      gsap.set(core, { opacity: 1, scale: 1, x: 0, svgOrigin: '0 0' });
       gsap.set(letters, { opacity: 1, y: 0, scale: 1, rotation: 0 });
       gsap.set(balls, { x: DEGREE_X, y: DEGREE_Y, scale: 1, opacity: 1 });
       gsap.set(ballBehind, { visibility: 'hidden' });
       gsap.set(ballFront, { visibility: 'visible' });
-      gsap.set(cta, { opacity: 1, scaleX: 1, scaleY: 1, y: 0, pointerEvents: 'auto' });
       onComplete?.();
       return;
     }
@@ -236,18 +214,6 @@ export const Goldlabel: FC<GoldlabelProps> = ({
     tl.timeScale(speed);
 
     // Initial state setup
-    gsap.set(ring, {
-      opacity: 0,
-      scale: 0.85,
-      rotation: -180,
-      svgOrigin: '0 0',
-    });
-    gsap.set(core, {
-      opacity: 0,
-      scale: 0.82,
-      x: -16,
-      svgOrigin: '0 0',
-    });
     setLettersInitialState(letters);
     // Ball starts far off-stage and invisible so it never peeks in portrait mode
     gsap.set(balls, {
@@ -262,45 +228,10 @@ export const Goldlabel: FC<GoldlabelProps> = ({
     });
     gsap.set(ballBehind, { visibility: 'hidden' });
     gsap.set(ballFront, { visibility: 'visible' });
-    gsap.set(cta, {
-      opacity: 0,
-      scaleX: 0.55,
-      scaleY: 1.35,
-      y: 24,
-      pointerEvents: 'none',
-    });
 
     // =========================================================================
-    // 1. Logo Assembly & Staggered Letter Reveal (Completes before ball enters)
+    // 1. Staggered Letter Reveal (Completes before ball enters)
     // =========================================================================
-
-    // Surrounding ring spins cleanly around its exact center (0, 0)
-    tl.to(
-      ring,
-      {
-        opacity: 1,
-        scale: 1,
-        rotation: 0,
-        svgOrigin: '0 0',
-        duration: 0.65,
-        ease: 'power3.out',
-      },
-      0,
-    );
-
-    // Teal core arrow animates subtly after the ring begins settling
-    tl.to(
-      core,
-      {
-        opacity: 1,
-        scale: 1,
-        x: 0,
-        svgOrigin: '0 0',
-        duration: 0.42,
-        ease: 'power2.out',
-      },
-      0.38,
-    );
 
     // Individual letter paths stagger in with a slight twist and fade
     tl.to(
@@ -314,7 +245,7 @@ export const Goldlabel: FC<GoldlabelProps> = ({
         ease: 'back.out(1.4)',
         stagger: 0.045,
       },
-      0.45,
+      0,
     );
 
     // =========================================================================
@@ -483,51 +414,19 @@ export const Goldlabel: FC<GoldlabelProps> = ({
     });
 
     // =========================================================================
-    // 3. Modern Flash CTA Sproing (1 second after Pingpongball finishes)
-    // =========================================================================
-    tl.set(cta, { pointerEvents: 'auto' }, '>1');
-    tl.to(cta, {
-      opacity: 1,
-      scaleX: 1.08,
-      scaleY: 0.92,
-      y: -4,
-      duration: 0.18,
-      ease: 'power2.out',
-    });
-    tl.to(cta, {
-      scaleX: 1,
-      scaleY: 1,
-      y: 0,
-      duration: 0.55,
-      ease: 'elastic.out(1.35, 0.35)',
-    });
-
-    // =========================================================================
-    // 4. Hold, Animate Out & Repeat (Only when loop is enabled)
-    // When loop is false, the built logo & CTA stay on stage awaiting interaction.
+    // 3. Hold, Animate Out & Repeat (Only when loop is enabled)
+    // When loop is false, the built logo stays on stage awaiting interaction.
     // =========================================================================
     if (loop) {
       tl.to({}, { duration: holdDuration });
 
-      tl.to(cta, {
+      tl.to(balls, {
+        y: 200,
+        scale: 0,
         opacity: 0,
-        scale: 0.8,
-        y: 12,
-        pointerEvents: 'none',
-        duration: 0.22,
-        ease: 'back.in(1.5)',
+        duration: 0.28,
+        ease: 'back.in(1.7)',
       });
-      tl.to(
-        balls,
-        {
-          y: 200,
-          scale: 0,
-          opacity: 0,
-          duration: 0.28,
-          ease: 'back.in(1.7)',
-        },
-        '<0.04',
-      );
       tl.to(
         letters,
         {
@@ -537,30 +436,6 @@ export const Goldlabel: FC<GoldlabelProps> = ({
           duration: 0.2,
           ease: 'power2.in',
           stagger: 0.025,
-        },
-        '<0.04',
-      );
-      tl.to(
-        core,
-        {
-          x: 16,
-          opacity: 0,
-          scale: 0.82,
-          svgOrigin: '0 0',
-          duration: 0.24,
-          ease: 'power2.in',
-        },
-        '<0.04',
-      );
-      tl.to(
-        ring,
-        {
-          scale: 0.85,
-          opacity: 0,
-          rotation: 40,
-          svgOrigin: '0 0',
-          duration: 0.3,
-          ease: 'power2.in',
         },
         '<0.04',
       );
@@ -575,7 +450,6 @@ export const Goldlabel: FC<GoldlabelProps> = ({
   // Color tokens based on active mode
   const isDark = currentMode === 'dark';
   const bgColor = 'transparent';
-  const foundationColor = isDark ? '#F8FAFC' : '#0F172A';
   const textColor = isDark ? '#F8FAFC' : '#0F172A';
   const coreColor = '#15868F';
 
@@ -589,8 +463,8 @@ export const Goldlabel: FC<GoldlabelProps> = ({
         position: 'relative',
         width,
         height,
-        aspectRatio: '1200 / 630',
-        maxWidth: '100%',
+        aspectRatio: '570 / 300',
+        maxWidth: '300px',
         backgroundColor: bgColor,
         overflow: 'hidden',
         userSelect: 'none',
@@ -602,7 +476,7 @@ export const Goldlabel: FC<GoldlabelProps> = ({
       }}
     >
       <svg
-        viewBox="0 0 1200 630"
+        viewBox="330 160 570 300"
         style={{
           width: '100%',
           height: '100%',
@@ -642,28 +516,19 @@ export const Goldlabel: FC<GoldlabelProps> = ({
           onPointerDown={replayTextBuild}
           style={{ cursor: 'pointer' }}
         >
-          {/* Precision Core Icon (Centered at (0, 0), Scaled & Positioned at ICON_CENTER_X, ICON_CENTER_Y) */}
-          <g transform={`translate(${ICON_CENTER_X}, ${ICON_CENTER_Y}) scale(${ICON_SCALE})`}>
-            {/* Foundation Ring (Normalized center at 0, 0 for pure spin in place) */}
-            <path
-              ref={ringRef}
-              d="M 0 -184 C -102 -184 -184 -102 -184 0 C -184 102 -102 184 0 184 C 92 184 169 123 184 41 L 102 41 C 87 87 51 112 0 112 C -62 112 -112 62 -112 0 C -112 -62 -62 -112 0 -112 C 51 -112 87 -87 102 -41 L 184 -41 C 169 -123 92 -184 0 -184 Z"
-              fill={foundationColor}
-              style={{
-                transition: 'fill 0.25s ease',
-              }}
-            />
-
-            {/* Core Polygon Arrow (Normalized center at 0, 0) */}
-            <polygon
-              ref={coreRef}
-              points="-41,-92 144,0 -41,92 0,0"
-              fill={coreColor}
-            />
-          </g>
-
           {/* Vector Wordmark "Goldlabel" (Individual Letter Paths for Staggered Animation) */}
-          <g aria-label="Goldlabel">
+          <g aria-label="Goldlabel" transform="translate(0, -81.71)">
+            <rect
+              x={362.14}
+              y={299.69}
+              width={479.72}
+              height={81.71}
+              fill="none"
+              stroke="green"
+              strokeWidth={1}
+              vectorEffect="non-scaling-stroke"
+              pointerEvents="none"
+            />
             {WORDMARK_LETTERS.map((letter, idx) => (
               <path
                 key={letter.id}
@@ -690,30 +555,6 @@ export const Goldlabel: FC<GoldlabelProps> = ({
             />
           </g>
         </g>
-
-        {/* Modern Flash CTA (Copy of Game Menu's HomeBtn, sproings in 1s after ball settles) */}
-        <foreignObject x="400" y="432" width="400" height="84" style={{ overflow: 'visible' }}>
-          <div
-            ref={ctaRef}
-            style={{
-              width: '100%',
-              height: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <HomeBtn
-              label="Modern Flash"
-              size="fat"
-              style={{
-                border: isDark
-                  ? '1px solid rgba(255, 255, 255, 0.22)'
-                  : '1px solid rgba(0, 0, 0, 0.14)',
-              }}
-            />
-          </div>
-        </foreignObject>
       </svg>
     </div>
   );
