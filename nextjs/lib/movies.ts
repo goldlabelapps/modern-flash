@@ -190,6 +190,23 @@ export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
     showHomeButton: true,
     loop: false,
     speed: 1,
+    ogImage: {
+      url: '/womblator-og.png',
+      width: 1200,
+      height: 630,
+      alt: 'The Womblator on Modern Flash',
+    },
+  },
+  {
+    slug: 'gpx-route',
+    movie: 'GPXRoute',
+    title: 'GPXRoute',
+    description:
+      '3D Cesium GPX route flythrough MovieClip on the Modern Flash stage.',
+    keywords: ['Modern Flash', 'GPXRoute', 'Cesium', '3D', 'GPX', 'MovieClip'],
+    showHomeButton: true,
+    loop: false,
+    speed: 1,
   },
 ] as const;
 

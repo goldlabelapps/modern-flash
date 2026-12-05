@@ -1,18 +1,18 @@
 {
   "flash-player.js": "de61c76cccdd",
   "flash-player.min.js": "54a0bd6b39f5",
-  "movies/3d-town.swf.iife.js": "819bca91d9b4",
-  "movies/3d-town.swf.js": "871896d8e6a7",
-  "movies/goldlabel.swf.iife.js": "cde5643fe27e",
-  "movies/goldlabel.swf.js": "b464a342d5e9",
+  "movies/goldlabel.swf.iife.js": "6707b7c53c06",
+  "movies/goldlabel.swf.js": "2ef2133c652a",
   "movies/govmint.swf.iife.js": "b1d2ed2cd0a7",
   "movies/govmint.swf.js": "f3322f5f385e",
+  "movies/gpx-route.swf.iife.js": "0605b440d4b2",
+  "movies/gpx-route.swf.js": "1fb0072cfbd2",
   "movies/ident.swf.iife.js": "c4c192459ddc",
   "movies/ident.swf.js": "4e14c9217125",
   "movies/poker-dice.swf.iife.js": "c8ecf8730c4a",
   "movies/poker-dice.swf.js": "c01349e0b198",
   "movies/typewriter.swf.iife.js": "e1166207f868",
   "movies/typewriter.swf.js": "9f2ea1c6ed23",
-  "movies/womblator.swf.iife.js": "c34e20387441",
-  "movies/womblator.swf.js": "2fb8ea796c17"
+  "movies/womblator.swf.iife.js": "6aff28769d28",
+  "movies/womblator.swf.js": "760e4f69d35a"
 }

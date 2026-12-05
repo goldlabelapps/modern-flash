@@ -73,4 +73,9 @@ export interface WomblatorProps {
    * Optional inline styles attached to outer container.
    */
   style?: CSSProperties;
+
+  /**
+   * Optional right offset override for the bottom-right ShareBtn (e.g. when hosted alongside a sound toggle).
+   */
+  shareRightOffset?: string;
 }

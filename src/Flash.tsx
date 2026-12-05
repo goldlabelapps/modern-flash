@@ -19,8 +19,8 @@ import { Timemachine } from './MovieClips/Timemachine';
 import { Battletank } from './MovieClips/Battletank';
 import { Goldlabel } from './MovieClips/Goldlabel';
 import { Typewriter } from './MovieClips/Typewriter';
-import { ThreeDTown } from './MovieClips/ThreeDTown';
 import { Womblator } from './MovieClips/Womblator';
+import { GPXRoute } from './MovieClips/GPXRoute';
 import { getActionScript, corkScrew } from './ActionScript';
 import type { FlashHandle, FlashProps, PromptSceneElement } from './types';
 
@@ -370,10 +370,10 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
             onComplete={onComplete}
           />
         );
-      case '3d-town':
-      case 'ThreeDTown':
+      case 'womblator':
+      case 'Womblator':
         return (
-          <ThreeDTown
+          <Womblator
             loop={loop}
             autoPlay={autoPlay}
             speed={speed}
@@ -382,10 +382,10 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
             onComplete={onComplete}
           />
         );
-      case 'womblator':
-      case 'Womblator':
+      case 'gpx-route':
+      case 'GPXRoute':
         return (
-          <Womblator
+          <GPXRoute
             loop={loop}
             autoPlay={autoPlay}
             speed={speed}

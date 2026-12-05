@@ -5,12 +5,14 @@ import { useRouter } from 'next/navigation';
 import {
   Flash,
   GamepadIcon,
+  GPXRoute,
   HomeBtn,
   PokerDice,
   SoundFX,
   SoundOffIcon,
   SoundOnIcon,
   Timemachine,
+  Womblator,
   playSound,
   soundManager,
   useSound,
@@ -41,14 +43,18 @@ export function InteractiveStage({
     slug === 'timemachine' || movie === 'timemachine' || movie === 'Timemachine';
   const isPokerDice =
     slug === 'poker-dice' || movie === 'poker-dice' || movie === 'PokerDice';
+  const isWomblator =
+    slug === 'womblator' || movie === 'womblator' || movie === 'Womblator';
+  const isGpxRoute =
+    slug === 'gpx-route' || movie === 'gpx-route' || movie === 'GPXRoute';
   const isSoundFx =
     slug === 'sound-fx' ||
     slug === 'soundfx' ||
     movie === 'sound-fx' ||
     movie === 'soundfx' ||
     movie === 'SoundFX';
-  const isBottomBar = isTimemachine || isPokerDice || isSoundFx;
-  const hasSoundToggle = isTimemachine || isPokerDice;
+  const isBottomBar = isTimemachine || isPokerDice || isWomblator || isSoundFx;
+  const hasSoundToggle = isTimemachine || isPokerDice || isWomblator;
   const controlTone: 'light' | 'dark' = isTimemachine ? 'dark' : 'light';
 
   useEffect(() => {
@@ -119,6 +125,25 @@ export function InteractiveStage({
           style={{ width: '100%', height: '100%' }}
           shareRightOffset="calc(clamp(12px, 2vw, 24px) + 64px)"
           onComplete={handleReturnToMenu}
+        />
+      );
+    }
+
+    if (isWomblator) {
+      return (
+        <Womblator
+          width="100%"
+          height="100%"
+          mode="dark"
+          shareRightOffset="calc(clamp(12px, 2vw, 24px) + 64px)"
+        />
+      );
+    }
+
+    if (isGpxRoute) {
+      return (
+        <GPXRoute
+          shareRightOffset="calc(clamp(12px, 2vw, 24px) + 64px)"
         />
       );
     }

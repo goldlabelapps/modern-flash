@@ -7,19 +7,19 @@ export const dynamic = 'force-static';
 
 export const metadata: Metadata = {
   title: {
-    absolute: `${SITE_NAME} for Next.js`,
+    absolute: SITE_NAME,
   },
   description: SITE_DESCRIPTION,
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: `${SITE_NAME} for Next.js`,
+    title: SITE_NAME,
     description: SITE_DESCRIPTION,
     url: SITE_URL,
   },
   twitter: {
-    title: `${SITE_NAME} for Next.js`,
+    title: SITE_NAME,
     description: SITE_DESCRIPTION,
   },
 };

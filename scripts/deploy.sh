@@ -51,7 +51,7 @@ if [ "${TARGET}" = "all" ] || [ "${TARGET}" = "nextjs" ] || [ "${TARGET}" = "web
   echo "[Next.js] Setting remote directory permissions..."
   ${SSH_CMD} "${SSH_TARGET}" "sudo mkdir -p /var/www/modern-flash-nextjs && sudo chown -R ${VM_USER}:www-data /var/www/modern-flash-nextjs"
   echo "[Next.js] Synchronising artifacts and static assets via rsync..."
-  rsync -avz --delete -e "${SSH_CMD}" "${ROOT_DIR}/nextjs/.next/standalone/" "${SSH_TARGET}:/var/www/modern-flash-nextjs/"
+  rsync -avz --delete --exclude 'nextjs/public' --exclude 'nextjs/.next/static' -e "${SSH_CMD}" "${ROOT_DIR}/nextjs/.next/standalone/" "${SSH_TARGET}:/var/www/modern-flash-nextjs/"
   rsync -avz --delete -e "${SSH_CMD}" "${ROOT_DIR}/nextjs/.next/static/" "${SSH_TARGET}:/var/www/modern-flash-nextjs/nextjs/.next/static/"
   rsync -avz --delete -e "${SSH_CMD}" "${ROOT_DIR}/public/" "${SSH_TARGET}:/var/www/modern-flash-nextjs/nextjs/public/"
   echo "[Next.js] Restarting systemd service and verifying health..."
