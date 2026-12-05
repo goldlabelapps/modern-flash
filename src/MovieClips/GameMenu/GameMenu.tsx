@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import {
   useState,
   useEffect,
@@ -20,7 +21,8 @@ import { Ident } from '../Ident';
 import { Goldlabel } from '../Goldlabel';
 import { Typewriter } from '../Typewriter';
 import { ThreeDTown } from '../ThreeDTown';
-import { Womblator } from '../Womblator';
+import { Womblator, WomblatorLogo } from '../Womblator';
+import womblatorBgThumb from '../Womblator/assets/jpg/thumbs/06_Tricycle_Race/01_Empty_Track_Start.jpg';
 import { Govmint } from '../Govmint';
 import { SpriteMC } from '../Sprite';
 import { AgentText } from '../Typography/AgentText';
@@ -194,6 +196,47 @@ function TimeMachineCardStarfield() {
           {renderStarTile('tile-b', 400)}
         </svg>
       </div>
+    </div>
+  );
+}
+
+function WomblatorCardBackground() {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        inset: 0,
+        width: '100%',
+        height: '100%',
+        pointerEvents: 'none',
+        zIndex: 0,
+        overflow: 'hidden',
+      }}
+    >
+      <img
+        src={womblatorBgThumb}
+        alt=""
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          objectPosition: 'center 42%',
+          // Crop out 4:3 black pillarbox bars baked into the source frame
+          transform: 'scale(1.36)',
+          display: 'block',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'radial-gradient(ellipse 88% 82% at 50% 50%, rgba(15, 23, 42, 0.34) 0%, rgba(2, 6, 23, 0.64) 100%)',
+        }}
+      />
     </div>
   );
 }
@@ -376,6 +419,14 @@ export function GameMenu({
       badge: 'TIME',
       icon: '⏳',
       movie: 'timemachine',
+    },
+    {
+      id: 'womblator',
+      label: 'Womblator',
+      description: '1970s PAL-era Womblator television',
+      badge: 'TV',
+      icon: '📺',
+      movie: 'womblator',
     },
   ];
 
@@ -946,6 +997,28 @@ export function GameMenu({
                       onFocusSelect={() => setSelectedIndex(idx)}
                     >
                       <TimemachineLogo width="100%" height="auto" decorative animated={false} />
+                    </LogoMenuButton>
+                  );
+                }
+
+                if (item.id === 'womblator' || item.movie === 'womblator') {
+                  return (
+                    <LogoMenuButton
+                      key={item.id}
+                      label={item.label || 'Womblator'}
+                      selected={isSelected}
+                      background={<WomblatorCardBackground />}
+                      onClick={() => {
+                        setSelectedIndex(idx);
+                        activateItem(item);
+                      }}
+                      onMouseEnter={() => {
+                        setSelectedIndex(idx);
+                        triggerSound('blip');
+                      }}
+                      onFocusSelect={() => setSelectedIndex(idx)}
+                    >
+                      <WomblatorLogo width="100%" height="auto" mode="dark" decorative />
                     </LogoMenuButton>
                   );
                 }

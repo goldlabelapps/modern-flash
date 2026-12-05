@@ -1,9 +1,12 @@
 import { appleTheme } from './apple';
+import { vintageTheme } from './vintage';
 import type { ThemeDefinition } from './types';
 
 export * from './types';
 export { appleTheme } from './apple';
 export { Button as AppleButton } from './apple/Button';
+export { vintageTheme } from './vintage';
+export { Button as VintageButton } from './vintage/Button';
 export {
   SPROING_CONFIG,
   playSproingHover,
@@ -17,6 +20,7 @@ export {
  */
 export const themes: Record<string, ThemeDefinition> = {
   apple: appleTheme,
+  vintage: vintageTheme,
 };
 
 /**

@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import { VintageButton } from '../../themes';
 import type { WomblatorMode } from './types';
 
 export interface ClipFinderProps {
@@ -22,9 +23,6 @@ export const ClipFinder: FC<ClipFinderProps> = ({
   onClear,
 }) => {
   const isDark = mode === 'dark';
-  const surface = isDark ? '#0f172a' : '#ffffff';
-  const border = isDark ? '#334155' : '#2A2A2A';
-  const text = isDark ? '#f8fafc' : '#0f172a';
   const muted = isDark ? '#94a3b8' : '#475569';
   const hasFilters = Boolean(selectedWomble);
 
@@ -36,7 +34,7 @@ export const ClipFinder: FC<ClipFinderProps> = ({
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: 8,
-        width: 'min(800px, 92vw)',
+        width: '100%',
       }}
     >
       <div
@@ -52,57 +50,30 @@ export const ClipFinder: FC<ClipFinderProps> = ({
         {wombles.map((womble) => {
           const isSelected = selectedWomble === womble;
           return (
-            <button
+            <VintageButton
               key={womble}
-              type="button"
-              aria-pressed={isSelected}
+              variant={isSelected ? 'primary' : 'secondary'}
+              size="sm"
+              selected={isSelected}
+              label={womble}
               onClick={() => onWombleChange(isSelected ? '' : womble)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                minHeight: 44,
-                padding: '0 14px',
-                borderRadius: 9999,
-                border: `2px solid ${isSelected ? '#15868F' : border}`,
-                background: isSelected ? '#15868F' : surface,
-                color: isSelected ? '#ffffff' : text,
-                fontFamily: 'system-ui, -apple-system, sans-serif',
-                fontSize: 13,
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
-              {womble}
-            </button>
+            />
           );
         })}
       </div>
 
-      <button
-        type="button"
+      <VintageButton
+        variant="secondary"
+        size="sm"
         disabled={!hasFilters}
+        label="Clear"
         onClick={onClear}
-        style={{
-          minHeight: 44,
-          padding: '0 14px',
-          borderRadius: 10,
-          border: `2px solid ${border}`,
-          background: surface,
-          color: text,
-          fontFamily: 'system-ui, -apple-system, sans-serif',
-          fontSize: 13,
-          fontWeight: 700,
-          cursor: hasFilters ? 'pointer' : 'not-allowed',
-          opacity: hasFilters ? 1 : 0.45,
-        }}
-      >
-        Clear
-      </button>
+      />
 
       <span
         style={{
-          fontFamily: 'system-ui, -apple-system, sans-serif',
-          fontSize: 12,
+          fontFamily: 'Georgia, "Times New Roman", Times, serif',
+          fontSize: 13,
           fontWeight: 600,
           color: muted,
         }}

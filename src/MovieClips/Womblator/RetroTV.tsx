@@ -1,4 +1,4 @@
-import type { FC, RefObject } from 'react';
+import { useState, type FC, type RefObject } from 'react';
 import type { WomblatorMode } from './types';
 
 export interface RetroTVProps {
@@ -7,8 +7,12 @@ export interface RetroTVProps {
   title: string;
   hasStarted: boolean;
   isPlaying: boolean;
+  isMuted?: boolean;
+  isFavourite?: boolean;
   mode?: WomblatorMode;
   onTogglePlay: () => void;
+  onToggleMute?: () => void;
+  onToggleFavourite?: () => void;
   onPlayStateChange: (playing: boolean) => void;
   onEnded: () => void;
 }
@@ -22,11 +26,17 @@ export const RetroTV: FC<RetroTVProps> = ({
   title,
   hasStarted,
   isPlaying,
+  isMuted = false,
+  isFavourite = false,
   mode = 'light',
   onTogglePlay,
+  onToggleMute,
+  onToggleFavourite,
   onPlayStateChange,
   onEnded,
 }) => {
+  const [isFavFocused, setIsFavFocused] = useState(false);
+  const [isMuteFocused, setIsMuteFocused] = useState(false);
   const isDark = mode === 'dark';
   const shadowColor = isDark ? '#020617' : '#2A2A2A';
 
@@ -36,7 +46,7 @@ export const RetroTV: FC<RetroTVProps> = ({
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        width: 'min(800px, 92vw)',
+        width: '100%',
       }}
     >
       {/* 1970s rabbit-ear aerials */}
@@ -176,6 +186,7 @@ export const RetroTV: FC<RetroTVProps> = ({
           <video
             ref={videoRef}
             src={videoUrl}
+            muted={isMuted}
             playsInline
             preload="metadata"
             onPlay={() => onPlayStateChange(true)}
@@ -196,9 +207,8 @@ export const RetroTV: FC<RetroTVProps> = ({
           />
         </button>
 
-        {/* Right-hand 1970s dial & speaker panel */}
+        {/* Right-hand 1970s control & speaker panel */}
         <div
-          aria-hidden="true"
           style={{
             display: 'flex',
             flexDirection: 'column',
@@ -211,52 +221,124 @@ export const RetroTV: FC<RetroTVProps> = ({
             boxShadow: 'inset 0 2px 6px rgba(0, 0, 0, 0.6)',
           }}
         >
-          {/* Rotary tuning dials */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {[0, 1].map((dial) => (
-              <div
-                key={dial}
-                style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: '50%',
-                  background:
-                    'radial-gradient(circle at 35% 35%, #d6d3d1 0%, #78716c 70%, #44403c 100%)',
-                  border: '2px solid #1c1917',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  boxShadow: '0 2px 4px rgba(0,0,0,0.6)',
-                }}
+          {/* Control buttons: Favourite & Mute */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <button
+              type="button"
+              onClick={onToggleFavourite}
+              onFocus={(e) => {
+                if (e.currentTarget.matches(':focus-visible')) {
+                  setIsFavFocused(true);
+                }
+              }}
+              onBlur={() => setIsFavFocused(false)}
+              aria-label={
+                isFavourite
+                  ? `Remove ${title} from favourites`
+                  : `Add ${title} to favourites`
+              }
+              aria-pressed={isFavourite}
+              style={{
+                width: 44,
+                height: 44,
+                padding: 0,
+                margin: 0,
+                borderRadius: 10,
+                border: `2px solid ${isFavourite ? '#ef4444' : '#14100d'}`,
+                background: isFavourite ? 'rgba(239, 68, 68, 0.16)' : '#1c1612',
+                color: isFavourite ? '#ef4444' : '#d6d3d1',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.5)',
+                outline: isFavFocused ? '3px solid #15868F' : 'none',
+                outlineOffset: 2,
+              }}
+            >
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill={isFavourite ? 'currentColor' : 'none'}
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
               >
-                <div
-                  style={{
-                    width: 3,
-                    height: 12,
-                    borderRadius: 2,
-                    background: '#1c1917',
-                    transform: dial === 0 ? 'rotate(28deg)' : 'rotate(-36deg)',
-                  }}
-                />
-              </div>
-            ))}
-          </div>
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              </svg>
+            </button>
 
-          {/* Power LED */}
-          <div
-            style={{
-              width: 8,
-              height: 8,
-              borderRadius: '50%',
-              background: isPlaying ? '#22c55e' : '#f59e0b',
-              boxShadow: isPlaying
-                ? '0 0 8px #22c55e'
-                : '0 0 4px rgba(245, 158, 11, 0.5)',
-            }}
-          />
+            <button
+              type="button"
+              onClick={onToggleMute}
+              onFocus={(e) => {
+                if (e.currentTarget.matches(':focus-visible')) {
+                  setIsMuteFocused(true);
+                }
+              }}
+              onBlur={() => setIsMuteFocused(false)}
+              aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
+              aria-pressed={isMuted}
+              style={{
+                width: 44,
+                height: 44,
+                padding: 0,
+                margin: 0,
+                borderRadius: 10,
+                border: `2px solid ${isMuted ? '#f59e0b' : '#14100d'}`,
+                background: isMuted ? 'rgba(245, 158, 11, 0.16)' : '#1c1612',
+                color: isMuted ? '#f59e0b' : '#d6d3d1',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.5)',
+                outline: isMuteFocused ? '3px solid #15868F' : 'none',
+                outlineOffset: 2,
+              }}
+            >
+              {isMuted ? (
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <line x1="23" y1="9" x2="17" y2="15" />
+                  <line x1="17" y1="9" x2="23" y2="15" />
+                </svg>
+              ) : (
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+              )}
+            </button>
+          </div>
 
           {/* Speaker grille slats */}
           <div
+            aria-hidden="true"
             style={{
               display: 'flex',
               flexDirection: 'column',

@@ -72,7 +72,7 @@ export const ClipCard: FC<ClipCardProps> = ({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        width: 'min(800px, 92vw)',
+        width: 'min(1000px, 92vw)',
         minHeight: 44,
         padding: 0,
         margin: 0,
