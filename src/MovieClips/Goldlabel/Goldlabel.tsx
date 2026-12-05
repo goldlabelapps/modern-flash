@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type FC } from 'react';
+import { useEffect, useRef, useState, type FC, type KeyboardEvent } from 'react';
 import { gsap } from 'gsap';
 import { prefersReducedMotion } from '../../themes/apple/sproing';
 import type { GoldlabelMode, GoldlabelProps } from './types';
+import { GoldlabelCards, type GoldlabelCardsHandle } from './GoldlabelCards';
 import { WORDMARK_LETTERS } from './wordmarkPaths';
 
 // =============================================================================
@@ -51,6 +52,7 @@ export const Goldlabel: FC<GoldlabelProps> = ({
   speed = 1,
   holdDuration = 3,
   onComplete,
+  onCardClick,
   className,
   style,
 }) => {
@@ -127,12 +129,11 @@ export const Goldlabel: FC<GoldlabelProps> = ({
   // DOM & GSAP references
   const containerRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<SVGGElement>(null);
+  const cardsRef = useRef<GoldlabelCardsHandle | null>(null);
   const letterRefs = useRef<(SVGPathElement | null)[]>([]);
   const ballBehindRef = useRef<SVGGElement>(null);
   const ballFrontRef = useRef<SVGGElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
-  const lettersTlRef = useRef<gsap.core.Timeline | null>(null);
-  const lastReplayAtRef = useRef<number>(0);
 
   const setLettersInitialState = (letters: SVGPathElement[]) => {
     letters.forEach((el, idx) => {
@@ -148,30 +149,47 @@ export const Goldlabel: FC<GoldlabelProps> = ({
     });
   };
 
-  const replayTextBuild = () => {
-    if (prefersReducedMotion()) return;
-    const letters = letterRefs.current.filter((el): el is SVGPathElement => el !== null);
-    if (letters.length !== WORDMARK_LETTERS.length) return;
-
-    const now = performance.now();
-    if (now - lastReplayAtRef.current < 100) return;
-    lastReplayAtRef.current = now;
-
-    lettersTlRef.current?.kill();
-    gsap.killTweensOf(letters);
-    setLettersInitialState(letters);
-
-    const lettersTl = gsap.timeline();
-    lettersTlRef.current = lettersTl;
-    lettersTl.to(letters, {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      rotation: 0,
-      duration: 0.4,
-      ease: 'back.out(1.4)',
-      stagger: 0.045,
+  const handleLogoMouseEnter = () => {
+    if (prefersReducedMotion() || !logoRef.current) return;
+    gsap.killTweensOf(logoRef.current);
+    gsap.to(logoRef.current, {
+      scale: 1.04,
+      y: -3,
+      duration: 0.36,
+      ease: 'elastic.out(1.1, 0.5)',
+      svgOrigin: '615 260',
     });
+  };
+
+  const handleLogoMouseLeave = () => {
+    if (prefersReducedMotion() || !logoRef.current) return;
+    gsap.killTweensOf(logoRef.current);
+    gsap.to(logoRef.current, {
+      scale: 1,
+      y: 0,
+      duration: 0.32,
+      ease: 'power2.out',
+      svgOrigin: '615 260',
+    });
+  };
+
+  const handleLogoClick = () => {
+    cardsRef.current?.goHome();
+    if (!prefersReducedMotion() && logoRef.current) {
+      gsap.killTweensOf(logoRef.current);
+      gsap.fromTo(
+        logoRef.current,
+        { scale: 0.96, y: 1, svgOrigin: '615 260' },
+        { scale: 1, y: 0, duration: 0.4, ease: 'elastic.out(1.1, 0.5)', svgOrigin: '615 260' },
+      );
+    }
+  };
+
+  const handleLogoKeyDown = (e: KeyboardEvent<SVGGElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleLogoClick();
+    }
   };
 
   useEffect(() => {
@@ -263,12 +281,12 @@ export const Goldlabel: FC<GoldlabelProps> = ({
       '>0.08',
     );
 
-    // Drop 1: Large foreground arc down to left floor
+    // Drop 1: Large foreground arc down to top of cards
     tl.to(
       balls,
       {
         x: 90,
-        y: 515,
+        y: 405,
         scaleX: 3.6,
         scaleY: 4.3,
         rotation: 45,
@@ -304,7 +322,7 @@ export const Goldlabel: FC<GoldlabelProps> = ({
     // Drop 2: Small background drop behind the left side of the wordmark
     tl.to(balls, {
       x: 390,
-      y: 500,
+      y: 422,
       scaleX: 0.92,
       scaleY: 1.12,
       rotation: 370,
@@ -338,7 +356,7 @@ export const Goldlabel: FC<GoldlabelProps> = ({
     // Drop 3: Large foreground drop in front of the centre-right wordmark
     tl.to(balls, {
       x: 645,
-      y: 525,
+      y: 407,
       scaleX: 3.0,
       scaleY: 3.55,
       rotation: 675,
@@ -372,7 +390,7 @@ export const Goldlabel: FC<GoldlabelProps> = ({
     // Drop 4: Small background drop behind right edge
     tl.to(balls, {
       x: 805,
-      y: 495,
+      y: 422,
       scaleX: 0.94,
       scaleY: 1.12,
       rotation: 940,
@@ -443,7 +461,9 @@ export const Goldlabel: FC<GoldlabelProps> = ({
 
     return () => {
       tl.kill();
-      lettersTlRef.current?.kill();
+      if (logoRef.current) {
+        gsap.killTweensOf(logoRef.current);
+      }
     };
   }, [autoPlay, loop, speed, holdDuration, onComplete]);
 
@@ -463,28 +483,39 @@ export const Goldlabel: FC<GoldlabelProps> = ({
         position: 'relative',
         width,
         height,
-        aspectRatio: '570 / 300',
-        maxWidth: '300px',
         backgroundColor: bgColor,
         overflow: 'hidden',
         userSelect: 'none',
         display: 'flex',
+        flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: 'flex-start',
+        gap: '0px',
+        padding: '12px 20px',
+        boxSizing: 'border-box',
         transition: 'background-color 0.25s ease',
         ...style,
       }}
     >
-      <svg
-        viewBox="330 160 570 300"
+      <div
         style={{
           width: '100%',
-          height: '100%',
-          display: 'block',
-          overflow: 'visible',
+          maxWidth: 'clamp(160px, 24dvh, 260px)',
+          aspectRatio: '570 / 300',
+          flexShrink: 0,
+          marginBottom: '-8px',
         }}
-        aria-label="Goldlabel° Flash Movie"
       >
+        <svg
+          viewBox="330 160 570 300"
+          style={{
+            width: '100%',
+            height: '100%',
+            display: 'block',
+            overflow: 'visible',
+          }}
+          aria-label="Goldlabel° Flash Movie"
+        >
         <defs>
           {/* Subtle ambient stage glow */}
           <radialGradient id="gl-ambient-glow" cx="50%" cy="50%" r="50%">
@@ -509,26 +540,20 @@ export const Goldlabel: FC<GoldlabelProps> = ({
           />
         </g>
 
-        {/* Interactive Logo Lockup (Replays staggered letter build on rollover or tap) */}
+        {/* Interactive Logo Lockup (Gentle sproing on rollover; navigates home on click) */}
         <g
           ref={logoRef}
-          onMouseEnter={replayTextBuild}
-          onPointerDown={replayTextBuild}
-          style={{ cursor: 'pointer' }}
+          role="button"
+          tabIndex={0}
+          aria-label="Goldlabel home"
+          onMouseEnter={handleLogoMouseEnter}
+          onMouseLeave={handleLogoMouseLeave}
+          onClick={handleLogoClick}
+          onKeyDown={handleLogoKeyDown}
+          style={{ cursor: 'pointer', outline: 'none' }}
         >
           {/* Vector Wordmark "Goldlabel" (Individual Letter Paths for Staggered Animation) */}
           <g aria-label="Goldlabel" transform="translate(0, -81.71)">
-            <rect
-              x={362.14}
-              y={299.69}
-              width={479.72}
-              height={81.71}
-              fill="none"
-              stroke="green"
-              strokeWidth={1}
-              vectorEffect="non-scaling-stroke"
-              pointerEvents="none"
-            />
             {WORDMARK_LETTERS.map((letter, idx) => (
               <path
                 key={letter.id}
@@ -556,6 +581,9 @@ export const Goldlabel: FC<GoldlabelProps> = ({
           </g>
         </g>
       </svg>
+      </div>
+
+      <GoldlabelCards ref={cardsRef} mode={currentMode} onCardClick={onCardClick} />
     </div>
   );
 };

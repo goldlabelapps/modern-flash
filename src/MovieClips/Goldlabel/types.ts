@@ -51,6 +51,11 @@ export interface GoldlabelProps {
   onComplete?: () => void;
 
   /**
+   * Optional callback fired when one of the Goldlabel OG cards is clicked.
+   */
+  onCardClick?: (cardId: string) => void;
+
+  /**
    * Optional CSS class name attached to outer container.
    */
   className?: string;

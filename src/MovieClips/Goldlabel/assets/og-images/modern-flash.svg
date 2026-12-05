@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Modern Flash: Motion. Timelines. Stage.">
+  <defs>
+    <radialGradient id="mf-bg" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#0A3A4A" />
+      <stop offset="55%" stop-color="#062432" />
+      <stop offset="100%" stop-color="#03141E" />
+    </radialGradient>
+    <radialGradient id="mf-glow" cx="50%" cy="33%" r="34%">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="mf-badge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B3244" />
+      <stop offset="100%" stop-color="#041926" />
+    </linearGradient>
+    <linearGradient id="mf-bar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="50%" stop-color="#0D9488" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+    <pattern id="mf-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#22D3EE" stroke-opacity="0.05" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#mf-bg)" />
+  <rect width="1200" height="630" fill="url(#mf-grid)" />
+  <rect width="1200" height="630" fill="url(#mf-glow)" />
+
+  <circle cx="600" cy="206" r="186" fill="none" stroke="#22D3EE" stroke-opacity="0.1" stroke-width="1.5" />
+  <circle cx="600" cy="206" r="254" fill="none" stroke="#22D3EE" stroke-opacity="0.06" stroke-width="1.5" />
+
+  <path d="M0 572 C240 546, 460 604, 720 578 C960 554, 1080 574, 1200 556 L1200 630 L0 630 Z" fill="#0E7490" fill-opacity="0.28" />
+  <path d="M0 594 C280 612, 520 568, 820 590 C1000 602, 1110 584, 1200 596 L1200 630 L0 630 Z" fill="#155E75" fill-opacity="0.45" />
+
+  <circle cx="600" cy="206" r="126" fill="url(#mf-badge)" stroke="#FFFFFF" stroke-width="5" />
+  <circle cx="600" cy="206" r="110" fill="none" stroke="#22D3EE" stroke-opacity="0.7" stroke-width="2" />
+
+  <!-- Lightning bolt icon -->
+  <polygon points="614,132 564,212 598,212 580,282 638,196 602,196" fill="#03141E" transform="translate(3,3)" opacity="0.55" />
+  <polygon points="614,132 564,212 598,212 580,282 638,196 602,196" fill="#FACC15" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round" />
+
+  <text x="600" y="410" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-1.5">Modern Flash</text>
+  <text x="600" y="462" text-anchor="middle" fill="#22D3EE" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="28" font-weight="600">Motion. Timelines. Stage.</text>
+  <rect x="532" y="492" width="136" height="5" rx="2.5" fill="url(#mf-bar)" />
+</svg>

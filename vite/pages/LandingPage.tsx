@@ -29,9 +29,9 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
     return 'goldlabel';
   })();
 
-  // Studio canvas is dark-themed; mark host document for MovieClip auto-detection
+  // Studio canvas is light-themed; mark host document for MovieClip auto-detection
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', 'dark');
+    document.documentElement.setAttribute('data-theme', 'light');
   }, []);
 
   // Close dialog on Escape key
@@ -77,11 +77,10 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         width: '100vw',
         height: '100vh',
         overflow: 'hidden',
-        backgroundColor: '#070b14',
+        backgroundColor: '#f8fafc',
         backgroundImage:
-          'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(76, 151, 156, 0.18), transparent 70%), linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)',
-        backgroundSize: '100% 100%, 40px 40px, 40px 40px',
-        color: '#f8fafc',
+          'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(76, 151, 156, 0.14), transparent 70%)',
+        color: '#0f172a',
         boxSizing: 'border-box',
         userSelect: 'none',
       }}
@@ -131,7 +130,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(5, 11, 20, 0.72)',
+            backgroundColor: 'rgba(15, 23, 42, 0.35)',
             backdropFilter: 'blur(6px)',
             WebkitBackdropFilter: 'blur(6px)',
             zIndex: 80,
@@ -154,12 +153,12 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
             width: 'min(480px, calc(100vw - 32px))',
             maxHeight: 'calc(100vh - 120px)',
             overflowY: 'auto',
-            background: '#0d1527',
+            background: '#ffffff',
             border: '2px solid #2A2A2A',
             boxShadow: '5px 5px 0px 0px #2A2A2A',
             borderRadius: 12,
             padding: '24px',
-            color: '#f8fafc',
+            color: '#0f172a',
             zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
@@ -173,7 +172,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              borderBottom: '1px solid #1e293b',
+              borderBottom: '1px solid #e2e8f0',
               paddingBottom: 14,
             }}
           >
@@ -190,7 +189,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
                     fontSize: 17,
                     fontWeight: 800,
                     letterSpacing: '-0.01em',
-                    color: '#ffffff',
+                    color: '#0f172a',
                     margin: 0,
                   }}
                 >
@@ -216,10 +215,10 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
                       fontSize: 10,
                       fontWeight: 700,
                       letterSpacing: '0.08em',
-                      background: '#1e293b',
+                      background: '#f1f5f9',
                       padding: '2px 6px',
                       borderRadius: 3,
-                      color: '#38bdf8',
+                      color: '#0284c7',
                     }}
                   >
                     PORT 3800
@@ -232,9 +231,9 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
               onClick={() => setIsDialogOpen(false)}
               aria-label="Close dialog"
               style={{
-                background: '#1e293b',
+                background: '#f1f5f9',
                 border: 'none',
-                color: '#94a3b8',
+                color: '#475569',
                 borderRadius: 4,
                 width: 28,
                 height: 28,
@@ -253,9 +252,9 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
           {/* Active Movie Selector */}
           <div
             style={{
-              background: '#070b14',
+              background: '#f8fafc',
               borderRadius: 8,
-              border: '1px solid #1e293b',
+              border: '1px solid #e2e8f0',
               padding: '14px 16px',
             }}
           >
@@ -289,9 +288,9 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
                     else window.location.pathname = `/${m.id}`;
                   }}
                   style={{
-                    background: activeMovie === m.id ? '#15868F' : '#0f172a',
-                    color: activeMovie === m.id ? '#ffffff' : '#94a3b8',
-                    border: activeMovie === m.id ? '2px solid #2A2A2A' : '1px solid #1e293b',
+                    background: activeMovie === m.id ? '#15868F' : '#ffffff',
+                    color: activeMovie === m.id ? '#ffffff' : '#334155',
+                    border: activeMovie === m.id ? '2px solid #2A2A2A' : '1px solid #cbd5e1',
                     borderRadius: 6,
                     padding: '8px 6px',
                     fontSize: 11,
@@ -309,9 +308,9 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
           {/* Interactive Playback Controls */}
           <div
             style={{
-              background: '#070b14',
+              background: '#f8fafc',
               borderRadius: 8,
-              border: '1px solid #1e293b',
+              border: '1px solid #e2e8f0',
               padding: '14px 16px',
             }}
           >
@@ -333,9 +332,9 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
                 <button
                   onClick={handlePlayToggle}
                   style={{
-                    background: '#1e293b',
-                    color: '#ffffff',
-                    border: '1px solid #334155',
+                    background: '#ffffff',
+                    color: '#0f172a',
+                    border: '1px solid #cbd5e1',
                     borderRadius: 4,
                     padding: '6px 12px',
                     fontSize: 12,
@@ -352,9 +351,9 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
                 <button
                   onClick={handleRestart}
                   style={{
-                    background: '#1e293b',
-                    color: '#94a3b8',
-                    border: '1px solid #334155',
+                    background: '#ffffff',
+                    color: '#475569',
+                    border: '1px solid #cbd5e1',
                     borderRadius: 4,
                     padding: '6px 12px',
                     fontSize: 12,
@@ -376,9 +375,9 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
                     key={s}
                     onClick={() => setSpeed(s)}
                     style={{
-                      background: speed === s ? '#15868F' : '#0f172a',
-                      color: speed === s ? '#ffffff' : '#94a3b8',
-                      border: speed === s ? '1px solid #2A2A2A' : '1px solid #1e293b',
+                      background: speed === s ? '#15868F' : '#ffffff',
+                      color: speed === s ? '#ffffff' : '#475569',
+                      border: speed === s ? '1px solid #2A2A2A' : '1px solid #cbd5e1',
                       borderRadius: 4,
                       padding: '3px 8px',
                       fontSize: 11,
@@ -426,8 +425,8 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
               }}
               style={{
                 width: '100%',
-                background: '#0d1527',
-                color: '#38bdf8',
+                background: '#ffffff',
+                color: '#0f172a',
                 border: '2px solid #2A2A2A',
                 boxShadow: '3px 3px 0px 0px #2A2A2A',
                 padding: '10px 18px',
@@ -451,8 +450,8 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
             style={{
               fontSize: 12,
               lineHeight: 1.6,
-              color: '#94a3b8',
-              borderTop: '1px solid #1e293b',
+              color: '#475569',
+              borderTop: '1px solid #e2e8f0',
               paddingTop: 14,
             }}
           >
@@ -460,7 +459,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
               <strong>Architecture:</strong> Vector graphics and GSAP ActionScript choreography for Next.js & WordPress.
             </p>
             <p style={{ margin: '0 0 6px 0' }}>
-              <strong>Runtime:</strong> Dual distribution with tree-shakeable ESM (<code style={{ color: '#38bdf8' }}>dist/index.js</code>) and standalone WordPress bundle (<code style={{ color: '#38bdf8' }}>dist/flash-bundle.min.js</code>).
+              <strong>Runtime:</strong> Dual distribution with tree-shakeable ESM (<code style={{ color: '#0284c7' }}>dist/index.js</code>) and standalone WordPress bundle (<code style={{ color: '#0284c7' }}>dist/flash-bundle.min.js</code>).
             </p>
             <p style={{ margin: 0, color: '#64748b' }}>
               Zero vertical scrolling. Single viewport runtime.
