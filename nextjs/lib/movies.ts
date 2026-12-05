@@ -197,6 +197,17 @@ export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
       alt: 'The Womblator on Modern Flash',
     },
   },
+  {
+    slug: 'gpx-route',
+    movie: 'GPXRoute',
+    title: 'GPXRoute',
+    description:
+      '3D Cesium GPX route flythrough MovieClip on the Modern Flash stage.',
+    keywords: ['Modern Flash', 'GPXRoute', 'Cesium', '3D', 'GPX', 'MovieClip'],
+    showHomeButton: true,
+    loop: false,
+    speed: 1,
+  },
 ] as const;
 
 const MOVIE_ROUTE_MAP = new Map<string, MovieRouteConfig>(

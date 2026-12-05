@@ -22,7 +22,7 @@ import { Ident } from '../Ident';
 import { Goldlabel } from '../Goldlabel';
 import { Typewriter } from '../Typewriter';
 import { Womblator, WomblatorLogo } from '../Womblator';
-import { GPXRoute } from '../GPXRoute';
+import { GPXRoute, RoutePinIcon } from '../GPXRoute';
 import womblatorBgThumb from '../Womblator/assets/jpg/thumbs/06_Tricycle_Race/01_Empty_Track_Start.jpg';
 import { Govmint } from '../Govmint';
 import { SpriteMC } from '../Sprite';
@@ -90,6 +90,49 @@ function PingpongStage() {
       <div ref={ballRef} style={{ position: 'relative', width: 56, height: 56 }}>
         <Pingpongball color="#F59E0B" size={56} style={{ filter: 'drop-shadow(0 0 16px rgba(245, 158, 11, 0.75))' }} />
       </div>
+    </div>
+  );
+}
+
+function GPXRouteCardBackground() {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        inset: 0,
+        width: '100%',
+        height: '100%',
+        pointerEvents: 'none',
+        zIndex: 0,
+        overflow: 'hidden',
+        background:
+          'radial-gradient(ellipse 85% 80% at 50% 45%, rgba(16, 185, 129, 0.24) 0%, rgba(6, 78, 59, 0.28) 45%, rgba(2, 6, 23, 0.92) 100%)',
+      }}
+    >
+      <svg
+        width="100%"
+        height="100%"
+        viewBox="0 0 320 180"
+        preserveAspectRatio="none"
+        style={{ position: 'absolute', inset: 0, opacity: 0.32 }}
+      >
+        <path
+          d="M-10 135 Q 75 95, 150 118 T 330 78"
+          fill="none"
+          stroke="#34d399"
+          strokeWidth="2.5"
+          strokeDasharray="6 6"
+        />
+        <path
+          d="M-10 155 Q 90 120, 175 142 T 330 110"
+          fill="none"
+          stroke="rgba(52, 211, 153, 0.35)"
+          strokeWidth="1.2"
+        />
+        <circle cx="72" cy="108" r="4" fill="#34d399" />
+        <circle cx="246" cy="96" r="4" fill="#34d399" />
+      </svg>
     </div>
   );
 }
@@ -298,6 +341,14 @@ export function GameMenu({
 
   // Default menu covering primary games
   const defaultItems: GameMenuItem[] = [
+    {
+      id: 'gpx-route',
+      label: 'GPXRoute',
+      description: '3D Cesium GPX route flythrough',
+      badge: '3D',
+      icon: '🗺️',
+      movie: 'gpx-route',
+    },
     {
       id: 'womblator',
       label: 'Womblator',
@@ -583,7 +634,7 @@ export function GameMenu({
         return <Womblator shareRightOffset="calc(clamp(12px, 2vw, 24px) + 64px)" />;
       case 'gpx-route':
       case 'GPXRoute':
-        return <GPXRoute />;
+        return <GPXRoute shareRightOffset="calc(clamp(12px, 2vw, 24px) + 64px)" />;
       case 'govmint':
       case 'Govmint':
         return <Govmint />;
@@ -629,7 +680,10 @@ export function GameMenu({
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding: 'clamp(12px, 2vw, 24px)',
+        padding:
+          activeMovie === 'gpx-route' || activeMovie === 'GPXRoute'
+            ? 0
+            : 'clamp(12px, 2vw, 24px)',
         boxSizing: 'border-box',
         color: '#f8fafc',
         fontFamily:
@@ -675,6 +729,8 @@ export function GameMenu({
                 activeMovie === 'PokerDice' ||
                 activeMovie === 'womblator' ||
                 activeMovie === 'Womblator' ||
+                activeMovie === 'gpx-route' ||
+                activeMovie === 'GPXRoute' ||
                 activeMovie === 'sound-fx' ||
                 activeMovie === 'soundfx' ||
                 activeMovie === 'SoundFX'
@@ -709,7 +765,9 @@ export function GameMenu({
               activeMovie === 'poker-dice' ||
               activeMovie === 'PokerDice' ||
               activeMovie === 'womblator' ||
-              activeMovie === 'Womblator') && (
+              activeMovie === 'Womblator' ||
+              activeMovie === 'gpx-route' ||
+              activeMovie === 'GPXRoute') && (
               <div
                 style={{
                   position: 'absolute',
@@ -802,7 +860,7 @@ export function GameMenu({
               {navStack.length === 0 && (
                 <header
                   aria-label="Featured Flash Movie"
-                  className="flash-game-menu-tv-header"
+                  className="flash-game-menu-tv-header flash-game-menu-row-full"
                   style={{
                     position: 'relative',
                     width: '100%',
@@ -909,6 +967,52 @@ export function GameMenu({
                       onFocusSelect={() => setSelectedIndex(idx)}
                     >
                       <TimemachineLogo width="100%" height="auto" decorative animated={false} />
+                    </LogoMenuButton>
+                  );
+                }
+
+                if (item.id === 'gpx-route' || item.movie === 'gpx-route') {
+                  return (
+                    <LogoMenuButton
+                      key={item.id}
+                      label={item.label || 'GPXRoute'}
+                      selected={isSelected}
+                      background={<GPXRouteCardBackground />}
+                      onClick={() => {
+                        setSelectedIndex(idx);
+                        activateItem(item);
+                      }}
+                      onMouseEnter={() => {
+                        setSelectedIndex(idx);
+                        triggerSound('blip');
+                      }}
+                      onFocusSelect={() => setSelectedIndex(idx)}
+                    >
+                      <div
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '12px',
+                          padding: '8px 14px',
+                          borderRadius: '12px',
+                          backgroundColor: 'rgba(15, 23, 42, 0.6)',
+                          border: '1px solid rgba(52, 211, 153, 0.35)',
+                          boxShadow: '0 8px 24px rgba(16, 185, 129, 0.16)',
+                        }}
+                      >
+                        <RoutePinIcon size={28} style={{ color: '#34d399', flexShrink: 0 }} />
+                        <span
+                          style={{
+                            fontSize: 'clamp(1.25rem, 3vw, 1.65rem)',
+                            fontWeight: 800,
+                            letterSpacing: '-0.02em',
+                            color: '#f8fafc',
+                            lineHeight: 1,
+                          }}
+                        >
+                          GPX<span style={{ color: '#34d399' }}>Route</span>
+                        </span>
+                      </div>
                     </LogoMenuButton>
                   );
                 }

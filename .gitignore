@@ -43,3 +43,4 @@ nextjs/public/workbox-*.js*
 public/flash-player.js
 public/flash-player.min.js
 public/movies/
+public/cesium/

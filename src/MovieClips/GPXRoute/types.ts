@@ -83,6 +83,8 @@ export interface GPXRouteProps {
   speed?: number;
   mode?: GPXRouteMode;
   theme?: GPXRouteMode;
+  /** Optional right offset override for the bottom-right ShareBtn (e.g. when hosted alongside a sound toggle). */
+  shareRightOffset?: string;
   onComplete?: () => void;
   className?: string;
   style?: React.CSSProperties;

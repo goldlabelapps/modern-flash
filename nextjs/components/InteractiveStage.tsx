@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   Flash,
   GamepadIcon,
+  GPXRoute,
   HomeBtn,
   PokerDice,
   SoundFX,
@@ -44,6 +45,8 @@ export function InteractiveStage({
     slug === 'poker-dice' || movie === 'poker-dice' || movie === 'PokerDice';
   const isWomblator =
     slug === 'womblator' || movie === 'womblator' || movie === 'Womblator';
+  const isGpxRoute =
+    slug === 'gpx-route' || movie === 'gpx-route' || movie === 'GPXRoute';
   const isSoundFx =
     slug === 'sound-fx' ||
     slug === 'soundfx' ||
@@ -132,6 +135,14 @@ export function InteractiveStage({
           width="100%"
           height="100%"
           mode="dark"
+          shareRightOffset="calc(clamp(12px, 2vw, 24px) + 64px)"
+        />
+      );
+    }
+
+    if (isGpxRoute) {
+      return (
+        <GPXRoute
           shareRightOffset="calc(clamp(12px, 2vw, 24px) + 64px)"
         />
       );

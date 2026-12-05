@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ShareBtn } from '../../components/ShareBtn';
 import { AdvertOverlay } from './AdvertOverlay';
 import { CesiumRouteStage, sanitizeTrackPoints } from './CesiumRouteStage';
 import { FlashOverlay } from './FlashOverlay';
@@ -28,6 +29,7 @@ export const GPXRoute: React.FC<GPXRouteProps> = ({
   googleApiKey,
   cesiumBaseUrl = '/cesium/',
   autoPlay = false,
+  shareRightOffset,
   onComplete,
   className,
   style,
@@ -305,6 +307,25 @@ export const GPXRoute: React.FC<GPXRouteProps> = ({
         isZoomOpen={isZoomOpen}
         onCloseZoom={handleCloseZoom}
       />
+
+      {/* Share Button: Bottom-right (left of sound toggle when hosted in GameMenu) */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 'clamp(12px, 2vh, 20px)',
+          right: shareRightOffset ?? 'clamp(12px, 2vw, 24px)',
+          zIndex: 36,
+          display: 'flex',
+          justifyContent: 'flex-end',
+        }}
+      >
+        <ShareBtn
+          size="fat"
+          tone="light"
+          title={effectiveRoute.title || 'GPXRoute'}
+          description="3D Cesium GPX route flythrough."
+        />
+      </div>
     </div>
   );
 };
