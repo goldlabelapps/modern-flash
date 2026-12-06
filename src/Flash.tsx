@@ -21,6 +21,7 @@ import { Goldlabel } from './MovieClips/Goldlabel';
 import { Typewriter } from './MovieClips/Typewriter';
 import { Womblator } from './MovieClips/Womblator';
 import { GPXRoute } from './MovieClips/GPXRoute';
+import { ThreeDDice } from './MovieClips/ThreeDDice';
 import { getActionScript, corkScrew } from './ActionScript';
 import type { FlashHandle, FlashProps, PromptSceneElement } from './types';
 
@@ -386,6 +387,18 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
       case 'GPXRoute':
         return (
           <GPXRoute
+            loop={loop}
+            autoPlay={autoPlay}
+            speed={speed}
+            mode={mode}
+            theme={theme as any}
+            onComplete={onComplete}
+          />
+        );
+      case 'three-d-dice':
+      case 'ThreeDDice':
+        return (
+          <ThreeDDice
             loop={loop}
             autoPlay={autoPlay}
             speed={speed}

@@ -21,6 +21,7 @@ export interface MovieRouteConfig {
   showHomeButton: boolean;
   loop: boolean;
   speed: number;
+  pwa?: boolean;
   ogImage?: MovieOgImage;
 }
 
@@ -57,6 +58,7 @@ export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
     showHomeButton: true,
     loop: false,
     speed: 1,
+    pwa: true,
     ogImage: {
       url: '/timemachine-og.png',
       width: 1200,
@@ -74,6 +76,7 @@ export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
     showHomeButton: true,
     loop: false,
     speed: 1,
+    pwa: true,
     ogImage: {
       url: '/poker-dice-og.png',
       width: 1200,
@@ -190,6 +193,7 @@ export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
     showHomeButton: true,
     loop: false,
     speed: 1,
+    pwa: true,
     ogImage: {
       url: '/womblator-og.png',
       width: 1200,
@@ -207,11 +211,30 @@ export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
     showHomeButton: true,
     loop: false,
     speed: 1,
+    pwa: true,
     ogImage: {
       url: '/gpx-route-og.png',
       width: 1200,
       height: 630,
       alt: 'GPXRoute on Modern Flash',
+    },
+  },
+  {
+    slug: 'three-d-dice',
+    movie: 'ThreeDDice',
+    title: 'Three Dee',
+    description:
+      '3D character die and unrolled card grid on the Modern Flash stage.',
+    keywords: ['Modern Flash', 'Three Dee', '3D Dice', 'SVG', 'GSAP', 'MovieClip'],
+    showHomeButton: true,
+    loop: false,
+    speed: 1,
+    pwa: true,
+    ogImage: {
+      url: '/three-d-dice-og.png',
+      width: 1200,
+      height: 630,
+      alt: 'Three Dee on Modern Flash',
     },
   },
 ] as const;

@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { StageWrapper } from '../../components/StageWrapper';
@@ -39,6 +41,11 @@ export async function generateMetadata({ params }: MoviePageProps): Promise<Meta
     alt: `${entry.title} on ${SITE_NAME}`,
   };
 
+  const pwaBase = entry.pwa ? `/pwa/${entry.slug}` : null;
+  const hasSvgIcon = pwaBase
+    ? fs.existsSync(path.join(process.cwd(), 'public', 'pwa', entry.slug, 'icon.svg'))
+    : false;
+
   return {
     title: entry.title,
     description: entry.description,
@@ -46,6 +53,26 @@ export async function generateMetadata({ params }: MoviePageProps): Promise<Meta
     alternates: {
       canonical: canonicalPath,
     },
+    ...(pwaBase
+      ? {
+          manifest: `${pwaBase}/manifest.json`,
+          icons: {
+            icon: [
+              ...(hasSvgIcon ? [{ url: `${pwaBase}/icon.svg`, type: 'image/svg+xml' }] : []),
+              { url: `${pwaBase}/icon-192.png`, sizes: '192x192', type: 'image/png' },
+              { url: `${pwaBase}/icon-512.png`, sizes: '512x512', type: 'image/png' },
+            ],
+            apple: [
+              { url: `${pwaBase}/apple-touch-icon.png`, sizes: '180x180', type: 'image/png' },
+            ],
+          },
+          appleWebApp: {
+            capable: true,
+            statusBarStyle: 'default',
+            title: entry.title,
+          },
+        }
+      : {}),
     openGraph: {
       type: 'website',
       locale: 'en_GB',

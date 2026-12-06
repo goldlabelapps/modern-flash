@@ -14,6 +14,7 @@ import { TimemachineLogo } from './TimemachineLogo';
 import { Moonscape } from './Moonscape';
 import { ComedySignpost } from './ComedySignpost';
 import { LandingPad } from './LandingPad';
+import { GameCompleteCelebration } from './GameCompleteCelebration';
 import { CrashExplosion, CRASH_SPARK_VECTORS } from './CrashExplosion';
 import { TimemachineControls, type ControlState } from './TimemachineControls';
 import { ShareBtn } from '../../components/ShareBtn';
@@ -70,14 +71,17 @@ const GRAVITY = 0.12;
 const THRUST_ACCEL = -0.32;
 const MAX_VY = 6.0;
 const MIN_VY = -6.0;
-const MAX_SIDE_VELOCITY = 5.0;
-const MIN_SIDE_VELOCITY = -5.0;
-const SIDE_ACCEL = 0.25;
+const MAX_SIDE_VELOCITY = 6.5;
+const MIN_SIDE_VELOCITY = -6.5;
+const SIDE_ACCEL = 0.32;
 const SIDE_DECAY = 0.95;
-const FUEL_BURN_RATE = 0.22;
-const HORIZONTAL_FUEL_BURN_RATE = 0.08;
+const FUEL_BURN_RATE = 0.12;
+const HORIZONTAL_FUEL_BURN_RATE = 0.03;
 const SAFE_LANDING_MAX_VY = 5.0; // Highly forgiving vertical touchdown threshold (up to 5.0 m/s)
 const SAFE_LANDING_MAX_VX = 4.2; // Highly forgiving lateral drift tolerance (up to 4.2 m/s)
+const PAD_0_WORLD_FACTOR = 0.5; // Floating space pad anchored at 50% stage width (under start vehicle)
+const PAD_1_WORLD_FACTOR = 1.35; // Pad 01 anchored at 135% stage width (Level 1 target)
+const PAD_2_WORLD_FACTOR = -0.2; // Pad 02 anchored at -20% stage width (Level 2 target)
 
 /**
  * Computes the landing Y coordinate for the Timemachine vehicle centre,
@@ -114,6 +118,23 @@ export function getLandingPadGroundY(stageWidth: number, stageHeight: number): n
   const shipHeight = Math.min(stageHeight * 0.35, shipWidth * (362 / 566));
   const shipSkidOffset = shipHeight * 0.1696;
   return Math.max(minY, stageHeight - padDeckFromBottom - shipSkidOffset - 6);
+}
+
+/**
+ * Computes the vertical landing coordinate and CSS top offset for the
+ * floating space landing pad positioned directly under the start vehicle.
+ */
+export function getFloatingPadMetrics(stageWidth: number, stageHeight: number) {
+  const shipWidth = Math.min(420, Math.max(240, stageWidth * 0.31));
+  const shipHeight = Math.min(stageHeight * 0.35, shipWidth * (362 / 566));
+  const shipSkidOffset = shipHeight * 0.1696;
+  const padWidth = Math.min(360, Math.max(240, stageWidth * 0.30));
+  const padHeight = padWidth * (90 / 340);
+  // Vehicle floats at 32% stage height; place floating pad deck 6px below its skids
+  const groundY = stageHeight * 0.32 + 6;
+  const deckTopY = groundY + shipSkidOffset;
+  const containerTop = deckTopY - padHeight * (24 / 90);
+  return { groundY, deckTopY, containerTop };
 }
 
 function CrashDustCloud({
@@ -348,7 +369,7 @@ export function Timemachine({
     verticalVelocity: 0,
     worldScrollX: 0,
     fuel: initialFuel,
-    level: 1 as 1 | 2,
+    level: 1 as 1 | 2 | 3,
     status: initialStatus as 'ready' | 'flying' | 'crashing' | 'landed' | 'crashed' | 'won',
     controls: { left: false, right: false, thrust: false } as ControlState,
     stageWidth: 800,
@@ -367,7 +388,7 @@ export function Timemachine({
     verticalVelocity: 0,
     altitude: 100,
     fuel: initialFuel,
-    level: 1 as 1 | 2,
+    level: 1 as 1 | 2 | 3,
     status: initialStatus as 'ready' | 'flying' | 'crashing' | 'landed' | 'crashed' | 'won',
     worldScrollX: 0,
     isThrusting: false,
@@ -402,13 +423,41 @@ export function Timemachine({
   useEffect(() => {
     if (isThrusterActive && !wasThrustingRef.current) {
       try {
-        playSound('movement/swipe-03');
+        playSound('explosions/small-01', { volume: 0.45 });
       } catch {
         // Audio context may require user interaction first
       }
     }
     wasThrustingRef.current = isThrusterActive;
   }, [isThrusterActive]);
+
+  const wasSteeringLeftRef = useRef(false);
+  const isSteeringLeftActive = hudState.status === 'flying' && hudState.isSteeringLeft;
+
+  useEffect(() => {
+    if (isSteeringLeftActive && !wasSteeringLeftRef.current) {
+      try {
+        playSound('impact/swing-01', { volume: 0.5 });
+      } catch {
+        // Audio context may require user interaction first
+      }
+    }
+    wasSteeringLeftRef.current = isSteeringLeftActive;
+  }, [isSteeringLeftActive]);
+
+  const wasSteeringRightRef = useRef(false);
+  const isSteeringRightActive = hudState.status === 'flying' && hudState.isSteeringRight;
+
+  useEffect(() => {
+    if (isSteeringRightActive && !wasSteeringRightRef.current) {
+      try {
+        playSound('impact/swing-01', { volume: 0.5 });
+      } catch {
+        // Audio context may require user interaction first
+      }
+    }
+    wasSteeringRightRef.current = isSteeringRightActive;
+  }, [isSteeringRightActive]);
 
   const stagePointerRef = useRef<{
     active: boolean;
@@ -504,6 +553,9 @@ export function Timemachine({
   );
 
   const [gameSessionId, setGameSessionId] = useState(0);
+  const [floatingPadBounceKey, setFloatingPadBounceKey] = useState(0);
+  const [stageSize, setStageSize] = useState({ width: 800, height: 600 });
+  const wasNearFloatingPadRef = useRef(true);
 
   const handleControlChange = useCallback(
     (nextControls: ControlState) => {
@@ -842,7 +894,7 @@ export function Timemachine({
   }, [hudState.status]);
 
   // Initialize stage measurements and restart mission
-  const resetGame = useCallback((targetLevel: 1 | 2 = 1) => {
+  const resetGame = useCallback((targetLevel: 1 | 2 | 3 = 1) => {
     crashOffsetXRef.current = 0;
 
     if (crashTimelineRef.current) {
@@ -894,9 +946,15 @@ export function Timemachine({
     const groundY = getLunarSurfaceGroundY(width, height);
     const padGroundY = getLandingPadGroundY(width, height);
     const isLevel2 = targetLevel === 2;
-    const startX = isLevel2 ? width * 0.68 : width * 0.5;
-    const startY = isLevel2 ? padGroundY : height * 0.32;
-    const startScrollX = isLevel2 ? (1.75 * width - width * 0.68) / 0.8 : 0;
+    const isLevel3 = targetLevel === 3;
+    const startX = isLevel2 ? width * 0.68 : isLevel3 ? width * 0.32 : width * 0.5;
+    const startY = isLevel2 || isLevel3 ? padGroundY : height * 0.32;
+    const startScrollX = isLevel2
+      ? (PAD_1_WORLD_FACTOR * width - width * 0.68) / 0.8
+      : isLevel3
+        ? (PAD_2_WORLD_FACTOR * width - width * 0.32) / 0.8
+        : 0;
+    wasNearFloatingPadRef.current = targetLevel === 1;
 
     physicsRef.current = {
       shipX: startX,
@@ -924,7 +982,7 @@ export function Timemachine({
     setHudState({
       sideVelocity: 0,
       verticalVelocity: 0,
-      altitude: isLevel2 ? 0 : Math.max(0, Math.round(groundY - startY)),
+      altitude: isLevel2 || isLevel3 ? 0 : Math.max(0, Math.round(groundY - startY)),
       fuel: initialFuel,
       level: targetLevel,
       status: 'flying',
@@ -953,6 +1011,7 @@ export function Timemachine({
     p.tumbleAngle = 0;
     p.tumbleDirection = 1;
     p.controls = { left: false, right: false, thrust: false };
+    wasNearFloatingPadRef.current = false;
 
     setControls({ left: false, right: false, thrust: false });
     clearStagePointer();
@@ -964,6 +1023,41 @@ export function Timemachine({
       altitude: 0,
       fuel: initialFuel,
       level: 2,
+      status: 'flying',
+      isThrusting: false,
+      isSteeringLeft: false,
+      isSteeringRight: false,
+      isZoomingLeft: false,
+      isZoomingRight: false,
+      rotation: 0,
+    }));
+    setGameSessionId((prev) => prev + 1);
+  }, [initialFuel, clearStagePointer]);
+
+  // Advance from Level 2 touchdown on Pad 02 to Level 3 takeoff with full fuel
+  const startLevel3 = useCallback(() => {
+    const p = physicsRef.current;
+    p.fuel = initialFuel;
+    p.level = 3;
+    p.status = 'flying';
+    p.sideVelocity = 0;
+    p.verticalVelocity = 0;
+    p.tumbling = false;
+    p.tumbleAngle = 0;
+    p.tumbleDirection = 1;
+    p.controls = { left: false, right: false, thrust: false };
+    wasNearFloatingPadRef.current = false;
+
+    setControls({ left: false, right: false, thrust: false });
+    clearStagePointer();
+
+    setHudState((prev) => ({
+      ...prev,
+      sideVelocity: 0,
+      verticalVelocity: 0,
+      altitude: 0,
+      fuel: initialFuel,
+      level: 3,
       status: 'flying',
       isThrusting: false,
       isSteeringLeft: false,
@@ -998,6 +1092,7 @@ export function Timemachine({
     physicsRef.current.tumbling = false;
     physicsRef.current.tumbleAngle = 0;
     physicsRef.current.tumbleDirection = 1;
+    wasNearFloatingPadRef.current = true;
 
     setControls({ left: false, right: false, thrust: false });
     clearStagePointer();
@@ -1033,7 +1128,23 @@ export function Timemachine({
     }
   }, [hudState.status]);
 
-  // Keyboard navigation for ready (PLAY / EXIT), won (LEVEL 2 / EXIT), and crashed (RETRY? / EXIT) modals
+  // Track stage dimensions so the floating space pad aligns pixel-for-pixel with physics
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const syncSize = () => {
+      const w = el.clientWidth || 800;
+      const h = el.clientHeight || 600;
+      setStageSize((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
+    };
+    syncSize();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(syncSize);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Keyboard navigation for ready (PLAY / EXIT), won (LEVEL 2 / LEVEL 3 / EXIT), and crashed (RETRY? / EXIT) modals
   useEffect(() => {
     if (
       hudState.status !== 'ready' &&
@@ -1046,8 +1157,12 @@ export function Timemachine({
 
     const hasExitMenu =
       hudState.status === 'ready' ||
-      hudState.status === 'won' ||
+      (hudState.status === 'won' && hudState.level === 3) ||
       hudState.status === 'crashed';
+
+    if (hudState.status === 'won' && hudState.level < 3) {
+      return;
+    }
     if (hasExitMenu && menuSelection === 'exit') {
       exitLinkRef.current?.focus({ preventScroll: true });
     } else if (hudState.status === 'ready') {
@@ -1057,10 +1172,16 @@ export function Timemachine({
     }
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (hasExitMenu && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      if (
+        hasExitMenu &&
+        (e.key === 'ArrowUp' ||
+          e.key === 'ArrowDown' ||
+          e.key === 'ArrowLeft' ||
+          e.key === 'ArrowRight')
+      ) {
         e.preventDefault();
         setMenuSelection((prev) => (prev === 'primary' ? 'exit' : 'primary'));
-      } else if (e.key === 'Enter') {
+      } else if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         if (hasExitMenu && menuSelection === 'exit') {
           triggerExit();
@@ -1068,6 +1189,8 @@ export function Timemachine({
           startGame();
         } else if (hudState.status === 'won' && hudState.level === 1) {
           startLevel2();
+        } else if (hudState.status === 'won' && hudState.level === 2) {
+          startLevel3();
         } else {
           resetGame(1);
         }
@@ -1087,10 +1210,26 @@ export function Timemachine({
     menuSelection,
     startGame,
     startLevel2,
+    startLevel3,
     resetGame,
     triggerExit,
     onComplete,
   ]);
+
+  // Auto-progress from Level 1 -> Level 2 and Level 2 -> Level 3 without requiring a click
+  useEffect(() => {
+    if (hudState.status !== 'won' || hudState.level >= 3) return;
+
+    const timer = window.setTimeout(() => {
+      if (hudState.level === 1) {
+        startLevel2();
+      } else if (hudState.level === 2) {
+        startLevel3();
+      }
+    }, 1350);
+
+    return () => window.clearTimeout(timer);
+  }, [hudState.status, hudState.level, startLevel2, startLevel3]);
 
   // Clear active stage pointer whenever flight ends
   useEffect(() => {
@@ -1198,9 +1337,9 @@ export function Timemachine({
         // 3. Horizontal Travel & Parallax Camera Boundary Tracking
         const leftBoundary = p.stageWidth * 0.32;
         const rightBoundary = p.stageWidth * 0.68;
-        // Bounded mission space: Pad 01 is at 1.75x; Level 2 Pad 02 is at -0.3x
-        const maxWorldScroll = (2.15 * p.stageWidth) / 0.8;
-        const minWorldScroll = p.level === 2 ? (-0.8 * p.stageWidth) / 0.8 : 0;
+        // Bounded mission space: Pad 01 is at 1.35x; Level 2 Pad 02 is at -0.2x; Floating Pad 00 is at 0.5x
+        const maxWorldScroll = ((PAD_1_WORLD_FACTOR + 0.4) * p.stageWidth) / 0.8;
+        const minWorldScroll = p.level >= 2 ? ((PAD_2_WORLD_FACTOR - 0.5) * p.stageWidth) / 0.8 : 0;
 
         if (p.sideVelocity > 0) {
           if (p.shipX < rightBoundary) {
@@ -1232,21 +1371,42 @@ export function Timemachine({
         // 4. Vertical Position & Landing / Crash Surface Gate
         const minY = 50; // Ceiling
         const groundY = getLunarSurfaceGroundY(p.stageWidth, p.stageHeight); // Lunar surface baseline
-        const pad1ScreenX = 1.75 * p.stageWidth - p.worldScrollX * 0.8;
-        const pad2ScreenX = -0.3 * p.stageWidth - p.worldScrollX * 0.8;
+        const pad0ScreenX = PAD_0_WORLD_FACTOR * p.stageWidth - p.worldScrollX * 0.8;
+        const pad1ScreenX = PAD_1_WORLD_FACTOR * p.stageWidth - p.worldScrollX * 0.8;
+        const pad2ScreenX = PAD_2_WORLD_FACTOR * p.stageWidth - p.worldScrollX * 0.8;
         const padWidth = Math.min(360, Math.max(240, p.stageWidth * 0.30));
         // Generous landing bullseye tolerance across the pad deck
         const padTolerance = padWidth * 0.65;
+        const floatingPadGroundY = getFloatingPadMetrics(p.stageWidth, p.stageHeight).groundY;
+        const isOnFloatingPadX = Math.abs(p.shipX - pad0ScreenX) <= padTolerance;
         const isOnPad1 = Math.abs(p.shipX - pad1ScreenX) <= padTolerance;
-        const isOnPad2 = p.level === 2 && Math.abs(p.shipX - pad2ScreenX) <= padTolerance;
-        const isOnAnyPad = isOnPad1 || isOnPad2;
-        const isOnTargetPad = p.level === 1 ? isOnPad1 : isOnPad2;
-        const surfaceY = isOnAnyPad
+        const isOnPad2 = p.level >= 2 && Math.abs(p.shipX - pad2ScreenX) <= padTolerance;
+        const isOnAnyLunarPad = isOnPad1 || isOnPad2;
+        const isOnTargetLunarPad =
+          (p.level === 1 && isOnPad1) || (p.level === 2 && isOnPad2);
+        const surfaceY = isOnAnyLunarPad
           ? getLandingPadGroundY(p.stageWidth, p.stageHeight)
           : groundY;
 
         const nextY = p.shipY + p.verticalVelocity;
         const recoveryY = Math.min(p.stageHeight * 0.5, surfaceY - 1);
+
+        // Bounce the floating space pad when the vehicle leaves its vicinity
+        const isNearFloatingPad =
+          isOnFloatingPadX && Math.abs(p.shipY - floatingPadGroundY) <= 56;
+        if (wasNearFloatingPadRef.current && !isNearFloatingPad) {
+          wasNearFloatingPadRef.current = false;
+          setFloatingPadBounceKey((k) => k + 1);
+        } else if (isNearFloatingPad) {
+          wasNearFloatingPadRef.current = true;
+        }
+
+        const wasAboveFloatingPad = p.shipY <= floatingPadGroundY + 8;
+        const isLandingOnFloatingPad =
+          isOnFloatingPadX &&
+          wasAboveFloatingPad &&
+          nextY >= floatingPadGroundY &&
+          p.verticalVelocity >= 0;
 
         if (nextY < minY && !p.tumbling) {
           // Ceiling impact: lose control and tumble spinning down to halfway down the screen
@@ -1261,6 +1421,56 @@ export function Timemachine({
           p.tumbling = false;
           p.tumbleAngle = 0;
           p.verticalVelocity = Math.min(p.verticalVelocity, 2.5);
+        } else if (isLandingOnFloatingPad) {
+          p.tumbling = false;
+          p.tumbleAngle = 0;
+          p.shipY = floatingPadGroundY;
+          p.lastImpactVy = p.verticalVelocity;
+          p.lastImpactVx = p.sideVelocity;
+
+          const isSafeSpeed =
+            p.verticalVelocity <= SAFE_LANDING_MAX_VY &&
+            Math.abs(p.sideVelocity) <= SAFE_LANDING_MAX_VX;
+          const hasLandingFuel = p.fuel > 0;
+
+          if (p.level === 3 && isSafeSpeed && hasLandingFuel) {
+            p.status = 'won';
+            p.verticalVelocity = 0;
+            p.sideVelocity = 0;
+            thrusting = false;
+            setHudState((prev) => ({
+              ...prev,
+              status: 'won',
+              isThrusting: false,
+              isSteeringLeft: false,
+              isSteeringRight: false,
+              isZoomingLeft: false,
+              isZoomingRight: false,
+            }));
+          } else if (p.level < 3 && isSafeSpeed) {
+            // Rest safely on the floating space pad before taking off
+            p.verticalVelocity = 0;
+            p.sideVelocity *= SIDE_DECAY;
+            if (Math.abs(p.sideVelocity) < 0.04) {
+              p.sideVelocity = 0;
+            }
+          } else {
+            const impactVy = p.verticalVelocity;
+            const impactVx = p.sideVelocity;
+            p.status = 'crashing';
+            p.verticalVelocity = 0;
+            p.sideVelocity = 0;
+            setHudState((prev) => ({
+              ...prev,
+              status: 'crashing',
+              isThrusting: false,
+              isSteeringLeft: false,
+              isSteeringRight: false,
+              isZoomingLeft: false,
+              isZoomingRight: false,
+            }));
+            triggerCrashRef.current(impactVx, impactVy);
+          }
         } else if (nextY >= surfaceY) {
           p.tumbling = false;
           p.tumbleAngle = 0;
@@ -1275,11 +1485,12 @@ export function Timemachine({
           const hasLandingFuel = p.fuel > 0;
 
           // Goal of the level: Land safely on the target pad before fuel runs out!
-          if (isOnTargetPad && isSafeSpeed && hasLandingFuel) {
+          if (isOnTargetLunarPad && isSafeSpeed && hasLandingFuel) {
             p.status = 'won';
             p.verticalVelocity = 0;
             p.sideVelocity = 0;
             thrusting = false;
+            playSound('jingles/levelup', { volume: 0.8 });
             // Instantly shut off all thrusters and steering on successful touchdown
             setHudState((prev) => ({
               ...prev,
@@ -1290,8 +1501,11 @@ export function Timemachine({
               isZoomingLeft: false,
               isZoomingRight: false,
             }));
-          } else if (p.level === 2 && isOnPad1 && isSafeSpeed) {
-            // Resting safely on Pad 01 in Level 2 before/after takeoff
+          } else if (
+            ((p.level === 2 && isOnPad1) || (p.level === 3 && isOnPad2)) &&
+            isSafeSpeed
+          ) {
+            // Resting safely on the departure lunar pad before/after takeoff
             p.verticalVelocity = 0;
             p.sideVelocity *= SIDE_DECAY;
             if (Math.abs(p.sideVelocity) < 0.04) {
@@ -1375,6 +1589,7 @@ export function Timemachine({
 
   const fuelPercent = hudState.fuel;
   const isLowFuel = fuelPercent > 0 && fuelPercent < 20;
+  const floatingPadTop = getFloatingPadMetrics(stageSize.width, stageSize.height).containerTop;
 
   return (
     <section
@@ -1427,54 +1642,68 @@ export function Timemachine({
             />
           )}
 
-          {/* Guide Signpost 2: To the left of Pad 01 (points right to Pad 01 in Level 1; flips left to Pad 02 in Level 2) */}
-          {showSignpost && (
+          {/* Guide Signpost 2: To the left of Pad 01 (Level 2 points left to Pad 02) */}
+          {showSignpost && hudState.level === 2 && (
             <ComedySignpost
-              text={hudState.level === 2 ? 'THIS WAY' : 'Land here'}
-              direction={hudState.level === 2 ? 'left' : 'right'}
-              left="125%"
+              text="THIS WAY"
+              direction="left"
+              left="100%"
               scrollOffset={hudState.worldScrollX}
               playAnimationInTest={playAnimationInTest}
               triggerKey={gameSessionId}
             />
           )}
-          {/* Level 2 Guide Signposts: Pointing left towards Pad 02 */}
+          {/* Level 2 Guide Signpost: Pointing left towards Pad 02 at -20% */}
           {showSignpost && hudState.level === 2 && (
-            <>
-              <ComedySignpost
-                text="Fly left"
-                direction="left"
-                left="55%"
-                scrollOffset={hudState.worldScrollX}
-                playAnimationInTest={playAnimationInTest}
-                triggerKey={gameSessionId}
-              />
-              <ComedySignpost
-                text="Land here"
-                direction="left"
-                left="-5%"
-                scrollOffset={hudState.worldScrollX}
-                playAnimationInTest={playAnimationInTest}
-                triggerKey={gameSessionId}
-              />
-            </>
+            <ComedySignpost
+              text="Fly left"
+              direction="left"
+              left="55%"
+              scrollOffset={hudState.worldScrollX}
+              playAnimationInTest={playAnimationInTest}
+              triggerKey={gameSessionId}
+            />
+          )}
+          {/* Level 3 Guide Signpost: Pointing right towards Floating Space Pad at 50% */}
+          {showSignpost && hudState.level === 3 && (
+            <ComedySignpost
+              text="Back to base"
+              direction="right"
+              left="5%"
+              scrollOffset={hudState.worldScrollX}
+              playAnimationInTest={playAnimationInTest}
+              triggerKey={gameSessionId}
+            />
           )}
         </Moonscape>
 
-        {/* Spaceport Landing Pad 01: Anchored on adjacent Screen 2 (at 175%) */}
+        {/* Original Floating Space Landing Pad: Anchored under the start vehicle (at 50%); final target in Level 3 */}
         <LandingPad
-          left="175%"
+          left={`${PAD_0_WORLD_FACTOR * 100}%`}
+          top={`${floatingPadTop}px`}
+          floating
+          bounceKey={floatingPadBounceKey}
+          padNumber="00"
+          label="HOME PAD"
+          scrollOffset={hudState.worldScrollX}
+          isWon={hudState.status === 'won' && hudState.level === 3}
+        />
+
+        {/* Spaceport Landing Pad 01: Anchored on adjacent Screen 2 (at 135%) */}
+        <LandingPad
+          left={`${PAD_1_WORLD_FACTOR * 100}%`}
           padNumber="01"
           label="PAD 1"
           scrollOffset={hudState.worldScrollX}
           isWon={hudState.status === 'won' && hudState.level === 1}
         />
 
-        {/* Level 2 Spaceport Landing Pad 02: Anchored to the left past Screen 1 (at -30%) */}
-        {hudState.level === 2 && (
+        {/* Level 2 Spaceport Landing Pad 02: Anchored to the left past Screen 1 (at -20%) */}
+        {hudState.level >= 2 && (
           <LandingPad
-            left="-30%"
+            left={`${PAD_2_WORLD_FACTOR * 100}%`}
             padNumber="02"
+            label="PAD 2"
             scrollOffset={hudState.worldScrollX}
             isWon={hudState.status === 'won' && hudState.level === 2}
           />
@@ -1674,7 +1903,7 @@ export function Timemachine({
             aria-label="Start Mission"
             style={{
               position: 'absolute',
-              top: '56%',
+              top: '62%',
               left: '50%',
               transform: 'translate(-50%, -50%)',
               zIndex: 40,
@@ -1754,90 +1983,62 @@ export function Timemachine({
           </div>
         )}
 
-        {/* 4. Touchdown Victory Modal (matches Play screen: green primary button + EXIT) */}
-        {hudState.status === 'won' && (
+        {/* 4. Touchdown Victory Modal (Level 1 & 2) or Full Game Complete Celebration (Level 3) */}
+        {hudState.status === 'won' && hudState.level === 3 && (
+          <GameCompleteCelebration
+            fuelPercent={hudState.fuel}
+            menuSelection={menuSelection}
+            onMenuSelectionChange={setMenuSelection}
+            onPlayAgain={() => resetGame(1)}
+            onExit={handleExit}
+            restartButtonRef={restartButtonRef}
+            exitLinkRef={exitLinkRef}
+          />
+        )}
+
+        {hudState.status === 'won' && hudState.level < 3 && (
           <div
-            data-testid="timemachine-victory-modal"
-            role="dialog"
-            aria-label={hudState.level === 1 ? 'Level 1 Complete' : 'Level 2 Complete'}
+            data-testid="timemachine-level-complete-banner"
+            role="status"
+            aria-live="polite"
             style={{
               position: 'absolute',
-              top: '40%',
+              top: '28%',
               left: '50%',
               transform: 'translate(-50%, -50%)',
               zIndex: 40,
-              backgroundColor: 'rgba(2, 6, 23, 0.92)',
-              border: 'none',
-              borderRadius: '8px',
-              padding: '20px 28px',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '12px',
-              boxShadow: '0px 12px 36px rgba(0, 0, 0, 0.8)',
+              backgroundColor: 'rgba(2, 6, 23, 0.88)',
+              border: '2px solid #22C55E',
+              borderRadius: '10px',
+              padding: '14px 24px',
+              boxShadow: '0 0 24px rgba(34, 197, 94, 0.35), 0 12px 32px rgba(0, 0, 0, 0.7)',
               textAlign: 'center',
+              pointerEvents: 'none',
             }}
           >
-            <button
-              ref={restartButtonRef}
-              type="button"
-              autoFocus
-              onClick={hudState.level === 1 ? startLevel2 : () => resetGame(1)}
-              onMouseEnter={() => setMenuSelection('primary')}
-              onFocus={() => setMenuSelection('primary')}
+            <div
               style={{
-                width: '140px',
-                padding: '10px 24px',
-                minHeight: '44px',
-                borderRadius: '6px',
-                border: '2px solid #2A2A2A',
-                backgroundColor: '#15803D',
-                color: '#FFFFFF',
-                fontWeight: 700,
-                fontSize: '14px',
-                whiteSpace: 'nowrap',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxSizing: 'border-box',
-                cursor: 'pointer',
-                outline: menuSelection === 'primary' ? '2px solid #FFFFFF' : 'none',
-                outlineOffset: '3px',
-                boxShadow: '2px 2px 0px 0px #2A2A2A',
+                color: '#FCFF20',
+                fontWeight: 900,
+                fontSize: '18px',
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
               }}
             >
-              {hudState.level === 1 ? 'LEVEL 2' : 'PLAY AGAIN'}
-            </button>
-            <a
-              ref={exitLinkRef}
-              href="/"
-              target="_self"
-              onClick={handleExit}
-              onMouseEnter={() => setMenuSelection('exit')}
-              onFocus={() => setMenuSelection('exit')}
+              {hudState.level === 1 ? 'LEVEL 1 COMPLETE' : 'LEVEL 2 COMPLETE'}
+            </div>
+            <div
               style={{
-                width: '140px',
-                padding: '10px 24px',
-                minHeight: '44px',
-                borderRadius: '6px',
-                border: '2px solid #2A2A2A',
-                backgroundColor: '#1E293B',
-                color: '#FFFFFF',
+                marginTop: '4px',
+                color: '#86EFAC',
                 fontWeight: 700,
-                fontSize: '14px',
-                textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxSizing: 'border-box',
-                cursor: 'pointer',
-                outline: menuSelection === 'exit' ? '2px solid #FFFFFF' : 'none',
-                outlineOffset: '3px',
-                boxShadow: '2px 2px 0px 0px #2A2A2A',
+                fontSize: '12px',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
               }}
             >
-              EXIT
-            </a>
+              {hudState.level === 1 ? 'NEXT: PAD 02' : 'NEXT: HOME PAD'}
+            </div>
           </div>
         )}
 
@@ -1876,7 +2077,7 @@ export function Timemachine({
                 minHeight: '44px',
                 borderRadius: '6px',
                 border: '2px solid #2A2A2A',
-                backgroundColor: '#EF4444',
+                backgroundColor: '#15803D',
                 color: '#FFFFFF',
                 fontWeight: 700,
                 fontSize: '14px',

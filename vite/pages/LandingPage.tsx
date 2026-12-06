@@ -26,7 +26,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         return pathSlug;
       }
     }
-    return 'game-menu';
+    return 'flash-story';
   })();
 
   // Studio canvas is dark-themed; mark host document for MovieClip auto-detection
@@ -77,9 +77,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         width: '100vw',
         height: '100vh',
         overflow: 'hidden',
-        backgroundColor: '#0f172a',
-        backgroundImage:
-          'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(76, 151, 156, 0.22), transparent 70%)',
+        backgroundColor: '#000000',
         color: '#f8fafc',
         boxSizing: 'border-box',
         userSelect: 'none',
@@ -112,7 +110,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
           <Flash
             ref={flashRef}
             movie={activeMovie}
-            loop={activeMovie !== 'goldlabel'}
+            loop={activeMovie !== 'goldlabel' && activeMovie !== 'flash-story' && activeMovie !== 'FlashStory'}
             autoPlay={isPlaying}
             speed={speed}
             width="100%"
@@ -272,6 +270,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
               {[
+                { id: 'flash-story', label: 'Flash Story ✨' },
                 { id: '3d-town', label: '3D Town 🏙️' },
                 { id: 'womblator', label: 'Womblator 🌀' },
                 { id: 'typewriter', label: 'Typewriter ⌨️' },
@@ -279,6 +278,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
                 { id: 'battletank', label: 'Battletank 🛡️' },
                 { id: 'timemachine', label: 'Time Machine ⏳' },
                 { id: 'poker-dice', label: 'Poker Dice 🎲' },
+                { id: 'three-d-dice', label: '3D Dice 🎲' },
               ].map((m) => (
                 <button
                   key={m.id}

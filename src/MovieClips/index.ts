@@ -18,4 +18,5 @@ export * from './Goldlabel';
 export * from './Typewriter';
 export * from './Womblator';
 export * from './GPXRoute';
+export * from './ThreeDDice';
 

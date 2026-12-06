@@ -3,6 +3,7 @@ import { ShareBtn } from '../../components/ShareBtn';
 import { AdvertOverlay } from './AdvertOverlay';
 import { CesiumRouteStage, sanitizeTrackPoints } from './CesiumRouteStage';
 import { FlashOverlay } from './FlashOverlay';
+import { GPXRouteLogoButton } from './GPXRouteLogo';
 import { SAMPLE_GPX_ROUTE } from './sampleRoute';
 import type { FlyHandlers, GPXRouteProps, GpxRouteData } from './types';
 
@@ -307,6 +308,20 @@ export const GPXRoute: React.FC<GPXRouteProps> = ({
         isZoomOpen={isZoomOpen}
         onCloseZoom={handleCloseZoom}
       />
+
+      {/* Brand Logo Link: Top-right */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 'clamp(12px, 2vh, 20px)',
+          right: 'clamp(12px, 2vw, 24px)',
+          zIndex: 36,
+          display: 'flex',
+          justifyContent: 'flex-end',
+        }}
+      >
+        <GPXRouteLogoButton />
+      </div>
 
       {/* Share Button: Bottom-right (left of sound toggle when hosted in GameMenu) */}
       <div

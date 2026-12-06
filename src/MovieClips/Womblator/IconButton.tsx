@@ -12,17 +12,19 @@ export interface IconButtonProps {
   label: string;
   icon: ReactNode;
   mode?: WomblatorMode;
+  size?: number;
   disabled?: boolean;
   onClick: () => void;
 }
 
 /**
- * Accessible 48x48px icon button with GSAP sproing physics.
+ * Accessible square icon button with GSAP sproing physics.
  */
 export const IconButton: FC<IconButtonProps> = ({
   label,
   icon,
   mode = 'light',
+  size = 48,
   disabled = false,
   onClick,
 }) => {
@@ -89,13 +91,13 @@ export const IconButton: FC<IconButtonProps> = ({
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        width: 48,
-        height: 48,
+        width: size,
+        height: size,
         minWidth: 44,
         minHeight: 44,
         padding: 0,
         margin: 0,
-        borderRadius: 12,
+        borderRadius: Math.round(size * 0.25),
         background: bg,
         color: fg,
         border: `2px solid ${border}`,
