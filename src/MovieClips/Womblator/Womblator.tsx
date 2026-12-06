@@ -6,8 +6,8 @@ import { AppleButton } from '../../themes';
 import { ShareBtn } from '../../components/ShareBtn';
 import { useSound } from '../../Sound';
 import clipsData from './assets/json/clips.json';
-import womblatorBgThumb from './assets/jpg/thumbs/06_Tricycle_Race/01_Empty_Track_Start.jpg';
 import { ClipListCard } from './ClipListCard';
+import { IconButton } from './IconButton';
 import { RetroTV } from './RetroTV';
 import { WomblatorLogo } from './WomblatorLogo';
 import type {
@@ -251,14 +251,6 @@ export const Womblator: FC<WomblatorProps> = ({
   const isDark = currentMode === 'dark';
   const bg = isDark ? '#050814' : '#f8fafc';
   const fg = isDark ? '#f8fafc' : '#0f172a';
-  const transportButtonStyle = isDark
-    ? {
-        background: '#0f172a',
-        color: '#f8fafc',
-        border: '1px solid #334155',
-        boxShadow: '0 2px 10px rgba(2, 6, 23, 0.6)',
-      }
-    : undefined;
   const videoUrl = resolveVideoUrl(clip.src);
 
   useEffect(() => {
@@ -448,39 +440,6 @@ export const Womblator: FC<WomblatorProps> = ({
         ...style,
       }}
     >
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          overflow: 'hidden',
-          pointerEvents: 'none',
-          zIndex: 0,
-        }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage: `url(${womblatorBgThumb})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center 42%',
-            backgroundRepeat: 'no-repeat',
-            // Crop out 4:3 black pillarbox bars baked into the source frame
-            transform: 'scale(1.36)',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: isDark
-              ? 'radial-gradient(ellipse 88% 82% at 50% 50%, rgba(5, 8, 20, 0.48) 0%, rgba(2, 6, 23, 0.78) 100%)'
-              : 'radial-gradient(ellipse 88% 82% at 50% 50%, rgba(248, 250, 252, 0.58) 0%, rgba(241, 245, 249, 0.82) 100%)',
-          }}
-        />
-      </div>
-
       {/* Share Button: Bottom-right (left of sound toggle when hosted in GameMenu) */}
       <div
         style={{
@@ -599,6 +558,7 @@ export const Womblator: FC<WomblatorProps> = ({
           style={{
             display: 'flex',
             flexDirection: 'column',
+            alignItems: 'center',
             gap: 10,
             width: isWide && SHOW_CLIP_LIST ? 420 : isCompact ? '100%' : '90%',
             maxWidth: isWide && !SHOW_CLIP_LIST ? 684 : 900,
@@ -612,129 +572,104 @@ export const Womblator: FC<WomblatorProps> = ({
               alignItems: 'center',
               justifyContent: 'center',
               flexWrap: 'wrap',
-              gap: 8,
+              gap: 14,
+              width: '100%',
             }}
           >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexWrap: 'wrap',
-                gap: 10,
-              }}
-            >
-              <AppleButton
-                variant="secondary"
-                size="md"
-                label="Prev"
-                ariaLabel="Previous clip"
-                leadingIcon={
+            <IconButton
+              label="Previous clip"
+              mode={currentMode}
+              size={60}
+              onClick={() => handleStepClip(-1)}
+              icon={
+                <svg
+                  width="26"
+                  height="26"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              }
+            />
+            <IconButton
+              label={isPlaying ? `Pause ${clip.title}` : `Play ${clip.title}`}
+              mode={currentMode}
+              size={60}
+              onClick={handleToggleVideo}
+              icon={
+                isPlaying ? (
                   <svg
-                    width="18"
-                    height="18"
+                    width="26"
+                    height="26"
                     viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+                    fill="currentColor"
                     aria-hidden="true"
                   >
-                    <polyline points="15 18 9 12 15 6" />
+                    <rect x="6" y="4" width="4" height="16" rx="1" />
+                    <rect x="14" y="4" width="4" height="16" rx="1" />
                   </svg>
-                }
-                onClick={() => handleStepClip(-1)}
-                style={transportButtonStyle}
-              />
-              <AppleButton
-                variant="secondary"
-                size="md"
-                label={isPlaying ? 'Pause' : 'Play'}
-                ariaLabel={isPlaying ? `Pause ${clip.title}` : `Play ${clip.title}`}
-                selected={!isPlaying}
-                leadingIcon={
-                  isPlaying ? (
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <rect x="6" y="4" width="4" height="16" rx="1" />
-                      <rect x="14" y="4" width="4" height="16" rx="1" />
-                    </svg>
-                  ) : (
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <polygon points="6 4 20 12 6 20 6 4" />
-                    </svg>
-                  )
-                }
-                onClick={handleToggleVideo}
-                style={
-                  isDark
-                    ? {
-                        ...transportButtonStyle,
-                        background: !isPlaying ? '#1e293b' : '#0f172a',
-                      }
-                    : undefined
-                }
-              />
-              <AppleButton
-                variant="secondary"
-                size="md"
-                label="Restart"
-                ariaLabel="Restart from clip 1"
-                leadingIcon={
+                ) : (
                   <svg
-                    width="18"
-                    height="18"
+                    width="26"
+                    height="26"
                     viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+                    fill="currentColor"
                     aria-hidden="true"
                   >
-                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                    <polyline points="3 3 3 8 8 8" />
+                    <polygon points="6 4 20 12 6 20 6 4" />
                   </svg>
-                }
-                onClick={handleRestartClips}
-                style={transportButtonStyle}
-              />
-              <AppleButton
-                variant="secondary"
-                size="md"
-                label="Next"
-                ariaLabel="Next clip"
-                trailingIcon={
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="9 18 15 12 9 6" />
-                  </svg>
-                }
-                onClick={() => handleStepClip(1)}
-                style={transportButtonStyle}
-              />
-            </div>
+                )
+              }
+            />
+            <IconButton
+              label="Restart from clip 1"
+              mode={currentMode}
+              size={60}
+              onClick={handleRestartClips}
+              icon={
+                <svg
+                  width="26"
+                  height="26"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <polyline points="3 3 3 8 8 8" />
+                </svg>
+              }
+            />
+            <IconButton
+              label="Next clip"
+              mode={currentMode}
+              size={60}
+              onClick={() => handleStepClip(1)}
+              icon={
+                <svg
+                  width="26"
+                  height="26"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              }
+            />
           </div>
 
           {SHOW_CLIP_LIST && orderedClips.length > 0 && (

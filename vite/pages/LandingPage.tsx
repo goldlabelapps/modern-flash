@@ -26,7 +26,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         return pathSlug;
       }
     }
-    return 'game-menu';
+    return 'three-d-dice';
   })();
 
   // Studio canvas is dark-themed; mark host document for MovieClip auto-detection
@@ -279,6 +279,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
                 { id: 'battletank', label: 'Battletank 🛡️' },
                 { id: 'timemachine', label: 'Time Machine ⏳' },
                 { id: 'poker-dice', label: 'Poker Dice 🎲' },
+                { id: 'three-d-dice', label: '3D Dice 🎲' },
               ].map((m) => (
                 <button
                   key={m.id}

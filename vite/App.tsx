@@ -41,13 +41,13 @@ export default function App() {
     return <ExamplesPage onNavigate={navigate} />;
   }
 
-  // Route-based movie slug or default to Game Menu
+  // Route-based movie slug or default to ThreeDDice
   const pathSlug = currentPath.replace(/^\/+|\/+$/g, '');
   const movieFromRoute =
     pathSlug && pathSlug !== 'examples' && pathSlug !== 'sounds' && pathSlug !== 'soundboard'
       ? pathSlug
-      : 'game-menu';
+      : 'three-d-dice';
 
-  // Default studio view with Game Menu
+  // Default studio view with ThreeDDice
   return <LandingPage onNavigate={navigate} movie={movieFromRoute} />;
 }

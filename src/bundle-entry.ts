@@ -16,6 +16,7 @@ import { Goldlabel } from './MovieClips/Goldlabel';
 import { Typewriter } from './MovieClips/Typewriter';
 import { Womblator } from './MovieClips/Womblator';
 import { GPXRoute } from './MovieClips/GPXRoute';
+import { ThreeDDice } from './MovieClips/ThreeDDice';
 import { HomeBtn } from './components/HomeBtn';
 import { soundManager, FlashSound, playSound, stopAllSounds, SOUND_MANIFEST, SOUND_CATALOG } from './Sound';
 import { themes, getTheme, appleTheme, AppleButton } from './themes';
@@ -107,6 +108,7 @@ if (typeof window !== 'undefined') {
     Typewriter,
     Womblator,
     GPXRoute,
+    ThreeDDice,
     HomeBtn,
     parsePrompt,
     actionScripts,
@@ -144,6 +146,7 @@ export {
   Typewriter,
   Womblator,
   GPXRoute,
+  ThreeDDice,
   HomeBtn,
   parsePrompt,
   actionScripts,
