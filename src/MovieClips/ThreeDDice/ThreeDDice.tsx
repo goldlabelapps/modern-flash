@@ -6,6 +6,7 @@ import {
   type FC,
 } from 'react';
 import { gsap } from 'gsap';
+import { Button as AppleButton } from '../../themes/apple/Button';
 import {
   playSproingActivate,
   playSproingHover,
@@ -34,12 +35,67 @@ function resolveHostMode(): ThreeDDiceMode {
     : 'dark';
 }
 
+const DiceIcon: FC = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="3" y="3" width="18" height="18" rx="4" />
+    <circle cx="8.5" cy="8.5" r="1.25" fill="currentColor" stroke="none" />
+    <circle cx="15.5" cy="8.5" r="1.25" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none" />
+    <circle cx="8.5" cy="15.5" r="1.25" fill="currentColor" stroke="none" />
+    <circle cx="15.5" cy="15.5" r="1.25" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+const RightArrowIcon: FC = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.4"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M5 12h14" />
+    <path d="m13 5 7 7-7 7" />
+  </svg>
+);
+
+const LeftArrowIcon: FC = () => (
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M19 12H5" />
+    <path d="m12 19-7-7 7-7" />
+  </svg>
+);
+
 export const ThreeDDice: FC<ThreeDDiceProps> = ({
   width = '100%',
   height = '100%',
   mode,
   theme,
-  initialState = 'unrolled',
+  initialState = 'die',
   speed = 1,
   onStateChange,
   onCardSelect,
@@ -56,10 +112,13 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
   const [focusedIndex, setFocusedIndex] = useState<number>(0);
   const [landedCard, setLandedCard] = useState<ThreeDDiceCardItem | null>(null);
   const [isRollAnimating, setIsRollAnimating] = useState(false);
+  const [idleSecondsLeft, setIdleSecondsLeft] = useState<number>(5);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const gridRef = useRef<HTMLElement | null>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const actionBtnRef = useRef<HTMLButtonElement | null>(null);
+  const resultBtnRef = useRef<HTMLButtonElement | null>(null);
   const openModalRef = useRef<HTMLElement | null>(null);
   const dieContainerRef = useRef<HTMLDivElement | null>(null);
   const dieRef = useRef<DieStageHandle | null>(null);
@@ -114,34 +173,53 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
     );
   }, [openCard, speed]);
 
-  // Animate grid entrance when returning to unrolled
+  // Animate grid entrance when returning to unrolled (never animate button opacity directly so hover sproing cannot kill a card at opacity 0)
   useEffect(() => {
-    if (stageState !== 'unrolled' || openCard) return;
+    if (stageState !== 'unrolled') return;
+    const gridEl = gridRef.current;
     const els = cardRefs.current.filter((el): el is HTMLButtonElement => el !== null);
     if (els.length === 0) return;
 
+    gsap.killTweensOf(els);
+    gsap.set(els, {
+      opacity: 1,
+      x: 0,
+      y: 0,
+      z: 0,
+      scale: 1,
+      rotation: 0,
+      rotationX: 0,
+      rotationY: 0,
+      rotationZ: 0,
+      borderRadius: '14px',
+    });
+
     if (prefersReducedMotion()) {
-      gsap.set(els, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, borderRadius: '14px' });
+      if (gridEl) gsap.set(gridEl, { opacity: 1 });
       return;
+    }
+
+    if (gridEl) {
+      gsap.fromTo(
+        gridEl,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.25 / Math.max(0.25, speed), ease: 'power2.out' },
+      );
     }
 
     gsap.fromTo(
       els,
-      { opacity: 0, scale: 0.88, y: 14 },
+      { scale: 0.88, y: 14 },
       {
-        opacity: 1,
         scale: 1,
         y: 0,
-        x: 0,
-        rotation: 0,
-        borderRadius: '14px',
         duration: 0.36 / Math.max(0.25, speed),
         ease: 'back.out(1.25)',
         stagger: 0.035,
         clearProps: 'transform',
       },
     );
-  }, [stageState, openCard, speed]);
+  }, [stageState, speed]);
 
   const handleOpenCard = useCallback(
     (card: ThreeDDiceCardItem, idx: number) => {
@@ -178,10 +256,40 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
     setStageState('wrapping');
     wrapTlRef.current?.kill();
 
-    const gridRect = gridEl.getBoundingClientRect();
-    const centerX = gridRect.left + gridRect.width / 2;
-    const centerY = gridRect.top + gridRect.height / 2;
-    const dur = 0.52 / Math.max(0.25, speed);
+    const mainEl = gridEl.parentElement ?? gridEl;
+    const mainRect = mainEl.getBoundingClientRect();
+    const dur = 0.62 / Math.max(0.25, speed);
+
+    // Match the projected 3D die face footprint (~62% of the die SVG viewport)
+    // and its exact centre inside <main> (offset above the 58px + 12px result slot and -10px SVG cy)
+    const dieViewportSize =
+      typeof window !== 'undefined'
+        ? Math.min(340, window.innerWidth * 0.72, window.innerHeight * 0.56)
+        : 280;
+    const targetCubeFaceSize = dieViewportSize * 0.62;
+    const centerX = mainRect.left + mainRect.width / 2;
+    const centerY =
+      mainRect.top + mainRect.height / 2 - 35 - (10 / 320) * dieViewportSize;
+
+    // 6 dampened 3D cube-face fold targets (front, right, back, left, top, bottom)
+    // with 2D screen offsets matching the isometric cube faces
+    const halfCube = targetCubeFaceSize * 0.48;
+    const faceFolds: ReadonlyArray<{
+      ox: number;
+      oy: number;
+      rx: number;
+      ry: number;
+      rz: number;
+      z: number;
+      opacity: number;
+    }> = [
+      { ox: -halfCube * 0.42, oy: halfCube * 0.22, rx: -18, ry: 28, rz: 0, z: halfCube, opacity: 1 },
+      { ox: halfCube * 0.82, oy: halfCube * 0.14, rx: -18, ry: 72, rz: 0, z: halfCube * 0.25, opacity: 0.88 },
+      { ox: halfCube * 0.42, oy: -halfCube * 0.22, rx: 18, ry: -48, rz: 0, z: -halfCube * 0.6, opacity: 0.42 },
+      { ox: -halfCube * 0.82, oy: -halfCube * 0.14, rx: -18, ry: -58, rz: 0, z: halfCube * 0.25, opacity: 0.88 },
+      { ox: 0, oy: -halfCube * 0.85, rx: 58, ry: 0, rz: 24, z: halfCube * 0.3, opacity: 0.9 },
+      { ox: 0, oy: halfCube * 0.85, rx: -58, ry: 0, rz: -24, z: -halfCube * 0.3, opacity: 0.55 },
+    ];
 
     const tl = gsap.timeline({
       onComplete: () => {
@@ -194,41 +302,117 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
       const rect = el.getBoundingClientRect();
       const elCenterX = rect.left + rect.width / 2;
       const elCenterY = rect.top + rect.height / 2;
-      const dx = centerX - elCenterX;
-      const dy = centerY - elCenterY;
-      const tilt = (idx % 2 === 0 ? -1 : 1) * (10 + idx * 3);
+      const fold = faceFolds[idx % faceFolds.length];
+      const dx = centerX + fold.ox - elCenterX;
+      const dy = centerY + fold.oy - elCenterY;
+      const targetScale =
+        rect.width > 0
+          ? Math.max(0.95, Math.min(1.35, targetCubeFaceSize / rect.width))
+          : 1.05;
 
+      // Single calm, dampened 3D fold directly into cube orientation
       tl.to(
         el,
         {
+          transformPerspective: 900,
           x: dx,
           y: dy,
-          scale: 0.62,
-          rotation: tilt,
-          borderRadius: '20px',
-          opacity: idx === 0 ? 1 : 0.72,
+          z: fold.z,
+          scale: targetScale,
+          rotationX: fold.rx,
+          rotationY: fold.ry,
+          rotationZ: fold.rz,
+          borderRadius: '18px',
+          opacity: fold.opacity,
           duration: dur,
-          ease: 'power3.inOut',
+          ease: 'power3.in',
         },
         idx * 0.025,
       );
     });
 
-    // Final compact square fold pulse before revealing the 3D SVG die
+    // Ease-in handoff at full cube scale into the 3D SVG die
     tl.to(
       cardEls,
       {
-        scale: 0.48,
-        rotation: 0,
         opacity: 0,
-        duration: dur * 0.45,
+        duration: dur * 0.32,
         ease: 'power2.in',
       },
-      dur * 0.85,
+      dur * 0.88,
     );
 
     wrapTlRef.current = tl;
   }, [stageState, speed, onComplete]);
+
+  // 5-second idle countdown in 'unrolled' state: wraps back to 'die' mode unless user interacts
+  useEffect(() => {
+    if (stageState !== 'unrolled' || openCard !== null || typeof window === 'undefined') return;
+
+    let intervalId: number | null = null;
+    let remaining = 5;
+
+    const clearCountdown = () => {
+      if (intervalId !== null) {
+        window.clearInterval(intervalId);
+        intervalId = null;
+      }
+    };
+
+    const scheduleTimer = () => {
+      clearCountdown();
+      remaining = 5;
+      setIdleSecondsLeft(5);
+
+      intervalId = window.setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearCountdown();
+          setIdleSecondsLeft(0);
+          startWrapToDie();
+        } else {
+          setIdleSecondsLeft(remaining);
+        }
+      }, 1000);
+    };
+
+    const interactionEvents = [
+      'pointerdown',
+      'pointermove',
+      'keydown',
+      'touchstart',
+      'wheel',
+      'focusin',
+    ] as const;
+
+    scheduleTimer();
+    interactionEvents.forEach((evt) => {
+      window.addEventListener(evt, scheduleTimer, { passive: true });
+    });
+
+    return () => {
+      clearCountdown();
+      interactionEvents.forEach((evt) => {
+        window.removeEventListener(evt, scheduleTimer);
+      });
+    };
+  }, [stageState, openCard, startWrapToDie]);
+
+  // Select the current die face and return to unrolled with that card open
+  const handleSelectFromDie = useCallback(() => {
+    const selectedCard =
+      landedCard ?? dieRef.current?.getFrontCard() ?? THREE_D_DICE_CARDS[0];
+    const idx = THREE_D_DICE_CARDS.findIndex((c) => c.id === selectedCard.id);
+    const resolvedIdx = idx >= 0 ? idx : 0;
+
+    wrapTlRef.current?.kill();
+    setIsRollAnimating(false);
+    setLandedCard(null);
+    setFocusedIndex(resolvedIdx);
+    setStageState('unrolled');
+    setOpenCard(selectedCard);
+    onCardSelect?.(selectedCard.id);
+  }, [landedCard, onCardSelect]);
 
   // Switch back to unrolled grid
   const switchToUnrolled = useCallback(() => {
@@ -236,16 +420,9 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
     setIsRollAnimating(false);
     setLandedCard(null);
     setOpenCard(null);
+    setFocusedIndex(0);
     setStageState('unrolled');
   }, []);
-
-  const handleToggleMode = useCallback(() => {
-    if (stageState === 'unrolled') {
-      startWrapToDie();
-    } else {
-      switchToUnrolled();
-    }
-  }, [stageState, startWrapToDie, switchToUnrolled]);
 
   const triggerRoll = useCallback(() => {
     if (stageState !== 'die' && stageState !== 'rolling') return;
@@ -271,7 +448,17 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
 
       const cols =
         typeof window !== 'undefined' && window.innerWidth >= 640 ? 3 : 2;
-      const total = THREE_D_DICE_CARDS.length;
+      const totalCards = THREE_D_DICE_CARDS.length;
+      const totalItems = totalCards + 1; // 0..5 = cards, 6 = Roll/Select AppleButton
+
+      const focusItem = (idx: number) => {
+        setFocusedIndex(idx);
+        if (idx < totalCards) {
+          cardRefs.current[idx]?.focus();
+        } else {
+          actionBtnRef.current?.focus();
+        }
+      };
 
       if (event.key === 'Escape') {
         if (stageState === 'unrolled' && openCard) {
@@ -291,11 +478,9 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
       }
 
       if (event.key === 'Enter') {
-        // Avoid hijacking Enter when focus is explicitly on the top toggle button or close button
-        const activeTag = document.activeElement?.tagName;
+        // Avoid hijacking Enter when focus is explicitly on a stage control button (e.g. AppleButton)
         const isActionBtn =
-          activeTag === 'BUTTON' &&
-          document.activeElement?.getAttribute('data-role') === 'stage-control';
+          document.activeElement?.closest('[data-role="stage-controls"]') !== null;
         if (isActionBtn) return;
 
         if (stageState === 'die' || stageState === 'rolling') {
@@ -309,8 +494,9 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
           if (openCard) {
             handleCloseCard();
           } else {
-            const card = THREE_D_DICE_CARDS[focusedIndex] ?? THREE_D_DICE_CARDS[0];
-            handleOpenCard(card, focusedIndex);
+            const cardIdx = focusedIndex < totalCards ? focusedIndex : 0;
+            const card = THREE_D_DICE_CARDS[cardIdx] ?? THREE_D_DICE_CARDS[0];
+            handleOpenCard(card, cardIdx);
           }
         }
         return;
@@ -320,19 +506,41 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
         let nextIndex: number | null = null;
 
         if (event.key === 'ArrowRight') {
-          nextIndex = (focusedIndex + 1) % total;
+          nextIndex = (focusedIndex + 1) % totalItems;
         } else if (event.key === 'ArrowLeft') {
-          nextIndex = (focusedIndex - 1 + total) % total;
+          nextIndex = (focusedIndex - 1 + totalItems) % totalItems;
         } else if (event.key === 'ArrowDown') {
-          nextIndex = (focusedIndex + cols) % total;
+          if (focusedIndex < totalCards) {
+            nextIndex =
+              focusedIndex + cols < totalCards
+                ? focusedIndex + cols
+                : totalCards;
+          } else {
+            nextIndex = 0;
+          }
         } else if (event.key === 'ArrowUp') {
-          nextIndex = (focusedIndex - cols + total) % total;
+          if (focusedIndex >= totalCards) {
+            nextIndex = totalCards - 1;
+          } else if (focusedIndex - cols >= 0) {
+            nextIndex = focusedIndex - cols;
+          } else {
+            nextIndex = totalCards;
+          }
         }
 
         if (nextIndex !== null) {
           event.preventDefault();
-          setFocusedIndex(nextIndex);
-          cardRefs.current[nextIndex]?.focus();
+          focusItem(nextIndex);
+        }
+      } else if (stageState === 'rolling' && landedCard && !isRollAnimating) {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+          event.preventDefault();
+          resultBtnRef.current?.focus();
+        } else if (event.key === 'ArrowUp') {
+          if (resultBtnRef.current && document.activeElement === resultBtnRef.current) {
+            event.preventDefault();
+            resultBtnRef.current.blur();
+          }
         }
       }
     };
@@ -343,6 +551,8 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
     focusedIndex,
     handleCloseCard,
     handleOpenCard,
+    isRollAnimating,
+    landedCard,
     openCard,
     stageState,
     switchToUnrolled,
@@ -354,7 +564,6 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
   const bgColour = isDark ? '#070B14' : '#F8FAFC';
   const textColour = isDark ? '#F8FAFC' : '#0F172A';
   const mutedColour = isDark ? '#94A3B8' : '#475569';
-  const surfaceBorder = isDark ? 'rgba(255, 255, 255, 0.16)' : '#2A2A2A';
 
   return (
     <div
@@ -369,7 +578,8 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'space-between',
+        justifyContent: 'center',
+        gap: 'clamp(14px, 2.5vh, 24px)',
         backgroundColor: bgColour,
         color: textColour,
         overflow: 'hidden',
@@ -381,61 +591,6 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
         ...style,
       }}
     >
-      {/* Top Bar: Labelled Mode Toggle */}
-      <header
-        style={{
-          width: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 20,
-          flexShrink: 0,
-        }}
-      >
-        <button
-          type="button"
-          data-role="stage-control"
-          aria-pressed={isDieMode}
-          aria-label={
-            isDieMode
-              ? 'Switch to Unrolled Grid view'
-              : 'Switch to 3D Die view'
-          }
-          onClick={handleToggleMode}
-          style={{
-            minHeight: '44px',
-            padding: '8px 18px',
-            borderRadius: '9999px',
-            border: `2px solid ${surfaceBorder}`,
-            backgroundColor: '#15868F',
-            color: '#FFFFFF',
-            boxShadow: '3px 3px 0px 0px #2A2A2A',
-            fontSize: '13px',
-            fontWeight: 700,
-            letterSpacing: '0.02em',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '10px',
-            outline: 'none',
-          }}
-        >
-          <span>{isDieMode ? 'Mode: 3D Die' : 'Mode: Unrolled Grid'}</span>
-          <span
-            aria-hidden="true"
-            style={{
-              padding: '2px 8px',
-              borderRadius: '9999px',
-              backgroundColor: 'rgba(255, 255, 255, 0.2)',
-              fontSize: '11px',
-              fontWeight: 600,
-            }}
-          >
-            {isDieMode ? 'Switch to Unrolled' : 'Wrap into Die'}
-          </span>
-        </button>
-      </header>
-
       {/* Main Stage Area */}
       <main
         style={{
@@ -478,7 +633,7 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
 
             {THREE_D_DICE_CARDS.map((card, idx) => {
               const isFocused = focusedIndex === idx;
-              const cardBg = card.bgHex;
+              const cardBg = '#FFFFFF';
 
               return (
                 <button
@@ -507,9 +662,12 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
                     minHeight: '44px',
                     padding: '14%',
                     borderRadius: '14px',
-                    border: isFocused
-                      ? '2px solid #15868F'
-                      : `2px solid ${isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.16)'}`,
+                    border:
+                      stageState === 'wrapping'
+                        ? '2px solid #FFFFFF'
+                        : isFocused
+                          ? '2px solid #15868F'
+                          : `2px solid ${isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.16)'}`,
                     backgroundColor: cardBg,
                     boxShadow: isFocused
                       ? '0 0 0 2px rgba(21, 134, 143, 0.35)'
@@ -565,8 +723,8 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
               style={{
                 width: 'min(420px, 100%)',
                 borderRadius: '18px',
-                backgroundColor: openCard.bgHex,
-                color: '#FFFFFF',
+                backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
+                color: isDark ? '#FFFFFF' : '#0F172A',
                 border: '2px solid #15868F',
                 boxShadow: '0 22px 48px rgba(0, 0, 0, 0.45)',
                 padding: '28px 24px',
@@ -609,25 +767,14 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
                   {openCard.subheader}
                 </p>
               </div>
-              <button
-                type="button"
-                data-role="stage-control"
-                onClick={handleCloseCard}
-                style={{
-                  minHeight: '44px',
-                  padding: '10px 22px',
-                  borderRadius: '8px',
-                  border: '2px solid #2A2A2A',
-                  backgroundColor: '#15868F',
-                  color: '#FFFFFF',
-                  boxShadow: '3px 3px 0px 0px #2A2A2A',
-                  fontSize: '14px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                }}
-              >
-                Close Card
-              </button>
+              <div data-role="stage-controls">
+                <AppleButton
+                  variant="primary"
+                  size="md"
+                  label="Close Card"
+                  onClick={handleCloseCard}
+                />
+              </div>
             </article>
           </div>
         )}
@@ -655,57 +802,136 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
               onRollComplete={handleRollComplete}
             />
 
-            {stageState === 'rolling' && landedCard && !isRollAnimating && (
-              <div
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: '12px',
-                  border: `1px solid ${isDark ? 'rgba(255,255,255,0.16)' : 'rgba(15,23,42,0.16)'}`,
-                  backgroundColor: isDark
-                    ? 'rgba(15, 23, 42, 0.85)'
-                    : 'rgba(255, 255, 255, 0.9)',
-                  textAlign: 'center',
-                }}
-              >
-                <div style={{ fontSize: '15px', fontWeight: 700 }}>
-                  {landedCard.title}
-                </div>
-                <div style={{ fontSize: '12px', color: mutedColour }}>
-                  {landedCard.subheader}
-                </div>
-              </div>
-            )}
+            {/* Fixed-height clickable result slot so the die never shifts vertically when rolling finishes */}
+            <div
+              data-role="stage-controls"
+              style={{
+                height: '58px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              {stageState === 'rolling' && landedCard && !isRollAnimating && (
+                <button
+                  ref={resultBtnRef}
+                  type="button"
+                  className="flash-threed-dice-card"
+                  aria-label={`Select ${landedCard.title}: ${landedCard.subheader}`}
+                  onMouseEnter={(e) => playSproingHover(e.currentTarget)}
+                  onMouseLeave={(e) => playSproingRest(e.currentTarget)}
+                  onPointerDown={(e) => playSproingPress(e.currentTarget)}
+                  onClick={(e) => {
+                    playSproingActivate(e.currentTarget);
+                    handleSelectFromDie();
+                  }}
+                  style={{
+                    minHeight: '44px',
+                    padding: '8px 18px',
+                    borderRadius: '14px',
+                    border: `2px solid ${isDark ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.2)'}`,
+                    backgroundColor: isDark
+                      ? 'rgba(15, 23, 42, 0.9)'
+                      : 'rgba(255, 255, 255, 0.94)',
+                    color: textColour,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    willChange: 'transform',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: '15px', fontWeight: 700 }}>
+                      {landedCard.title}
+                    </div>
+                    <div style={{ fontSize: '12px', color: mutedColour }}>
+                      {landedCard.subheader}
+                    </div>
+                  </div>
+                  <RightArrowIcon />
+                </button>
+              )}
+            </div>
           </div>
         )}
       </main>
 
-      {/* Bottom Keyboard & Interaction Hint */}
+      {/* Bottom State Toggle (Apple Buttons) & Interaction Hint */}
       <footer
         style={{
-          fontSize: '12px',
-          color: mutedColour,
-          textAlign: 'center',
+          width: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '10px',
           flexShrink: 0,
-          lineHeight: 1.4,
+          zIndex: 20,
         }}
       >
-        {stageState === 'unrolled' && !openCard && (
-          <span>Use Arrow keys to select, Enter or click to open a card</span>
-        )}
-        {stageState === 'unrolled' && openCard && (
-          <span>Press Escape or Close Card to return to the grid</span>
-        )}
-        {stageState === 'wrapping' && <span>Wrapping icons into 3D Die...</span>}
-        {stageState === 'die' && (
-          <span>Click the die or press Enter to roll · Escape returns to grid</span>
-        )}
-        {stageState === 'rolling' && (
-          <span>
-            {isRollAnimating
-              ? 'Rolling...'
-              : 'Click the die or press Enter to roll again · Escape resumes spin'}
-          </span>
-        )}
+        <div
+          data-role="stage-controls"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minHeight: '44px',
+          }}
+        >
+          {!isDieMode ? (
+            <AppleButton
+              ref={actionBtnRef}
+              variant="secondary"
+              size="md"
+              label={`${idleSecondsLeft}`}
+              ariaLabel="Wrap into 3D Die and roll"
+              leadingIcon={<DiceIcon />}
+              onClick={startWrapToDie}
+              style={{
+                border: `1px solid ${isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.14)'}`,
+                background: isDark
+                  ? 'rgba(15, 23, 42, 0.55)'
+                  : 'rgba(255, 255, 255, 0.7)',
+                color: mutedColour,
+                boxShadow: 'none',
+              }}
+            />
+          ) : (
+            (stageState === 'die' || stageState === 'rolling') && (
+              <button
+                type="button"
+                className="flash-threed-dice-card"
+                aria-label="Return to unrolled grid"
+                onMouseEnter={(e) => playSproingHover(e.currentTarget)}
+                onMouseLeave={(e) => playSproingRest(e.currentTarget)}
+                onPointerDown={(e) => playSproingPress(e.currentTarget)}
+                onClick={(e) => {
+                  playSproingActivate(e.currentTarget);
+                  switchToUnrolled();
+                }}
+                style={{
+                  width: '44px',
+                  height: '44px',
+                  borderRadius: '9999px',
+                  border: `1px solid ${isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.14)'}`,
+                  backgroundColor: isDark
+                    ? 'rgba(15, 23, 42, 0.55)'
+                    : 'rgba(255, 255, 255, 0.7)',
+                  color: mutedColour,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  willChange: 'transform',
+                }}
+              >
+                <LeftArrowIcon />
+              </button>
+            )
+          )}
+        </div>
       </footer>
     </div>
   );

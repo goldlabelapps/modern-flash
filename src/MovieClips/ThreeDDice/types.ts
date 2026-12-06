@@ -27,7 +27,7 @@ export interface ThreeDDiceProps {
   theme?: ThreeDDiceMode;
 
   /**
-   * Initial stage state (defaults to 'unrolled').
+   * Initial stage state (defaults to 'die').
    */
   initialState?: 'unrolled' | 'die';
 

@@ -50,6 +50,7 @@ interface EngineState extends Rotation3D {
 
 export interface DieStageHandle {
   roll: () => void;
+  getFrontCard: () => ThreeDDiceCardItem;
 }
 
 export interface DieStageProps {
@@ -57,12 +58,28 @@ export interface DieStageProps {
   autoSpin: boolean;
   isRolling: boolean;
   speed?: number;
-  onDieClick: () => void;
-  onRollComplete: (landedCard: ThreeDDiceCardItem, faceId: CubeFaceId) => void;
+  size?: number | string;
+  interactive?: boolean;
+  decorative?: boolean;
+  onDieClick?: () => void;
+  onRollComplete?: (landedCard: ThreeDDiceCardItem, faceId: CubeFaceId) => void;
 }
 
 export const DieStage = forwardRef<DieStageHandle, DieStageProps>(
-  ({ mode, autoSpin, isRolling, speed = 1, onDieClick, onRollComplete }, ref) => {
+  (
+    {
+      mode,
+      autoSpin,
+      isRolling,
+      speed = 1,
+      size = 'min(340px, 72vw, 56dvh)',
+      interactive = true,
+      decorative = false,
+      onDieClick,
+      onRollComplete,
+    },
+    ref,
+  ) => {
     const rawId = useId();
     const shadowId = `threeddice-shadow-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
@@ -154,7 +171,7 @@ export const DieStage = forwardRef<DieStageHandle, DieStageProps>(
         engineRef.current.liftY = 0;
         engineRef.current.scale = 1;
         syncRender();
-        onRollComplete(landedCard, targetFace);
+        onRollComplete?.(landedCard, targetFace);
         return;
       }
 
@@ -186,7 +203,7 @@ export const DieStage = forwardRef<DieStageHandle, DieStageProps>(
           state.liftY = 0;
           state.scale = 1;
           syncRender();
-          onRollComplete(landedCard, targetFace);
+          onRollComplete?.(landedCard, targetFace);
         },
       });
 
@@ -229,6 +246,7 @@ export const DieStage = forwardRef<DieStageHandle, DieStageProps>(
       ref,
       () => ({
         roll: executeRoll,
+        getFrontCard: () => DIE_FACE_CARDS[getFrontMostFace(engineRef.current)],
       }),
       [executeRoll],
     );
@@ -290,7 +308,7 @@ export const DieStage = forwardRef<DieStageHandle, DieStageProps>(
       }
 
       if (wasClick) {
-        onDieClick();
+        onDieClick?.();
       }
     };
 
@@ -330,17 +348,23 @@ export const DieStage = forwardRef<DieStageHandle, DieStageProps>(
         width="100%"
         height="100%"
         viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
-        role="img"
-        aria-label={`3D Die showing ${frontCard.title}. Click or press Enter to roll.`}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        role={decorative ? undefined : 'img'}
+        aria-hidden={decorative || undefined}
+        aria-label={
+          decorative
+            ? undefined
+            : `3D Die showing ${frontCard.title}. Click or press Enter to roll.`
+        }
+        onPointerDown={interactive ? handlePointerDown : undefined}
+        onPointerMove={interactive ? handlePointerMove : undefined}
+        onPointerUp={interactive ? handlePointerUp : undefined}
+        onPointerCancel={interactive ? handlePointerUp : undefined}
         style={{
-          width: 'min(340px, 72vw, 56dvh)',
-          height: 'min(340px, 72vw, 56dvh)',
-          touchAction: 'none',
-          cursor: 'pointer',
+          width: size,
+          height: size,
+          touchAction: interactive ? 'none' : 'auto',
+          cursor: interactive ? 'pointer' : 'inherit',
+          pointerEvents: interactive ? 'auto' : 'none',
           overflow: 'visible',
           userSelect: 'none',
         }}
@@ -364,10 +388,9 @@ export const DieStage = forwardRef<DieStageHandle, DieStageProps>(
         {cornerBevels.length > 0 && (
           <g>
             {cornerBevels.map((patch) => {
-              const card = DIE_FACE_CARDS[patch.primaryFaceId];
               const bevelFill = shadeHexColor(
-                card.bgHex,
-                Math.max(0.4, patch.lightIntensity * 0.92),
+                '#FFFFFF',
+                0.82 + patch.lightIntensity * 0.18,
               );
 
               return (
@@ -387,16 +410,17 @@ export const DieStage = forwardRef<DieStageHandle, DieStageProps>(
         <g>
           {projectedFaces.map((face) => {
             const card = DIE_FACE_CARDS[face.id];
-            const shadedFill = shadeHexColor(card.bgHex, face.lightIntensity);
-            const borderHex =
-              mode === 'dark' ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.22)';
+            const shadedWhite = shadeHexColor(
+              '#FFFFFF',
+              0.85 + face.lightIntensity * 0.15,
+            );
 
             return (
               <g key={face.id}>
                 <path
                   d={face.roundedPath}
-                  fill={shadedFill}
-                  stroke={borderHex}
+                  fill={shadedWhite}
+                  stroke="rgba(15, 23, 42, 0.14)"
                   strokeWidth={1.25}
                   strokeLinejoin="round"
                 />

@@ -23,6 +23,7 @@ import { Goldlabel } from '../Goldlabel';
 import { Typewriter } from '../Typewriter';
 import { Womblator, WomblatorLogo } from '../Womblator';
 import { GPXRoute, RoutePinIcon } from '../GPXRoute';
+import { ThreeDDice, ThreeDDiceLogo } from '../ThreeDDice';
 import womblatorBgThumb from '../Womblator/assets/jpg/thumbs/06_Tricycle_Race/01_Empty_Track_Start.jpg';
 import { Govmint } from '../Govmint';
 import { SpriteMC } from '../Sprite';
@@ -91,6 +92,25 @@ function PingpongStage() {
         <Pingpongball color="#F59E0B" size={56} style={{ filter: 'drop-shadow(0 0 16px rgba(245, 158, 11, 0.75))' }} />
       </div>
     </div>
+  );
+}
+
+function ThreeDDiceCardBackground() {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        inset: 0,
+        width: '100%',
+        height: '100%',
+        pointerEvents: 'none',
+        zIndex: 0,
+        overflow: 'hidden',
+        background:
+          'radial-gradient(ellipse 85% 80% at 30% 50%, rgba(45, 212, 191, 0.2) 0%, rgba(15, 23, 42, 0.94) 65%, #070B14 100%)',
+      }}
+    />
   );
 }
 
@@ -342,6 +362,14 @@ export function GameMenu({
   // Default menu covering primary games
   const defaultItems: GameMenuItem[] = [
     {
+      id: 'three-d-dice',
+      label: 'Three Dee',
+      description: '3D character die and unrolled card grid',
+      badge: '3D',
+      icon: '🎲',
+      movie: 'three-d-dice',
+    },
+    {
       id: 'gpx-route',
       label: 'GPXRoute',
       description: '3D Cesium GPX route flythrough',
@@ -493,7 +521,9 @@ export function GameMenu({
       activeMovie === 'poker-dice' ||
       activeMovie === 'PokerDice' ||
       activeMovie === 'timemachine' ||
-      activeMovie === 'Timemachine';
+      activeMovie === 'Timemachine' ||
+      activeMovie === 'three-d-dice' ||
+      activeMovie === 'ThreeDDice';
     if (isInteractiveMovieActive) {
       return;
     }
@@ -635,6 +665,9 @@ export function GameMenu({
       case 'gpx-route':
       case 'GPXRoute':
         return <GPXRoute shareRightOffset="calc(clamp(12px, 2vw, 24px) + 64px)" />;
+      case 'three-d-dice':
+      case 'ThreeDDice':
+        return <ThreeDDice style={{ width: '100%', height: '100%' }} />;
       case 'govmint':
       case 'Govmint':
         return <Govmint />;
@@ -731,6 +764,8 @@ export function GameMenu({
                 activeMovie === 'Womblator' ||
                 activeMovie === 'gpx-route' ||
                 activeMovie === 'GPXRoute' ||
+                activeMovie === 'three-d-dice' ||
+                activeMovie === 'ThreeDDice' ||
                 activeMovie === 'sound-fx' ||
                 activeMovie === 'soundfx' ||
                 activeMovie === 'SoundFX'
@@ -924,6 +959,28 @@ export function GameMenu({
                       }}
                       style={{ width: '100%', margin: 0 }}
                     />
+                  );
+                }
+
+                if (item.id === 'three-d-dice' || item.movie === 'three-d-dice') {
+                  return (
+                    <LogoMenuButton
+                      key={item.id}
+                      label={item.label || 'Three Dee'}
+                      selected={isSelected}
+                      background={<ThreeDDiceCardBackground />}
+                      onClick={() => {
+                        setSelectedIndex(idx);
+                        activateItem(item);
+                      }}
+                      onMouseEnter={() => {
+                        setSelectedIndex(idx);
+                        triggerSound('blip');
+                      }}
+                      onFocusSelect={() => setSelectedIndex(idx)}
+                    >
+                      <ThreeDDiceLogo width="100%" height="auto" decorative animated />
+                    </LogoMenuButton>
                   );
                 }
 

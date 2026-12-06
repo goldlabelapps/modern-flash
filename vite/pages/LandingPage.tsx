@@ -26,7 +26,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         return pathSlug;
       }
     }
-    return 'three-d-dice';
+    return 'flash-story';
   })();
 
   // Studio canvas is dark-themed; mark host document for MovieClip auto-detection
@@ -112,7 +112,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
           <Flash
             ref={flashRef}
             movie={activeMovie}
-            loop={activeMovie !== 'goldlabel'}
+            loop={activeMovie !== 'goldlabel' && activeMovie !== 'flash-story' && activeMovie !== 'FlashStory'}
             autoPlay={isPlaying}
             speed={speed}
             width="100%"
@@ -272,6 +272,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
               {[
+                { id: 'flash-story', label: 'Flash Story ✨' },
                 { id: '3d-town', label: '3D Town 🏙️' },
                 { id: 'womblator', label: 'Womblator 🌀' },
                 { id: 'typewriter', label: 'Typewriter ⌨️' },
