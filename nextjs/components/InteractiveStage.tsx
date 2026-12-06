@@ -53,8 +53,8 @@ export function InteractiveStage({
     movie === 'sound-fx' ||
     movie === 'soundfx' ||
     movie === 'SoundFX';
-  const isBottomBar = isTimemachine || isPokerDice || isWomblator || isSoundFx;
-  const hasSoundToggle = isTimemachine || isPokerDice || isWomblator;
+  const isBottomBar = isTimemachine || isPokerDice || isWomblator || isGpxRoute || isSoundFx;
+  const hasSoundToggle = isTimemachine || isPokerDice || isWomblator || isGpxRoute;
   const controlTone: 'light' | 'dark' = isTimemachine ? 'dark' : 'light';
 
   useEffect(() => {

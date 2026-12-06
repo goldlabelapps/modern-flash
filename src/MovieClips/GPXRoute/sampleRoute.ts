@@ -1,12 +1,12 @@
 import type { GpxRouteData } from './types';
 
 /**
- * Built-in sample route (Driving to Diving, Malta) used when no
+ * Built-in sample route (Driving through Malta) used when no
  * explicit `points` or `route` prop is supplied to `<GPXRoute />`.
  */
 export const SAMPLE_GPX_ROUTE: GpxRouteData = {
   id: "DovhiQFWjKoFejTYl3N9",
-  title: "Driving to Diving",
+  title: "Driving through Malta",
   routeType: "motorbike",
   countryCode: "mt",
   startPointName: "Bajja tal-Fekruna",
