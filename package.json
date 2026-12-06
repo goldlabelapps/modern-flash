@@ -33,7 +33,7 @@
     "./player": "./dist/flash-player.js",
     "./player/min": "./dist/flash-player.min.js",
     "./movies/*": "./dist/movies/*",
-    "./styles.css": "./dist/style.css"
+    "./styles.css": "./dist/modern-flash.css"
   },
   "files": [
     "dist",

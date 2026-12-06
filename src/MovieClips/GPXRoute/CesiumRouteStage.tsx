@@ -1036,6 +1036,7 @@ export const CesiumRouteStage: React.FC<CesiumRouteStageProps> = ({
     let viewer: CesiumType.Viewer | null = null;
     let isCancelled = false;
     let cleanupContextListeners: (() => void) | null = null;
+    let resizeObserver: ResizeObserver | null = null;
 
     async function initCesium() {
       if (!containerRef.current) return;
@@ -1076,6 +1077,17 @@ export const CesiumRouteStage: React.FC<CesiumRouteStageProps> = ({
         showRenderLoopErrors: false,
       });
       viewerRef.current = viewer;
+
+      // Ensure the canvas always matches the container dimensions even if external widgets.css is absent
+      viewer.resize();
+      if (typeof ResizeObserver !== 'undefined' && containerRef.current) {
+        resizeObserver = new ResizeObserver(() => {
+          if (viewer && !viewer.isDestroyed()) {
+            viewer.resize();
+          }
+        });
+        resizeObserver.observe(containerRef.current);
+      }
 
       // Ensure base imagery is present when no Ion token is configured
       if (!resolvedToken && viewer.imageryLayers.length === 0) {
@@ -1439,6 +1451,8 @@ export const CesiumRouteStage: React.FC<CesiumRouteStageProps> = ({
     return () => {
       isCancelled = true;
       stopOrbit();
+      resizeObserver?.disconnect();
+      resizeObserver = null;
       cleanupContextListeners?.();
       cleanupContextListeners = null;
       if (viewer && !viewer.isDestroyed()) {
@@ -1507,6 +1521,25 @@ export const CesiumRouteStage: React.FC<CesiumRouteStageProps> = ({
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
+      <style data-cesium-stage-styles>{`
+        .cesium-viewer,
+        .cesium-viewer-cesiumWidgetContainer,
+        .cesium-widget,
+        .cesium-widget canvas {
+          width: 100%;
+          height: 100%;
+          display: block;
+        }
+        .cesium-viewer,
+        .cesium-viewer-cesiumWidgetContainer,
+        .cesium-widget {
+          position: relative;
+          overflow: hidden;
+        }
+        .cesium-widget canvas {
+          touch-action: none;
+        }
+      `}</style>
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
     </div>
   );

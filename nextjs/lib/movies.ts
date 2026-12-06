@@ -207,6 +207,12 @@ export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
     showHomeButton: true,
     loop: false,
     speed: 1,
+    ogImage: {
+      url: '/gpx-route-og.png',
+      width: 1200,
+      height: 630,
+      alt: 'GPXRoute on Modern Flash',
+    },
   },
 ] as const;
 

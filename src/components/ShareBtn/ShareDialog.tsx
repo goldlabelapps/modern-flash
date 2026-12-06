@@ -262,7 +262,7 @@ export function ShareDialog({
   url,
   title = DEFAULT_TITLE,
   description = DEFAULT_DESCRIPTION,
-  image = DEFAULT_IMAGE,
+  image,
 }: ShareDialogProps) {
   const [copied, setCopied] = useState(false);
   const [showMoreNetworks, setShowMoreNetworks] = useState(false);
@@ -270,7 +270,12 @@ export function ShareDialog({
   const browserUrl = useSyncExternalStore(emptySubscribe, getUrlSnapshot, getUrlServerSnapshot);
 
   const currentUrl = url || browserUrl || FALLBACK_SITE_URL;
-  const absoluteImage = resolveAbsoluteUrl(image, currentUrl);
+  const domOgImage =
+    typeof document !== 'undefined'
+      ? document.querySelector('meta[property="og:image"]')?.getAttribute('content') || undefined
+      : undefined;
+  const resolvedImage = image || domOgImage || DEFAULT_IMAGE;
+  const absoluteImage = resolveAbsoluteUrl(resolvedImage, currentUrl);
 
   const hostname = (() => {
     try {
@@ -563,7 +568,7 @@ export function ShareDialog({
                 }}
               >
                 <img
-                  src={image}
+                  src={resolvedImage}
                   alt={title}
                   style={{
                     width: '100%',

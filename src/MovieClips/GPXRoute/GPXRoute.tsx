@@ -324,6 +324,7 @@ export const GPXRoute: React.FC<GPXRouteProps> = ({
           tone="light"
           title={effectiveRoute.title || 'GPXRoute'}
           description="3D Cesium GPX route flythrough."
+          image="/gpx-route-og.png"
         />
       </div>
     </div>

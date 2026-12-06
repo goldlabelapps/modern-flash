@@ -183,7 +183,7 @@ export function FlashOverlay({
         style={{
           width: '100%',
           pointerEvents: 'auto',
-          padding: '10px 18px 14px',
+          padding: '10px 18px 69px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -198,31 +198,6 @@ export function FlashOverlay({
             gap: '10px',
           }}
         >
-          {onSeek && (
-            <div style={{ position: 'relative', width: '100%', display: 'flex', alignItems: 'center' }}>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.0005}
-                value={displayProgress}
-                onChange={handleSliderChange}
-                onPointerDown={handlePointerDown}
-                onPointerUp={handlePointerUp}
-                aria-label="Timeline scrubber"
-                style={{
-                  width: '100%',
-                  height: '8px',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                  border: '1px solid rgba(16, 185, 129, 0.4)',
-                  boxShadow: '0 4px 12px rgba(16, 185, 129, 0.1)',
-                }}
-              />
-            </div>
-          )}
-
           <div
             style={{
               display: 'flex',
@@ -336,6 +311,31 @@ export function FlashOverlay({
               </button>
             )}
           </div>
+
+          {onSeek && (
+            <div style={{ position: 'relative', width: '100%', display: 'flex', alignItems: 'center' }}>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.0005}
+                value={displayProgress}
+                onChange={handleSliderChange}
+                onPointerDown={handlePointerDown}
+                onPointerUp={handlePointerUp}
+                aria-label="Timeline scrubber"
+                style={{
+                  width: '100%',
+                  height: '8px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                  border: '1px solid rgba(16, 185, 129, 0.4)',
+                  boxShadow: '0 4px 12px rgba(16, 185, 129, 0.1)',
+                }}
+              />
+            </div>
+          )}
         </div>
       </div>
 
