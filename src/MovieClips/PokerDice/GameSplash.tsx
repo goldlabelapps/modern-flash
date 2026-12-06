@@ -337,7 +337,7 @@ export function GameSplash({
             </div>
           </div>
 
-          {/* Action Row: Back & Play Buttons */}
+          {/* Action Row: Exit & Play Buttons */}
           <div
             style={{
               flexShrink: 0,
@@ -386,7 +386,7 @@ export function GameSplash({
                     : '0 3px 12px rgba(0, 0, 0, 0.35)',
               }}
             >
-              Back
+              Exit
             </a>
             <AppleButton
               ref={playButtonRef}

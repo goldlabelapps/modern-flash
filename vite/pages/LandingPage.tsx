@@ -77,9 +77,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         width: '100vw',
         height: '100vh',
         overflow: 'hidden',
-        backgroundColor: '#0f172a',
-        backgroundImage:
-          'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(76, 151, 156, 0.22), transparent 70%)',
+        backgroundColor: '#000000',
         color: '#f8fafc',
         boxSizing: 'border-box',
         userSelect: 'none',

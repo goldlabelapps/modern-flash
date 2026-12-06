@@ -62,6 +62,11 @@ export interface ThreeDDiceProps {
   onComplete?: () => void;
 
   /**
+   * Optional right offset override for the bottom-right ShareBtn (e.g. when hosted alongside a sound toggle).
+   */
+  shareRightOffset?: string;
+
+  /**
    * Optional CSS class name attached to outer container.
    */
   className?: string;

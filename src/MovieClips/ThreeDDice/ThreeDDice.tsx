@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { gsap } from 'gsap';
 import { Button as AppleButton } from '../../themes/apple/Button';
+import { ShareBtn } from '../../components/ShareBtn';
 import {
   playSproingActivate,
   playSproingHover,
@@ -100,6 +101,7 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
   onStateChange,
   onCardSelect,
   onComplete,
+  shareRightOffset,
   className = '',
   style,
 }) => {
@@ -586,11 +588,59 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
         padding: 'clamp(12px, 2.5vh, 24px) 16px',
         boxSizing: 'border-box',
         userSelect: 'none',
+        WebkitUserSelect: 'none',
+        WebkitTapHighlightColor: 'transparent',
+        WebkitTouchCallout: 'none',
         fontFamily:
           '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif',
         ...style,
       }}
     >
+      <style>{`
+        .flash-threed-dice,
+        .flash-threed-dice * {
+          -webkit-tap-highlight-color: transparent;
+          -webkit-touch-callout: none;
+        }
+        .flash-threed-dice-grid {
+          width: 100%;
+          max-width: min(460px, 86vw);
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 12px;
+        }
+        @media (min-width: 640px) {
+          .flash-threed-dice-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            max-width: min(600px, 68dvh);
+            gap: 14px;
+          }
+        }
+        .flash-threed-dice-card:focus-visible {
+          outline: 3px solid #15868F;
+          outline-offset: 3px;
+        }
+      `}</style>
+      {/* Share Button: Bottom-right */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 'clamp(12px, 2vh, 20px)',
+          right: shareRightOffset ?? 'clamp(12px, 2vw, 24px)',
+          zIndex: 36,
+          display: 'flex',
+          justifyContent: 'flex-end',
+        }}
+      >
+        <ShareBtn
+          size="fat"
+          tone={isDark ? 'light' : 'dark'}
+          title="Three Dee"
+          description="3D character die and unrolled card grid on Modern Flash."
+          image="/three-d-dice-og.png"
+        />
+      </div>
+
       {/* Main Stage Area */}
       <main
         style={{
@@ -610,26 +660,6 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
             aria-label="Six Character Icons"
             className="flash-threed-dice-grid"
           >
-            <style>{`
-              .flash-threed-dice-grid {
-                width: 100%;
-                max-width: min(460px, 86vw);
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 12px;
-              }
-              @media (min-width: 640px) {
-                .flash-threed-dice-grid {
-                  grid-template-columns: repeat(3, minmax(0, 1fr));
-                  max-width: min(600px, 68dvh);
-                  gap: 14px;
-                }
-              }
-              .flash-threed-dice-card:focus-visible {
-                outline: 3px solid #15868F;
-                outline-offset: 3px;
-              }
-            `}</style>
 
             {THREE_D_DICE_CARDS.map((card, idx) => {
               const isFocused = focusedIndex === idx;

@@ -1,0 +1,43 @@
+{
+  "id": "/poker-dice",
+  "name": "Poker Dice | Modern Flash",
+  "short_name": "Poker Dice",
+  "description": "Interactive five-die poker dice stage with vector graphics, physics, and retro audio.",
+  "start_url": "/poker-dice",
+  "scope": "/poker-dice",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#450a0a",
+  "theme_color": "#450a0a",
+  "icons": [
+    {
+      "src": "/pwa/poker-dice/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/pwa/poker-dice/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa/poker-dice/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa/poker-dice/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/pwa/poker-dice/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

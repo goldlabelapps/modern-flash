@@ -47,13 +47,16 @@ export function InteractiveStage({
     slug === 'womblator' || movie === 'womblator' || movie === 'Womblator';
   const isGpxRoute =
     slug === 'gpx-route' || movie === 'gpx-route' || movie === 'GPXRoute';
+  const isThreeDDice =
+    slug === 'three-d-dice' || movie === 'three-d-dice' || movie === 'ThreeDDice';
   const isSoundFx =
     slug === 'sound-fx' ||
     slug === 'soundfx' ||
     movie === 'sound-fx' ||
     movie === 'soundfx' ||
     movie === 'SoundFX';
-  const isBottomBar = isTimemachine || isPokerDice || isWomblator || isGpxRoute || isSoundFx;
+  const isBottomBar =
+    isTimemachine || isPokerDice || isWomblator || isGpxRoute || isThreeDDice || isSoundFx;
   const hasSoundToggle = isTimemachine || isPokerDice || isWomblator || isGpxRoute;
   const controlTone: 'light' | 'dark' = isTimemachine ? 'dark' : 'light';
 

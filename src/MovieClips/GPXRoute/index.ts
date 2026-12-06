@@ -1,4 +1,10 @@
 export { GPXRoute, default } from './GPXRoute';
+export { GPXRouteIcon, GPXRouteLogo, GPXRouteLogoButton } from './GPXRouteLogo';
+export type {
+  GPXRouteIconProps,
+  GPXRouteLogoProps,
+  GPXRouteLogoButtonProps,
+} from './GPXRouteLogo';
 export { AdvertOverlay } from './AdvertOverlay';
 export { FlashOverlay } from './FlashOverlay';
 export { Header, formatUKDate, calculateTotalTimeFormatted } from './Header';

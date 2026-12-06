@@ -1,9 +1,16 @@
-import { useId, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, type CSSProperties } from 'react';
+import { gsap } from 'gsap';
 import { LandingPadFireworks } from './LandingPadFireworks';
 
 export interface LandingPadProps {
   /** Horizontal world position across lunar stage (e.g. '250%' for Screen 3) */
   left?: string | number;
+  /** Optional vertical position from top (for floating space pads) */
+  top?: string | number;
+  /** Render as a floating space platform without lunar tripod legs */
+  floating?: boolean;
+  /** Incrementing key that triggers a GSAP recoil bounce when the vehicle leaves the pad */
+  bounceKey?: number;
   /** Horizontal camera scroll offset from stage physics */
   scrollOffset?: number;
   /** Parallax motion multiplier relative to scroll offset (default: 0.8 to match lunar surface) */
@@ -31,6 +38,9 @@ export interface LandingPadProps {
  */
 export function LandingPad({
   left = '250%',
+  top,
+  floating = false,
+  bounceKey = 0,
   scrollOffset = 0,
   parallaxFactor = 0.8,
   isWon = false,
@@ -40,6 +50,7 @@ export function LandingPad({
   style,
 }: LandingPadProps) {
   const gradientId = useId();
+  const bounceRef = useRef<HTMLDivElement | null>(null);
   const parallaxPixelOffset = scrollOffset * parallaxFactor;
   const resolvedLabel =
     label ?? `PAD ${Number.isNaN(Number(padNumber)) ? padNumber : Number(padNumber)}`;
@@ -47,13 +58,27 @@ export function LandingPad({
   const beaconColor = isWon ? '#10B981' : '#F59E0B';
   const beaconGlow = isWon ? '#34D399' : '#FDE047';
 
+  useEffect(() => {
+    if (bounceKey <= 0 || !bounceRef.current) return;
+    const el = bounceRef.current;
+    gsap.killTweensOf(el);
+    gsap.timeline()
+      .to(el, { y: 18, duration: 0.14, ease: 'power2.out' })
+      .to(el, { y: 0, duration: 0.65, ease: 'elastic.out(1.15, 0.35)' });
+    return () => {
+      gsap.killTweensOf(el);
+    };
+  }, [bounceKey]);
+
   return (
     <div
       data-testid="timemachine-landing-pad"
       className={`timemachine-landing-pad ${className}`}
       style={{
         position: 'absolute',
-        bottom: 'clamp(73px, calc(1.8vh + 65px), 89px)',
+        ...(top !== undefined
+          ? { top }
+          : { bottom: 'clamp(73px, calc(1.8vh + 65px), 89px)' }),
         left,
         transform: `translateX(calc(-50% - ${parallaxPixelOffset}px))`,
         zIndex: 11,
@@ -68,7 +93,19 @@ export function LandingPad({
         ...style,
       }}
     >
-      <LandingPadFireworks active={isWon} />
+      <div
+        ref={bounceRef}
+        style={{
+          width: '100%',
+          height: '100%',
+          position: 'relative',
+          display: 'flex',
+          alignItems: 'flex-end',
+          justifyContent: 'center',
+          willChange: 'transform',
+        }}
+      >
+        <LandingPadFireworks active={isWon} />
       <svg
         viewBox="0 0 340 90"
         style={{
@@ -114,33 +151,45 @@ export function LandingPad({
           </filter>
         </defs>
 
-        {/* 1. Ground Contact Shadow in Regolith */}
-        <ellipse cx="170" cy="85" rx="145" ry="5.5" fill="#080D1A" opacity="0.65" />
+        {floating ? (
+          /* Floating Space Platform: Anti-gravity thruster pods instead of lunar tripod legs */
+          <g id="floating-pad-thrusters">
+            <ellipse cx="92" cy="54" rx="22" ry="6" fill="#38BDF8" opacity="0.35" filter={`url(#${gradientId}-glow)`} />
+            <ellipse cx="248" cy="54" rx="22" ry="6" fill="#38BDF8" opacity="0.35" filter={`url(#${gradientId}-glow)`} />
+            <path d="M 76,48 L 108,48 L 102,55 L 82,55 Z" fill="#0F172A" stroke="#38BDF8" strokeWidth="1.5" strokeLinejoin="round" />
+            <path d="M 232,48 L 264,48 L 258,55 L 238,55 Z" fill="#0F172A" stroke="#38BDF8" strokeWidth="1.5" strokeLinejoin="round" />
+          </g>
+        ) : (
+          <>
+            {/* 1. Ground Contact Shadow in Regolith */}
+            <ellipse cx="170" cy="85" rx="145" ry="5.5" fill="#080D1A" opacity="0.65" />
 
-        {/* 2. Heavy Lunar Foundation & Hydraulic Telescoping Legs */}
-        <g id="landing-pad-legs">
-          {/* Left Tripod Strut */}
-          <line x1="50" y1="46" x2="22" y2="82" stroke="#000000" strokeWidth="6" strokeLinecap="round" />
-          <line x1="50" y1="46" x2="22" y2="82" stroke={`url(#${gradientId}-steel)`} strokeWidth="4" strokeLinecap="round" />
-          {/* Left Foot Pad */}
-          <path d="M 12,82 L 32,82 L 28,86 L 16,86 Z" fill="#334155" stroke="#000000" strokeWidth="2" strokeLinejoin="round" />
+            {/* 2. Heavy Lunar Foundation & Hydraulic Telescoping Legs */}
+            <g id="landing-pad-legs">
+              {/* Left Tripod Strut */}
+              <line x1="50" y1="46" x2="22" y2="82" stroke="#000000" strokeWidth="6" strokeLinecap="round" />
+              <line x1="50" y1="46" x2="22" y2="82" stroke={`url(#${gradientId}-steel)`} strokeWidth="4" strokeLinecap="round" />
+              {/* Left Foot Pad */}
+              <path d="M 12,82 L 32,82 L 28,86 L 16,86 Z" fill="#334155" stroke="#000000" strokeWidth="2" strokeLinejoin="round" />
 
-          {/* Right Tripod Strut */}
-          <line x1="290" y1="46" x2="318" y2="82" stroke="#000000" strokeWidth="6" strokeLinecap="round" />
-          <line x1="290" y1="46" x2="318" y2="82" stroke={`url(#${gradientId}-steel)`} strokeWidth="4" strokeLinecap="round" />
-          {/* Right Foot Pad */}
-          <path d="M 308,82 L 328,82 L 324,86 L 312,86 Z" fill="#334155" stroke="#000000" strokeWidth="2" strokeLinejoin="round" />
+              {/* Right Tripod Strut */}
+              <line x1="290" y1="46" x2="318" y2="82" stroke="#000000" strokeWidth="6" strokeLinecap="round" />
+              <line x1="290" y1="46" x2="318" y2="82" stroke={`url(#${gradientId}-steel)`} strokeWidth="4" strokeLinecap="round" />
+              {/* Right Foot Pad */}
+              <path d="M 308,82 L 328,82 L 324,86 L 312,86 Z" fill="#334155" stroke="#000000" strokeWidth="2" strokeLinejoin="round" />
 
-          {/* Center Reinforcement Truss */}
-          <path
-            d="M 68,46 L 100,74 L 170,70 L 240,74 L 272,46 Z"
-            fill="none"
-            stroke="#1E293B"
-            strokeWidth="3.5"
-            strokeLinejoin="round"
-          />
-          <line x1="170" y1="46" x2="170" y2="70" stroke="#1E293B" strokeWidth="3" />
-        </g>
+              {/* Center Reinforcement Truss */}
+              <path
+                d="M 68,46 L 100,74 L 170,70 L 240,74 L 272,46 Z"
+                fill="none"
+                stroke="#1E293B"
+                strokeWidth="3.5"
+                strokeLinejoin="round"
+              />
+              <line x1="170" y1="46" x2="170" y2="70" stroke="#1E293B" strokeWidth="3" />
+            </g>
+          </>
+        )}
 
         {/* 3. Main Landing Deck Base Structure */}
         <g id="landing-pad-deck-structure">
@@ -321,6 +370,7 @@ export function LandingPad({
           </text>
         </g>
       </svg>
+      </div>
     </div>
   );
 }

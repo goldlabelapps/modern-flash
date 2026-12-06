@@ -13,7 +13,6 @@ import { LightningBolt } from '../LightningBolt';
 import { Blackjack } from '../Blackjack';
 import { Pingpongball } from '../Pingpongball';
 import { PokerDice, PokerDiceLogo } from '../PokerDice';
-import { PokerFeltBackground } from '../PokerDice/PokerFeltBackground';
 import { Timemachine, TimemachineLogo } from '../Timemachine';
 import { TimeMachineCardStarfield } from '../Timemachine/TimeMachineCardStarfield';
 import { Battletank } from '../Battletank';
@@ -22,13 +21,12 @@ import { Ident } from '../Ident';
 import { Goldlabel } from '../Goldlabel';
 import { Typewriter } from '../Typewriter';
 import { Womblator, WomblatorLogo } from '../Womblator';
-import { GPXRoute, RoutePinIcon } from '../GPXRoute';
+import { GPXRoute, GPXRouteLogo } from '../GPXRoute';
 import { ThreeDDice, ThreeDDiceLogo } from '../ThreeDDice';
-import womblatorBgThumb from '../Womblator/assets/jpg/thumbs/06_Tricycle_Race/01_Empty_Track_Start.jpg';
 import { Govmint } from '../Govmint';
 import { SpriteMC } from '../Sprite';
 import { AgentText } from '../Typography/AgentText';
-import { HomeBtn, HomeIcon, SoundOnIcon, SoundOffIcon } from '../../components/HomeBtn';
+import { HomeBtn, SoundOnIcon, SoundOffIcon } from '../../components/HomeBtn';
 import { ShareBtn } from '../../components/ShareBtn';
 import { Button as AppleButton } from '../../themes/apple';
 import {
@@ -111,90 +109,6 @@ function ThreeDDiceCardBackground() {
           'radial-gradient(ellipse 85% 80% at 30% 50%, rgba(45, 212, 191, 0.2) 0%, rgba(15, 23, 42, 0.94) 65%, #070B14 100%)',
       }}
     />
-  );
-}
-
-function GPXRouteCardBackground() {
-  return (
-    <div
-      aria-hidden="true"
-      style={{
-        position: 'absolute',
-        inset: 0,
-        width: '100%',
-        height: '100%',
-        pointerEvents: 'none',
-        zIndex: 0,
-        overflow: 'hidden',
-        background:
-          'radial-gradient(ellipse 85% 80% at 50% 45%, rgba(16, 185, 129, 0.24) 0%, rgba(6, 78, 59, 0.28) 45%, rgba(2, 6, 23, 0.92) 100%)',
-      }}
-    >
-      <svg
-        width="100%"
-        height="100%"
-        viewBox="0 0 320 180"
-        preserveAspectRatio="none"
-        style={{ position: 'absolute', inset: 0, opacity: 0.32 }}
-      >
-        <path
-          d="M-10 135 Q 75 95, 150 118 T 330 78"
-          fill="none"
-          stroke="#34d399"
-          strokeWidth="2.5"
-          strokeDasharray="6 6"
-        />
-        <path
-          d="M-10 155 Q 90 120, 175 142 T 330 110"
-          fill="none"
-          stroke="rgba(52, 211, 153, 0.35)"
-          strokeWidth="1.2"
-        />
-        <circle cx="72" cy="108" r="4" fill="#34d399" />
-        <circle cx="246" cy="96" r="4" fill="#34d399" />
-      </svg>
-    </div>
-  );
-}
-
-function WomblatorCardBackground() {
-  return (
-    <div
-      aria-hidden="true"
-      style={{
-        position: 'absolute',
-        inset: 0,
-        width: '100%',
-        height: '100%',
-        pointerEvents: 'none',
-        zIndex: 0,
-        overflow: 'hidden',
-      }}
-    >
-      <img
-        src={womblatorBgThumb}
-        alt=""
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          objectPosition: 'center 42%',
-          // Crop out 4:3 black pillarbox bars baked into the source frame
-          transform: 'scale(1.36)',
-          display: 'block',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background:
-            'radial-gradient(ellipse 88% 82% at 50% 50%, rgba(15, 23, 42, 0.34) 0%, rgba(2, 6, 23, 0.64) 100%)',
-        }}
-      />
-    </div>
   );
 }
 
@@ -417,6 +331,11 @@ export function GameMenu({
     navStack.length === 0
       ? rootItems
       : navStack[navStack.length - 1].children ?? [];
+
+  const gridButtonCount = currentItems.filter(
+    (item) => item.id !== 'flash-logo' && item.id !== 'flash-home'
+  ).length;
+  const hasOddButtonCount = gridButtonCount % 2 === 1;
 
   const currentSelectedItem = currentItems[selectedIndex] ?? currentItems[0];
 
@@ -713,10 +632,7 @@ export function GameMenu({
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding:
-          activeMovie === 'gpx-route' || activeMovie === 'GPXRoute'
-            ? 0
-            : 'clamp(12px, 2vw, 24px)',
+        padding: activeMovie ? 0 : 'clamp(12px, 2vw, 24px)',
         boxSizing: 'border-box',
         color: '#f8fafc',
         fontFamily:
@@ -782,7 +698,6 @@ export function GameMenu({
                 label="Game Menu"
                 ariaLabel="Game Menu"
                 iconOnly
-                leadingIcon={<HomeIcon size={26} />}
                 size="fat"
                 tone={
                   activeMovie === 'timemachine' || activeMovie === 'Timemachine'
@@ -895,7 +810,7 @@ export function GameMenu({
               {navStack.length === 0 && (
                 <header
                   aria-label="Featured Flash Movie"
-                  className="flash-game-menu-tv-header flash-game-menu-row-full"
+                  className={`flash-game-menu-tv-header${hasOddButtonCount ? '' : ' flash-game-menu-row-full'}`}
                   style={{
                     position: 'relative',
                     width: '100%',
@@ -932,7 +847,6 @@ export function GameMenu({
                   key="nav-back-button"
                   className="flash-game-menu-row-full"
                   label="Game Menu"
-                  leadingIcon={<HomeIcon size={22} />}
                   size="fat"
                   onClick={handleBack}
                   style={{ width: '100%', margin: 0 }}
@@ -990,7 +904,6 @@ export function GameMenu({
                       key={item.id}
                       label={item.label || 'Poker Dice'}
                       selected={isSelected}
-                      background={<PokerFeltBackground />}
                       onClick={() => {
                         setSelectedIndex(idx);
                         activateItem(item);
@@ -1034,7 +947,6 @@ export function GameMenu({
                       key={item.id}
                       label={item.label || 'GPXRoute'}
                       selected={isSelected}
-                      background={<GPXRouteCardBackground />}
                       onClick={() => {
                         setSelectedIndex(idx);
                         activateItem(item);
@@ -1045,31 +957,7 @@ export function GameMenu({
                       }}
                       onFocusSelect={() => setSelectedIndex(idx)}
                     >
-                      <div
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '12px',
-                          padding: '8px 14px',
-                          borderRadius: '12px',
-                          backgroundColor: 'rgba(15, 23, 42, 0.6)',
-                          border: '1px solid rgba(52, 211, 153, 0.35)',
-                          boxShadow: '0 8px 24px rgba(16, 185, 129, 0.16)',
-                        }}
-                      >
-                        <RoutePinIcon size={28} style={{ color: '#34d399', flexShrink: 0 }} />
-                        <span
-                          style={{
-                            fontSize: 'clamp(1.25rem, 3vw, 1.65rem)',
-                            fontWeight: 800,
-                            letterSpacing: '-0.02em',
-                            color: '#f8fafc',
-                            lineHeight: 1,
-                          }}
-                        >
-                          GPX<span style={{ color: '#34d399' }}>Route</span>
-                        </span>
-                      </div>
+                      <GPXRouteLogo width="100%" height="auto" decorative />
                     </LogoMenuButton>
                   );
                 }
@@ -1080,7 +968,6 @@ export function GameMenu({
                       key={item.id}
                       label={item.label || 'Womblator'}
                       selected={isSelected}
-                      background={<WomblatorCardBackground />}
                       onClick={() => {
                         setSelectedIndex(idx);
                         activateItem(item);

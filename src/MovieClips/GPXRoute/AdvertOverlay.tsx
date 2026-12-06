@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { BlingText } from './BlingText';
+import { GPXRouteIcon } from './GPXRouteLogo';
 
 export interface AdvertOverlayProps {
   /**
@@ -275,20 +276,7 @@ export function AdvertOverlay({ isReady, routeTitle }: AdvertOverlayProps) {
             boxShadow: '0 0 25px rgba(16, 185, 129, 0.35)',
           }}
         >
-          <svg
-            width="30"
-            height="30"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#34d399"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-          </svg>
+          <GPXRouteIcon size={40} decorative />
         </div>
 
         {/* Title */}

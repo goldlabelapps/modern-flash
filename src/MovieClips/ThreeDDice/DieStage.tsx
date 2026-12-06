@@ -367,6 +367,10 @@ export const DieStage = forwardRef<DieStageHandle, DieStageProps>(
           pointerEvents: interactive ? 'auto' : 'none',
           overflow: 'visible',
           userSelect: 'none',
+          WebkitUserSelect: 'none',
+          WebkitTapHighlightColor: 'transparent',
+          WebkitTouchCallout: 'none',
+          outline: 'none',
         }}
       >
         <defs>
