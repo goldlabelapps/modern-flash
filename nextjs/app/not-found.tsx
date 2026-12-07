@@ -44,26 +44,6 @@ export default function NotFound() {
         >
           Modern Flash Home
         </Link>
-        <Link
-          href="/menu"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            minHeight: '44px',
-            padding: '10px 22px',
-            borderRadius: '9999px',
-            backgroundColor: '#15868F',
-            color: '#ffffff',
-            border: '2px solid #2A2A2A',
-            boxShadow: '3px 3px 0px 0px #2A2A2A',
-            textDecoration: 'none',
-            fontWeight: 700,
-            fontSize: '15px',
-          }}
-        >
-          Game Menu
-        </Link>
       </nav>
     </section>
   );

@@ -10,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${SITE_URL}/${entry.slug}`,
     lastModified: now,
     changeFrequency: 'weekly',
-    priority: entry.slug === 'menu' ? 0.9 : 0.8,
+    priority: 0.8,
   }));
 
   return [

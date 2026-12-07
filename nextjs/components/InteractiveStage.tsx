@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Flash,
-  GamepadIcon,
   GPXRoute,
   HomeBtn,
   PokerDice,
@@ -86,7 +85,7 @@ export function InteractiveStage({
 
   const handleReturnToMenu = useCallback(() => {
     soundManager.stopAll();
-    router.push('/menu');
+    router.push('/');
   }, [router]);
 
   useEffect(() => {
@@ -209,7 +208,6 @@ export function InteractiveStage({
             label="Game Menu"
             ariaLabel="Game Menu"
             iconOnly
-            leadingIcon={<GamepadIcon size={26} />}
             size="fat"
             tone={isBottomBar ? controlTone : 'light'}
             selected={homeSelected}
