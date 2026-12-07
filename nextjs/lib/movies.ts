@@ -27,17 +27,6 @@ export interface MovieRouteConfig {
 
 export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
   {
-    slug: 'menu',
-    movie: 'GameMenu',
-    title: 'Game Menu',
-    description:
-      'Interactive keyboard and pointer stage menu with retro sound effects and spring physics.',
-    keywords: ['Modern Flash', 'Game Menu', 'Navigation', 'GSAP', 'Next.js'],
-    showHomeButton: false,
-    loop: false,
-    speed: 1,
-  },
-  {
     slug: 'ident',
     movie: 'Ident',
     title: 'Ident',

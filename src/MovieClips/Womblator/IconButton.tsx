@@ -10,7 +10,8 @@ import type { WomblatorMode } from './types';
 
 export interface IconButtonProps {
   label: string;
-  icon: ReactNode;
+  icon?: ReactNode;
+  text?: string;
   mode?: WomblatorMode;
   size?: number;
   disabled?: boolean;
@@ -18,11 +19,12 @@ export interface IconButtonProps {
 }
 
 /**
- * Accessible square icon button with GSAP sproing physics.
+ * Accessible square or pill-aligned button with GSAP sproing physics.
  */
 export const IconButton: FC<IconButtonProps> = ({
   label,
   icon,
+  text,
   mode = 'light',
   size = 48,
   disabled = false,
@@ -91,17 +93,22 @@ export const IconButton: FC<IconButtonProps> = ({
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        width: size,
+        gap: icon && text ? 8 : 0,
+        width: text ? 'auto' : size,
         height: size,
         minWidth: 44,
         minHeight: 44,
-        padding: 0,
+        padding: text ? '0 18px' : 0,
         margin: 0,
         borderRadius: Math.round(size * 0.25),
         background: bg,
         color: fg,
         border: `2px solid ${border}`,
         boxShadow: `3px 3px 0px 0px ${shadowColor}`,
+        fontSize: 16,
+        fontWeight: 700,
+        lineHeight: 1,
+        whiteSpace: 'nowrap',
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.45 : 1,
         outline: isFocused ? '3px solid #15868F' : 'none',
@@ -110,6 +117,7 @@ export const IconButton: FC<IconButtonProps> = ({
       }}
     >
       {icon}
+      {text && <span>{text}</span>}
     </button>
   );
 };

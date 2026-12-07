@@ -17,6 +17,9 @@ import type {
 } from './types';
 
 const ALL_CLIPS = clipsData as WomblatorClip[];
+const ALL_WOMBLES = Array.from(
+  new Set(ALL_CLIPS.flatMap((c) => c.wombles ?? [])),
+).sort((a, b) => a.localeCompare(b));
 const SHOW_CLIP_LIST = false;
 const SHOW_SEND_TO_FRIEND = false;
 
@@ -109,6 +112,9 @@ export const Womblator: FC<WomblatorProps> = ({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isMuted, setIsMuted] = useState<boolean>(soundMuted);
   const [clip, setClip] = useState<WomblatorClip>(() => loadInitialClip());
+  const [activeWomble, setActiveWomble] = useState<string | null>(null);
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const [pickerWomble, setPickerWomble] = useState<string | null>(null);
   const [shareFeedback, setShareFeedback] = useState(false);
   const [isWide, setIsWide] = useState<boolean>(() =>
     typeof window !== 'undefined'
@@ -128,14 +134,21 @@ export const Womblator: FC<WomblatorProps> = ({
   const shouldAutoPlayRef = useRef<boolean>(autoPlay);
   const wasAutoMutedRef = useRef<boolean>(autoPlay);
 
+  const activeClips = activeWomble
+    ? ALL_CLIPS.filter((c) => c.wombles?.includes(activeWomble))
+    : ALL_CLIPS;
+  const playbackClips = activeClips.length > 0 ? activeClips : ALL_CLIPS;
   const activeIndex = Math.max(
     0,
-    ALL_CLIPS.findIndex((c) => c.id === clip.id),
+    playbackClips.findIndex((c) => c.id === clip.id),
   );
   const orderedClips = [
-    ...ALL_CLIPS.slice(activeIndex),
-    ...ALL_CLIPS.slice(0, activeIndex),
+    ...playbackClips.slice(activeIndex),
+    ...playbackClips.slice(0, activeIndex),
   ];
+  const pickerClips = pickerWomble
+    ? ALL_CLIPS.filter((c) => c.wombles?.includes(pickerWomble))
+    : [];
 
   useEffect(() => {
     if (propMode) {
@@ -278,35 +291,31 @@ export const Womblator: FC<WomblatorProps> = ({
     });
   }, [clip.id]);
 
-  const handleStepClip = (direction: -1 | 1) => {
-    if (ALL_CLIPS.length === 0) return;
-    shouldAutoPlayRef.current = true;
-    const nextIndex =
-      (activeIndex + direction + ALL_CLIPS.length) % ALL_CLIPS.length;
-    setClip(ALL_CLIPS[nextIndex]);
-  };
-
-  const handleRestartClips = () => {
-    if (ALL_CLIPS.length === 0) return;
-    shouldAutoPlayRef.current = true;
-    const firstClip = ALL_CLIPS[0];
-    if (clip.id === firstClip.id) {
-      const video = videoRef.current;
-      if (video) {
-        video.currentTime = 0;
-        const playPromise = video.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(() => {
-            setIsPlaying(false);
-          });
-        }
+  useEffect(() => {
+    if (!isPickerOpen || typeof window === 'undefined') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsPickerOpen(false);
+        setPickerWomble(null);
       }
-      return;
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isPickerOpen]);
+
+  const playFromStart = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.currentTime = 0;
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        setIsPlaying(false);
+      });
     }
-    setClip(firstClip);
   };
 
-  const handleSelectListClip = (nextClip: WomblatorClip) => {
+  const startClip = (nextClip: WomblatorClip) => {
     shouldAutoPlayRef.current = true;
     if (wasAutoMutedRef.current) {
       wasAutoMutedRef.current = false;
@@ -315,25 +324,71 @@ export const Womblator: FC<WomblatorProps> = ({
         videoRef.current.muted = false;
       }
     }
+    if (nextClip.id === clip.id) {
+      playFromStart();
+      return;
+    }
+    setClip(nextClip);
+  };
+
+  const handleOpenPicker = () => {
+    shouldAutoPlayRef.current = false;
+    const video = videoRef.current;
+    if (video && !video.paused) {
+      video.pause();
+    }
+    setIsPlaying(false);
+    setPickerWomble(null);
+    setIsPickerOpen(true);
+  };
+
+  const handleClosePicker = () => {
+    setIsPickerOpen(false);
+    setPickerWomble(null);
+  };
+
+  const handlePlayWombleList = (womble: string, initialClip?: WomblatorClip) => {
+    const list = ALL_CLIPS.filter((c) => c.wombles?.includes(womble));
+    if (list.length === 0) return;
+    setActiveWomble(womble);
+    setIsPickerOpen(false);
+    setPickerWomble(null);
+    startClip(initialClip ?? list[0]);
+  };
+
+  const handlePlayAllClips = () => {
+    if (ALL_CLIPS.length === 0) return;
+    setActiveWomble(null);
+    setIsPickerOpen(false);
+    setPickerWomble(null);
+    startClip(ALL_CLIPS[0]);
+  };
+
+  const handleStepClip = (direction: -1 | 1) => {
+    if (playbackClips.length === 0) return;
+    shouldAutoPlayRef.current = true;
+    const nextIndex =
+      (activeIndex + direction + playbackClips.length) % playbackClips.length;
+    setClip(playbackClips[nextIndex]);
+  };
+
+  const handleRestartClips = () => {
+    if (playbackClips.length === 0) return;
+    shouldAutoPlayRef.current = true;
+    const firstClip = playbackClips[0];
+    if (clip.id === firstClip.id) {
+      playFromStart();
+      return;
+    }
+    setClip(firstClip);
+  };
+
+  const handleSelectListClip = (nextClip: WomblatorClip) => {
     tvRef.current?.scrollIntoView({
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
       block: 'center',
     });
-
-    if (nextClip.id === clip.id) {
-      const video = videoRef.current;
-      if (!video) return;
-      video.currentTime = 0;
-      const playPromise = video.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          setIsPlaying(false);
-        });
-      }
-      return;
-    }
-
-    setClip(nextClip);
+    startClip(nextClip);
   };
 
   const handleToggleVideo = () => {
@@ -410,17 +465,17 @@ export const Womblator: FC<WomblatorProps> = ({
 
   const handleVideoEnded = () => {
     setIsPlaying(false);
-    if (!autoPlay || ALL_CLIPS.length === 0) return;
-    const currentIndex = ALL_CLIPS.findIndex((c) => c.id === clip.id);
+    if (!autoPlay || playbackClips.length === 0) return;
+    const currentIndex = playbackClips.findIndex((c) => c.id === clip.id);
     const nextIndex = currentIndex + 1;
-    if (nextIndex >= ALL_CLIPS.length) {
+    if (nextIndex >= playbackClips.length) {
       if (!loop) return;
       shouldAutoPlayRef.current = true;
-      setClip(ALL_CLIPS[0]);
+      setClip(playbackClips[0]);
       return;
     }
     shouldAutoPlayRef.current = true;
-    setClip(ALL_CLIPS[nextIndex]);
+    setClip(playbackClips[nextIndex]);
   };
 
   return (
@@ -495,7 +550,9 @@ export const Womblator: FC<WomblatorProps> = ({
         style={{
           position: 'relative',
           zIndex: 1,
-          marginTop: isCompact ? 'clamp(10px, 2.5vh, 24px)' : 'clamp(24px, 5vh, 56px)',
+          marginTop: isCompact
+            ? 'calc(clamp(10px, 2.5vh, 24px) - 25px)'
+            : 'calc(clamp(24px, 5vh, 56px) - 25px)',
           display: 'flex',
           flexDirection: isWide && SHOW_CLIP_LIST ? 'row-reverse' : 'column',
           alignItems: isWide && SHOW_CLIP_LIST ? 'flex-start' : 'center',
@@ -670,6 +727,15 @@ export const Womblator: FC<WomblatorProps> = ({
                 </svg>
               }
             />
+            <IconButton
+              label={
+                activeWomble ? `Pick a Womble (${activeWomble})` : 'Pick a Womble'
+              }
+              text={activeWomble ?? 'Pick a Womble'}
+              mode={currentMode}
+              size={60}
+              onClick={handleOpenPicker}
+            />
           </div>
 
           {SHOW_CLIP_LIST && orderedClips.length > 0 && (
@@ -702,6 +768,169 @@ export const Womblator: FC<WomblatorProps> = ({
         </div>
       </div>
       </div>
+
+      {isPickerOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={pickerWomble ? `${pickerWomble} clips` : 'Pick a Womble'}
+          onClick={handleClosePicker}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 40,
+            background: 'rgba(5, 8, 20, 0.72)',
+            backdropFilter: 'blur(6px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+            boxSizing: 'border-box',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: 'min(520px, 100%)',
+              maxHeight: '82%',
+              background: isDark ? '#0f172a' : '#ffffff',
+              color: fg,
+              border: isDark
+                ? '1px solid rgba(148, 163, 184, 0.25)'
+                : '1px solid rgba(15, 23, 42, 0.12)',
+              borderRadius: 20,
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.35)',
+              padding: 20,
+              boxSizing: 'border-box',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+              }}
+            >
+              <h2
+                style={{
+                  margin: 0,
+                  fontSize: 18,
+                  fontWeight: 700,
+                  lineHeight: 1.25,
+                }}
+              >
+                {pickerWomble
+                  ? `${pickerWomble} (${pickerClips.length})`
+                  : 'Pick a Womble'}
+              </h2>
+              <IconButton
+                label="Close"
+                mode={currentMode}
+                size={44}
+                onClick={handleClosePicker}
+                icon={
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                }
+              />
+            </div>
+
+            {pickerWomble === null ? (
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 10,
+                  overflowY: 'auto',
+                  padding: '2px 0',
+                }}
+              >
+                {ALL_WOMBLES.map((womble) => (
+                  <AppleButton
+                    key={womble}
+                    variant={activeWomble === womble ? 'primary' : 'secondary'}
+                    size="md"
+                    selected={activeWomble === womble}
+                    label={womble}
+                    onClick={() => setPickerWomble(womble)}
+                  />
+                ))}
+                {activeWomble !== null && (
+                  <AppleButton
+                    variant="secondary"
+                    size="md"
+                    label="All clips"
+                    onClick={handlePlayAllClips}
+                  />
+                )}
+              </div>
+            ) : (
+              <>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 10,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <AppleButton
+                    variant="secondary"
+                    size="sm"
+                    label="Back"
+                    onClick={() => setPickerWomble(null)}
+                  />
+                  <AppleButton
+                    variant="primary"
+                    size="sm"
+                    label="Play list"
+                    onClick={() => handlePlayWombleList(pickerWomble)}
+                  />
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                    overflowY: 'auto',
+                    padding: '2px 4px 4px 2px',
+                  }}
+                >
+                  {pickerClips.map((item) => (
+                    <ClipListCard
+                      key={item.id}
+                      clip={item}
+                      mode={currentMode}
+                      selected={item.id === clip.id && activeWomble === pickerWomble}
+                      onSelect={(selectedClip) =>
+                        handlePlayWombleList(pickerWomble, selectedClip)
+                      }
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

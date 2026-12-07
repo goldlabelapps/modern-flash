@@ -673,7 +673,7 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
                   }}
                   type="button"
                   className="flash-threed-dice-card"
-                  aria-label={`${card.title}: ${card.subheader}`}
+                  aria-label={`${card.question} (${card.title}): ${card.subheader}`}
                   onMouseEnter={(e) => {
                     setFocusedIndex(idx);
                     playSproingHover(e.currentTarget);
@@ -751,28 +751,49 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
             <article
               ref={openModalRef}
               style={{
-                width: 'min(420px, 100%)',
+                width: 'min(440px, 100%)',
                 borderRadius: '18px',
                 backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
                 color: isDark ? '#FFFFFF' : '#0F172A',
                 border: '2px solid #15868F',
                 boxShadow: '0 22px 48px rgba(0, 0, 0, 0.45)',
-                padding: '28px 24px',
+                padding: '26px 24px',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 textAlign: 'center',
-                gap: '16px',
+                gap: '14px',
                 boxSizing: 'border-box',
               }}
             >
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '4px 10px',
+                  borderRadius: '999px',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  backgroundColor: isDark
+                    ? 'rgba(21, 134, 143, 0.2)'
+                    : 'rgba(21, 134, 143, 0.12)',
+                  color: isDark ? '#5EEAD4' : '#0F766E',
+                }}
+              >
+                <span>{openCard.wLabel}</span>
+                <span aria-hidden="true">·</span>
+                <span>{openCard.product}</span>
+              </div>
               <img
                 src={openCard.image}
-                alt={openCard.title}
+                alt={`${openCard.title} (${openCard.wLabel})`}
                 draggable={false}
                 style={{
-                  width: '112px',
-                  height: '112px',
+                  width: '96px',
+                  height: '96px',
                   objectFit: 'contain',
                 }}
               />
@@ -785,19 +806,31 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
                     letterSpacing: '-0.02em',
                   }}
                 >
-                  {openCard.title}
+                  {openCard.question}
                 </h2>
                 <p
                   style={{
-                    margin: '6px 0 0',
+                    margin: '8px 0 0',
                     fontSize: '14px',
-                    color: '#CBD5E1',
+                    fontWeight: 600,
+                    lineHeight: 1.4,
+                    color: isDark ? '#E2E8F0' : '#1E293B',
                   }}
                 >
                   {openCard.subheader}
                 </p>
+                <p
+                  style={{
+                    margin: '10px 0 0',
+                    fontSize: '13.5px',
+                    lineHeight: 1.55,
+                    color: isDark ? '#CBD5E1' : '#475569',
+                  }}
+                >
+                  {openCard.body}
+                </p>
               </div>
-              <div data-role="stage-controls">
+              <div data-role="stage-controls" style={{ marginTop: '4px' }}>
                 <AppleButton
                   variant="primary"
                   size="md"
@@ -848,7 +881,7 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
                   ref={resultBtnRef}
                   type="button"
                   className="flash-threed-dice-card"
-                  aria-label={`Select ${landedCard.title}: ${landedCard.subheader}`}
+                  aria-label={`Select ${landedCard.question}: ${landedCard.subheader}`}
                   onMouseEnter={(e) => playSproingHover(e.currentTarget)}
                   onMouseLeave={(e) => playSproingRest(e.currentTarget)}
                   onPointerDown={(e) => playSproingPress(e.currentTarget)}
@@ -875,7 +908,7 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
                 >
                   <div>
                     <div style={{ fontSize: '15px', fontWeight: 700 }}>
-                      {landedCard.title}
+                      {landedCard.question}
                     </div>
                     <div style={{ fontSize: '12px', color: mutedColour }}>
                       {landedCard.subheader}

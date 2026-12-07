@@ -7,8 +7,8 @@
   "scope": "/gpx-route",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#064e3b",
-  "theme_color": "#064e3b",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "/pwa/gpx-route/icon.svg",

@@ -7,9 +7,14 @@
   "scope": "/poker-dice",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#450a0a",
-  "theme_color": "#450a0a",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
+    {
+      "src": "/pwa/poker-dice/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
     {
       "src": "/pwa/poker-dice/apple-touch-icon.png",
       "sizes": "180x180",
