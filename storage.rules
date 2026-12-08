@@ -1,0 +1,16 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // InfoDice face icons: readable by clients, writable only via server Admin SDK.
+    match /infodice/{visitorId}/{fileName} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Default deny for all other paths.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

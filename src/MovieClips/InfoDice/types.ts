@@ -93,6 +93,26 @@ export interface InfoDiceProps {
   config?: InfoDiceConfig;
 
   /**
+   * Optional callback invoked when the user saves an edited InfoDice configuration.
+   */
+  onConfigSave?: (config: InfoDiceConfig) => Promise<boolean> | boolean;
+
+  /**
+   * Optional callback invoked when the user uploads a custom image for a die face (1-6).
+   */
+  onFaceIconUpload?: (face: 1 | 2 | 3 | 4 | 5 | 6, file: File) => Promise<string | null>;
+
+  /**
+   * Optional callback invoked when the user clicks Restart to delete saved state and exit.
+   */
+  onRestart?: () => Promise<boolean> | boolean | void;
+
+  /**
+   * Optional visitor fingerprint ID displayed at the top centre of the stage.
+   */
+  fingerprint?: string | null;
+
+  /**
    * Optional right offset override for the bottom-right ShareBtn (e.g. when hosted alongside a sound toggle).
    */
   shareRightOffset?: string;

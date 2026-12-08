@@ -4,9 +4,11 @@ import {
   useMemo,
   useRef,
   useState,
+  type ChangeEvent,
   type FC,
 } from 'react';
 import { gsap } from 'gsap';
+import FingerprintJS from '@fingerprintjs/fingerprintjs';
 import { Button as AppleButton } from '../../themes/apple/Button';
 import { appleTheme } from '../../themes/apple/theme';
 import { ShareBtn } from '../../components/ShareBtn';
@@ -24,7 +26,9 @@ import {
 } from './characters';
 import { DieStage, type DieStageHandle } from './DieStage';
 import { FaceArtwork } from '../PokerDice/FaceArtwork';
-import type { InfoDiceMode, InfoDiceProps, InfoDiceState } from './types';
+import { EditableText, PencilIcon } from './EditableText';
+import { FaceAvatarEditor } from './FaceAvatarEditor';
+import type { InfoDiceConfig, InfoDiceMode, InfoDiceProps, InfoDiceState } from './types';
 
 function resolveHostMode(): InfoDiceMode {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
@@ -64,6 +68,23 @@ const DiceIcon: FC = () => (
   </svg>
 );
 
+const RestartIcon: FC = () => (
+  <svg
+    width="17"
+    height="17"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+    <path d="M3 3v5h5" />
+  </svg>
+);
+
 const CloseIcon: FC = () => (
   <svg
     width="20"
@@ -89,6 +110,10 @@ export const InfoDice: FC<InfoDiceProps> = ({
   initialState = 'unrolled',
   speed = 1,
   config,
+  onConfigSave,
+  onFaceIconUpload,
+  onRestart,
+  fingerprint,
   onStateChange,
   onCardSelect,
   onComplete,
@@ -96,7 +121,8 @@ export const InfoDice: FC<InfoDiceProps> = ({
   className = '',
   style,
 }) => {
-  const activeConfig = config ?? DEFAULT_INFO_DICE_CONFIG;
+  const [localConfig, setLocalConfig] = useState<InfoDiceConfig | null>(null);
+  const activeConfig = config ?? localConfig ?? DEFAULT_INFO_DICE_CONFIG;
   const cards = useMemo(() => configToCards(activeConfig), [activeConfig]);
   const [detectedMode, setDetectedMode] = useState<InfoDiceMode>(resolveHostMode);
   const resolvedMode: InfoDiceMode = mode ?? theme ?? detectedMode;
@@ -104,8 +130,59 @@ export const InfoDice: FC<InfoDiceProps> = ({
 
   const [stageState, setStageState] = useState<InfoDiceState>(initialState);
   const [openCardIndex, setOpenCardIndex] = useState<number | null>(null);
+  const [editingField, setEditingField] = useState<
+    'title' | 'subtitle' | 'body' | 'chipLabel' | 'appName' | null
+  >(null);
+
+  useEffect(() => {
+    setEditingField(null);
+    setPendingFaceFile(null);
+  }, [openCardIndex]);
   const [focusedIndex, setFocusedIndex] = useState<number>(0);
   const [isRollAnimating, setIsRollAnimating] = useState(false);
+  const [isUploadingFace, setIsUploadingFace] = useState(false);
+  const [isRestarting, setIsRestarting] = useState(false);
+  const [pendingFaceFile, setPendingFaceFile] = useState<File | null>(null);
+  const faceUploadInputRef = useRef<HTMLInputElement | null>(null);
+  const [localFingerprint, setLocalFingerprint] = useState<string | null>(
+    fingerprint === undefined ? 'resolving...' : null
+  );
+
+  useEffect(() => {
+    if (fingerprint !== undefined) {
+      return;
+    }
+    let cancelled = false;
+    FingerprintJS.load()
+      .then((agent) => agent.get())
+      .then(async (result) => {
+        if (cancelled) return;
+        const id = result.visitorId;
+        setLocalFingerprint(id);
+        if (config !== undefined) return;
+        try {
+          const res = await fetch(`/api/infodice?id=${encodeURIComponent(id)}`);
+          if (!res.ok || cancelled) return;
+          const data = (await res.json()) as { config?: InfoDiceConfig };
+          if (!cancelled && data.config) {
+            setLocalConfig(data.config);
+          }
+        } catch {
+          // Ignore when hosted without an /api/infodice backend
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLocalFingerprint('unavailable');
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [fingerprint, config]);
+
+  const resolvedFingerprint =
+    fingerprint !== undefined ? fingerprint : localFingerprint;
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const gridRef = useRef<HTMLElement | null>(null);
@@ -466,10 +543,165 @@ export const InfoDice: FC<InfoDiceProps> = ({
     [onComplete],
   );
 
+  const handleSaveField = useCallback(
+    async (
+      field: 'title' | 'subtitle' | 'body' | 'chipLabel' | 'appName',
+      nextValue: string,
+    ): Promise<boolean> => {
+      if (openCardIndex === null) return false;
+      const nextConfig: InfoDiceConfig =
+        field === 'appName'
+          ? { ...activeConfig, appName: nextValue }
+          : {
+              ...activeConfig,
+              faces: activeConfig.faces.map((face, idx) =>
+                idx === openCardIndex ? { ...face, [field]: nextValue } : face,
+              ),
+            };
+
+      if (onConfigSave) {
+        const ok = await onConfigSave(nextConfig);
+        if (ok && config === undefined) {
+          setLocalConfig(nextConfig);
+        }
+        return ok;
+      }
+
+      if (
+        !resolvedFingerprint ||
+        resolvedFingerprint === 'resolving...' ||
+        resolvedFingerprint === 'unavailable'
+      ) {
+        setLocalConfig(nextConfig);
+        return true;
+      }
+
+      try {
+        const res = await fetch('/api/infodice', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: resolvedFingerprint, config: nextConfig }),
+        });
+        if (!res.ok) return false;
+        const data = (await res.json()) as { config?: InfoDiceConfig };
+        setLocalConfig(data.config ?? nextConfig);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [activeConfig, config, onConfigSave, openCardIndex, resolvedFingerprint],
+  );
+
+  const handleFaceFileChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file || openCardIndex === null) return;
+      setPendingFaceFile(file);
+    },
+    [openCardIndex],
+  );
+
+  const handleUploadCroppedFace = useCallback(
+    async (croppedPngFile: File) => {
+      if (openCardIndex === null) return;
+      const faceNum = (openCardIndex + 1) as 1 | 2 | 3 | 4 | 5 | 6;
+      setIsUploadingFace(true);
+      try {
+        if (onFaceIconUpload) {
+          const iconUrl = await onFaceIconUpload(faceNum, croppedPngFile);
+          if (iconUrl && config === undefined) {
+            setLocalConfig({
+              ...activeConfig,
+              faces: activeConfig.faces.map((face, idx) =>
+                idx === openCardIndex ? { ...face, icon: iconUrl } : face,
+              ),
+            });
+          }
+          setPendingFaceFile(null);
+          return;
+        }
+
+        if (
+          !resolvedFingerprint ||
+          resolvedFingerprint === 'resolving...' ||
+          resolvedFingerprint === 'unavailable'
+        ) {
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append('id', resolvedFingerprint);
+        formData.append('face', String(faceNum));
+        formData.append('file', croppedPngFile);
+
+        const res = await fetch('/api/infodice/upload', {
+          method: 'POST',
+          body: formData,
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          iconUrl?: string;
+          config?: InfoDiceConfig;
+        };
+        if (data.config) {
+          setLocalConfig(data.config);
+        } else if (data.iconUrl) {
+          setLocalConfig({
+            ...activeConfig,
+            faces: activeConfig.faces.map((face, idx) =>
+              idx === openCardIndex ? { ...face, icon: data.iconUrl } : face,
+            ),
+          });
+        }
+        setPendingFaceFile(null);
+      } finally {
+        setIsUploadingFace(false);
+      }
+    },
+    [activeConfig, config, onFaceIconUpload, openCardIndex, resolvedFingerprint],
+  );
+
+  const handleRestart = useCallback(async () => {
+    if (isRestarting) return;
+    setIsRestarting(true);
+    try {
+      if (onRestart) {
+        await onRestart();
+      } else if (
+        resolvedFingerprint &&
+        resolvedFingerprint !== 'resolving...' &&
+        resolvedFingerprint !== 'unavailable'
+      ) {
+        await fetch(
+          `/api/infodice?id=${encodeURIComponent(resolvedFingerprint)}`,
+          { method: 'DELETE' },
+        ).catch(() => undefined);
+      }
+      setLocalConfig(null);
+      setOpenCardIndex(null);
+      setEditingField(null);
+      setPendingFaceFile(null);
+      onComplete?.();
+    } finally {
+      setIsRestarting(false);
+    }
+  }, [isRestarting, onComplete, onRestart, resolvedFingerprint]);
+
   // Global keyboard shortcuts (Arrows, Enter, Escape)
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
 
       const cols =
         typeof window !== 'undefined' && window.innerWidth >= 640 ? 3 : 2;
@@ -571,11 +803,8 @@ export const InfoDice: FC<InfoDiceProps> = ({
     triggerRoll,
   ]);
 
-  const isDieMode = stageState === 'die' || stageState === 'rolling' || stageState === 'wrapping';
-
   const bgColour = activeConfig.backgroundColor ?? appleTheme.palette.primary;
   const textColour = '#F8FAFC';
-  const mutedColour = 'rgba(248, 250, 252, 0.85)';
 
   return (
     <div
@@ -670,8 +899,19 @@ export const InfoDice: FC<InfoDiceProps> = ({
           minHeight: 0,
         }}
       >
+        {/* Unrolled Grid / Card Stage */}
         {(stageState === 'unrolled' || stageState === 'wrapping') && (
-          <div className="flash-info-dice-grid-wrap">
+          <div
+            style={{
+              flex: 1,
+              minHeight: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '100%',
+            }}
+          >
+            <div className="flash-info-dice-grid-wrap">
             <nav
               ref={gridRef}
               aria-label="Six Dice Faces"
@@ -707,15 +947,19 @@ export const InfoDice: FC<InfoDiceProps> = ({
                     width: '100%',
                     aspectRatio: '1 / 1',
                     minHeight: '44px',
-                    padding: '10%',
+                    padding: card.image ? 0 : '10%',
                     borderRadius: '14px',
-                    border:
-                      stageState === 'wrapping'
+                    overflow: card.image ? 'hidden' : undefined,
+                    border: card.image
+                      ? isFocused
+                        ? '2px solid #15868F'
+                        : 'none'
+                      : stageState === 'wrapping'
                         ? '2px solid #FFFFFF'
                         : isFocused
                           ? '2px solid #15868F'
                           : `2px solid ${isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.16)'}`,
-                    backgroundColor: cardBg,
+                    backgroundColor: card.image ? 'transparent' : cardBg,
                     boxShadow: isFocused
                       ? '0 0 0 2px rgba(21, 134, 143, 0.35)'
                       : '0 8px 20px rgba(0, 0, 0, 0.22)',
@@ -735,7 +979,7 @@ export const InfoDice: FC<InfoDiceProps> = ({
                       style={{
                         width: '100%',
                         height: '100%',
-                        objectFit: 'contain',
+                        objectFit: 'cover',
                         pointerEvents: 'none',
                       }}
                     />
@@ -788,20 +1032,46 @@ export const InfoDice: FC<InfoDiceProps> = ({
                     overflow: 'hidden',
                   }}
                 >
-                  <div
+                  <input
+                    ref={faceUploadInputRef}
+                    type="file"
+                    accept="image/*,.svg"
+                    aria-label={`Upload image file for face ${pipValue}`}
+                    onChange={handleFaceFileChange}
+                    style={{ display: 'none' }}
+                  />
+                  <button
+                    type="button"
+                    disabled={isUploadingFace}
+                    aria-label={`Upload image for face ${pipValue}`}
+                    title={isUploadingFace ? 'Uploading...' : 'Upload face image'}
+                    onMouseEnter={(e) => playSproingHover(e.currentTarget)}
+                    onMouseLeave={(e) => playSproingRest(e.currentTarget)}
+                    onPointerDown={(e) => playSproingPress(e.currentTarget)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      playSproingActivate(e.currentTarget);
+                      faceUploadInputRef.current?.click();
+                    }}
                     style={{
-                      width: '66px',
-                      height: '66px',
-                      padding: '6px',
-                      borderRadius: '12px',
-                      backgroundColor: '#F8FAFC',
-                      border: '1px solid rgba(15, 23, 42, 0.14)',
-                      boxShadow: '0 2px 6px rgba(15, 23, 42, 0.08)',
+                      position: 'relative',
+                      width: '92px',
+                      height: '92px',
+                      padding: selectedCard.image ? 0 : '8px',
+                      borderRadius: '16px',
+                      backgroundColor: selectedCard.image ? 'transparent' : '#F8FAFC',
+                      border: '1.5px solid rgba(15, 23, 42, 0.16)',
+                      boxShadow: '0 4px 10px rgba(15, 23, 42, 0.1)',
                       boxSizing: 'border-box',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       flexShrink: 0,
+                      marginTop: 'clamp(-20px, -2.5vh, -10px)',
+                      marginBottom: 'clamp(6px, 1.5vh, 12px)',
+                      cursor: isUploadingFace ? 'wait' : 'pointer',
+                      opacity: isUploadingFace ? 0.65 : 1,
+                      willChange: 'transform',
                     }}
                   >
                     {selectedCard.image ? (
@@ -809,13 +1079,23 @@ export const InfoDice: FC<InfoDiceProps> = ({
                         src={selectedCard.image}
                         alt={selectedCard.title}
                         draggable={false}
-                        style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          borderRadius: '14px',
+                          pointerEvents: 'none',
+                        }}
                       />
                     ) : (
                       <svg
                         viewBox="0 0 100 100"
                         aria-hidden="true"
-                        style={{ width: '100%', height: '100%' }}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          pointerEvents: 'none',
+                        }}
                       >
                         <FaceArtwork
                           faceId="front"
@@ -824,7 +1104,28 @@ export const InfoDice: FC<InfoDiceProps> = ({
                         />
                       </svg>
                     )}
-                  </div>
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        position: 'absolute',
+                        bottom: '-6px',
+                        right: '-6px',
+                        width: '26px',
+                        height: '26px',
+                        borderRadius: '9999px',
+                        backgroundColor: '#FFFFFF',
+                        color: '#0F172A',
+                        border: '1.5px solid rgba(15, 23, 42, 0.18)',
+                        boxShadow: '0 2px 6px rgba(15, 23, 42, 0.18)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        pointerEvents: 'none',
+                      }}
+                    >
+                      <PencilIcon />
+                    </span>
+                  </button>
 
                   <div
                     data-role="stage-controls"
@@ -864,45 +1165,84 @@ export const InfoDice: FC<InfoDiceProps> = ({
                     </button>
                   </div>
 
-                  <div style={{ maxWidth: '460px' }}>
-                    <h2
-                      style={{
-                        margin: 0,
-                        fontSize: 'clamp(18px, 2.6vw, 22px)',
-                        fontWeight: 700,
-                        letterSpacing: '-0.02em',
-                        color: '#0F172A',
-                      }}
-                    >
-                      {selectedCard.question}
-                    </h2>
-                    <p
-                      style={{
-                        margin: '8px 0 0',
-                        fontSize: 'clamp(13px, 1.8vw, 14.5px)',
-                        fontWeight: 600,
-                        lineHeight: 1.4,
-                        color: '#1E293B',
-                      }}
-                    >
-                      {selectedCard.subheader}
-                    </p>
-                    <p
-                      style={{
-                        margin: '8px 0 0',
-                        fontSize: 'clamp(12px, 1.6vw, 13.5px)',
-                        lineHeight: 1.5,
-                        color: '#475569',
-                      }}
-                    >
-                      {selectedCard.body}
-                    </p>
+                  <div style={{ maxWidth: '460px', width: '100%' }}>
+                    <EditableText
+                      value={selectedCard.question}
+                      label="title"
+                      isEditing={editingField === 'title'}
+                      onStartEdit={() => setEditingField('title')}
+                      onCancel={() => setEditingField(null)}
+                      onSave={(next) => handleSaveField('title', next)}
+                      maxLength={120}
+                      containerStyle={{ width: '100%' }}
+                      renderDisplay={(val) => (
+                        <h2
+                          style={{
+                            margin: 0,
+                            fontSize: 'clamp(18px, 2.6vw, 22px)',
+                            fontWeight: 700,
+                            letterSpacing: '-0.02em',
+                            color: '#0F172A',
+                          }}
+                        >
+                          {val}
+                        </h2>
+                      )}
+                    />
+                    <EditableText
+                      value={selectedCard.subheader}
+                      label="subtitle"
+                      isEditing={editingField === 'subtitle'}
+                      onStartEdit={() => setEditingField('subtitle')}
+                      onCancel={() => setEditingField(null)}
+                      onSave={(next) => handleSaveField('subtitle', next)}
+                      maxLength={200}
+                      containerStyle={{ width: '100%', marginTop: '8px' }}
+                      renderDisplay={(val) => (
+                        <p
+                          style={{
+                            margin: 0,
+                            fontSize: 'clamp(13px, 1.8vw, 14.5px)',
+                            fontWeight: 600,
+                            lineHeight: 1.4,
+                            color: '#1E293B',
+                          }}
+                        >
+                          {val}
+                        </p>
+                      )}
+                    />
+                    <EditableText
+                      value={selectedCard.body}
+                      label="body"
+                      isEditing={editingField === 'body'}
+                      onStartEdit={() => setEditingField('body')}
+                      onCancel={() => setEditingField(null)}
+                      onSave={(next) => handleSaveField('body', next)}
+                      multiline
+                      maxLength={2000}
+                      containerStyle={{ width: '100%', marginTop: '8px' }}
+                      renderDisplay={(val) => (
+                        <p
+                          style={{
+                            margin: 0,
+                            fontSize: 'clamp(12px, 1.6vw, 13.5px)',
+                            lineHeight: 1.5,
+                            color: '#475569',
+                          }}
+                        >
+                          {val}
+                        </p>
+                      )}
+                    />
                   </div>
 
                   <div
                     style={{
                       display: 'inline-flex',
+                      flexWrap: 'wrap',
                       alignItems: 'center',
+                      justifyContent: 'center',
                       gap: '6px',
                       padding: '4px 10px',
                       borderRadius: '999px',
@@ -912,15 +1252,46 @@ export const InfoDice: FC<InfoDiceProps> = ({
                       textTransform: 'uppercase',
                       backgroundColor: '#F1F5F9',
                       color: '#475569',
+                      maxWidth: '100%',
                     }}
                   >
-                    <span>{selectedCard.wLabel}</span>
+                    <EditableText
+                      value={selectedCard.wLabel}
+                      label="chip label"
+                      isEditing={editingField === 'chipLabel'}
+                      onStartEdit={() => setEditingField('chipLabel')}
+                      onCancel={() => setEditingField(null)}
+                      onSave={(next) => handleSaveField('chipLabel', next)}
+                      maxLength={40}
+                      renderDisplay={(val) => <span>{val}</span>}
+                    />
                     <span aria-hidden="true">·</span>
-                    <span>{selectedCard.product}</span>
+                    <EditableText
+                      value={selectedCard.product}
+                      label="app name"
+                      isEditing={editingField === 'appName'}
+                      onStartEdit={() => setEditingField('appName')}
+                      onCancel={() => setEditingField(null)}
+                      onSave={(next) => handleSaveField('appName', next)}
+                      maxLength={64}
+                      allowEmpty={false}
+                      renderDisplay={(val) => <span>{val}</span>}
+                    />
                   </div>
+
+                  {pendingFaceFile && (
+                    <FaceAvatarEditor
+                      file={pendingFaceFile}
+                      faceNumber={pipValue}
+                      isUploading={isUploadingFace}
+                      onCancel={() => setPendingFaceFile(null)}
+                      onConfirm={handleUploadCroppedFace}
+                    />
+                  )}
                 </article>
               );
             })()}
+            </div>
           </div>
         )}
 
@@ -929,11 +1300,11 @@ export const InfoDice: FC<InfoDiceProps> = ({
           <div
             ref={dieContainerRef}
             style={{
+              flex: 1,
+              minHeight: 0,
               display: 'flex',
-              flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '12px',
               width: '100%',
             }}
           >
@@ -947,90 +1318,58 @@ export const InfoDice: FC<InfoDiceProps> = ({
               onDieClick={handleOpenFromDie}
               onRollComplete={handleRollComplete}
             />
-
-            <div
-              data-role="stage-controls"
-              style={{
-                height: '52px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              {stageState === 'rolling' && !isRollAnimating && (
-                <AppleButton
-                  ref={rollAgainRef}
-                  variant="primary"
-                  size="md"
-                  label="Roll again"
-                  ariaLabel="Roll the die again"
-                  leadingIcon={<DiceIcon />}
-                  onClick={triggerRoll}
-                />
-              )}
-            </div>
           </div>
         )}
-      </main>
 
-      {/* Bottom State Toggle (Apple Buttons) & Interaction Hint */}
-      <footer
-        style={{
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '10px',
-          flexShrink: 0,
-          zIndex: 20,
-        }}
-      >
+        {/* Shared Roll / Roll again slot so both sit at the exact same Y */}
         <div
           data-role="stage-controls"
           style={{
+            height: '52px',
+            marginTop: 'clamp(12px, 2vh, 20px)',
+            marginBottom: 'clamp(12px, 2vh, 20px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            minHeight: '44px',
+            gap: '10px',
+            flexShrink: 0,
           }}
         >
-          {!isDieMode ? (
-            <AppleButton
-              ref={actionBtnRef}
-              variant="secondary"
-              size="md"
-              label="Roll"
-              ariaLabel="Wrap into 3D Die and roll"
-              leadingIcon={<DiceIcon />}
-              onClick={startWrapToDie}
-              style={{
-                border: '1px solid rgba(255, 255, 255, 0.24)',
-                background: 'rgba(15, 23, 42, 0.35)',
-                color: mutedColour,
-                boxShadow: 'none',
-              }}
-            />
-          ) : (
-            (stageState === 'die' || stageState === 'rolling') && (
+          {stageState === 'unrolled' && (
+            <>
               <AppleButton
-                variant="secondary"
+                ref={actionBtnRef}
+                variant="primary"
                 size="md"
-                label="Unroll"
-                ariaLabel="Unroll into face grid"
+                label="Roll"
+                ariaLabel="Wrap into 3D Die and roll"
                 leadingIcon={<DiceIcon />}
-                onClick={switchToUnrolled}
-                style={{
-                  border: '1px solid rgba(255, 255, 255, 0.24)',
-                  background: 'rgba(15, 23, 42, 0.35)',
-                  color: mutedColour,
-                  boxShadow: 'none',
-                }}
+                onClick={startWrapToDie}
               />
-            )
+              <AppleButton
+                variant="primary"
+                size="md"
+                label="Restart"
+                ariaLabel="Delete saved InfoDice and return to game menu"
+                leadingIcon={<RestartIcon />}
+                disabled={isRestarting}
+                onClick={() => void handleRestart()}
+              />
+            </>
+          )}
+          {stageState === 'rolling' && !isRollAnimating && (
+            <AppleButton
+              ref={rollAgainRef}
+              variant="primary"
+              size="md"
+              label="Roll again"
+              ariaLabel="Roll the die again"
+              leadingIcon={<DiceIcon />}
+              onClick={triggerRoll}
+            />
           )}
         </div>
-      </footer>
+      </main>
     </div>
   );
 };

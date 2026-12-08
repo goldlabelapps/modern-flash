@@ -63,6 +63,12 @@ export default defineConfig({
   server: {
     port: 3800,
     host: '0.0.0.0',
+    proxy: {
+      '/api/infodice': {
+        target: process.env.VITE_API_TARGET || 'http://nextjs:3830',
+        changeOrigin: true,
+      },
+    },
   },
   build: {
     outDir: 'dist-studio',

@@ -6,6 +6,7 @@ import {
   Flash,
   GPXRoute,
   HomeBtn,
+  InfoDice,
   PokerDice,
   SoundFX,
   SoundOffIcon,
@@ -17,6 +18,7 @@ import {
   useSound,
   type MovieName,
 } from 'modern-flash';
+import { useInfoDice } from '@/lib/useInfoDice';
 
 export interface InteractiveStageProps {
   movie?: MovieName;
@@ -50,6 +52,7 @@ export function InteractiveStage({
     slug === 'three-d-dice' || movie === 'three-d-dice' || movie === 'ThreeDDice';
   const isInfoDice =
     slug === 'info-dice' || movie === 'info-dice' || movie === 'InfoDice';
+  const infoDice = useInfoDice(isInfoDice);
   const isSoundFx =
     slug === 'sound-fx' ||
     slug === 'soundfx' ||
@@ -154,6 +157,21 @@ export function InteractiveStage({
 
     if (slug === 'sound-fx') {
       return <SoundFX onBack={handleReturnToMenu} />;
+    }
+
+    if (isInfoDice) {
+      return (
+        <InfoDice
+          width="100%"
+          height="100%"
+          config={infoDice.config}
+          onConfigSave={infoDice.saveConfig}
+          onRestart={infoDice.deleteConfig}
+          onFaceIconUpload={infoDice.uploadFaceIcon}
+          fingerprint={infoDice.visitorId ?? (infoDice.isLoading ? 'resolving...' : 'unavailable')}
+          onComplete={handleReturnToMenu}
+        />
+      );
     }
 
     return (

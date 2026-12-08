@@ -2,6 +2,7 @@ import {
   forwardRef,
   useCallback,
   useEffect,
+  useId,
   useImperativeHandle,
   useMemo,
   useRef,
@@ -91,6 +92,7 @@ export const DieStage = forwardRef<DieStageHandle, DieStageProps>(
     },
     ref,
   ) => {
+    const stageUid = useId();
     const faceCards = useMemo<Record<CubeFaceId, InfoDiceCardItem>>(
       () =>
         cards && cards.length >= 6
@@ -358,6 +360,10 @@ export const DieStage = forwardRef<DieStageHandle, DieStageProps>(
 
     const frontFaceId = useMemo(() => getFrontMostFace(renderState), [renderState]);
     const frontCard = faceCards[frontFaceId];
+    const hasCustomImages = useMemo(
+      () => Object.values(faceCards).some((c) => Boolean(c.image)),
+      [faceCards],
+    );
 
     return (
       <svg
@@ -389,7 +395,7 @@ export const DieStage = forwardRef<DieStageHandle, DieStageProps>(
           outline: 'none',
         }}
       >
-        {cornerBevels.length > 0 && (
+        {!hasCustomImages && cornerBevels.length > 0 && (
           <g>
             {cornerBevels.map((patch) => {
               const bevelFill = shadeHexColor(
@@ -418,34 +424,55 @@ export const DieStage = forwardRef<DieStageHandle, DieStageProps>(
               '#FFFFFF',
               0.85 + face.lightIntensity * 0.15,
             );
+            const clipId = `${stageUid}-face-${face.id}`;
 
             return (
               <g key={face.id}>
-                <path
-                  d={face.roundedPath}
-                  fill={shadedWhite}
-                  stroke="rgba(15, 23, 42, 0.14)"
-                  strokeWidth={1.25}
-                  strokeLinejoin="round"
-                />
-                <g transform={face.svgMatrix}>
-                  {card.image ? (
-                    <image
-                      href={card.image}
-                      x={10}
-                      y={10}
-                      width={80}
-                      height={80}
-                      preserveAspectRatio="xMidYMid meet"
+                {card.image ? (
+                  <>
+                    <defs>
+                      <clipPath id={clipId}>
+                        <path d={face.roundedPath} />
+                      </clipPath>
+                    </defs>
+                    <g clipPath={`url(#${clipId})`}>
+                      <g transform={face.svgMatrix}>
+                        <image
+                          href={card.image}
+                          x={0}
+                          y={0}
+                          width={100}
+                          height={100}
+                          preserveAspectRatio="xMidYMid slice"
+                        />
+                      </g>
+                    </g>
+                    <path
+                      d={face.roundedPath}
+                      fill="none"
+                      stroke="rgba(15, 23, 42, 0.14)"
+                      strokeWidth={1.25}
+                      strokeLinejoin="round"
                     />
-                  ) : (
-                    <FaceArtwork
-                      faceId={face.id}
-                      value={DIE_FACE_PIPS[face.id]}
-                      lightIntensity={face.lightIntensity}
+                  </>
+                ) : (
+                  <>
+                    <path
+                      d={face.roundedPath}
+                      fill={shadedWhite}
+                      stroke="rgba(15, 23, 42, 0.14)"
+                      strokeWidth={1.25}
+                      strokeLinejoin="round"
                     />
-                  )}
-                </g>
+                    <g transform={face.svgMatrix}>
+                      <FaceArtwork
+                        faceId={face.id}
+                        value={DIE_FACE_PIPS[face.id]}
+                        lightIntensity={face.lightIntensity}
+                      />
+                    </g>
+                  </>
+                )}
               </g>
             );
           })}

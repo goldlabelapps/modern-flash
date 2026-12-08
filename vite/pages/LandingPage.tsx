@@ -117,6 +117,14 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
             height="100%"
             color="transparent"
             onNavigate={onNavigate}
+            onComplete={
+              activeMovie === 'info-dice' || activeMovie === 'InfoDice'
+                ? () => {
+                    if (onNavigate) onNavigate('/game-menu');
+                    else window.location.pathname = '/game-menu';
+                  }
+                : undefined
+            }
           />
         </div>
       </main>
