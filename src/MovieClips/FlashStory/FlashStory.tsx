@@ -46,9 +46,7 @@ export interface FlashStoryProps {
   onSelectMovie?: (movie: string) => boolean | void;
 }
 
-export const DEFAULT_STORY_MESSAGES: string[] = [
-  'Skip intro',
-];
+export const DEFAULT_STORY_MESSAGES: string[] = [];
 
 /**
  * Returns a duration in seconds between min and max (inclusive).
@@ -80,13 +78,15 @@ export function FlashStory({
 }: FlashStoryProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const [isStoryComplete, setIsStoryComplete] = useState<boolean>(false);
+  const hasStorySteps = Boolean(children) || messages.length > 0;
+  const [isStoryComplete, setIsStoryComplete] = useState<boolean>(
+    () => !loop && !hasStorySteps,
+  );
 
-  // Stack of sequential tasks:
-  // Starts directly with the first message and cycles through with random 5-10s durations,
-  // adding each new instance as the previous completes.
+  // Stack of sequential tasks when story messages are provided.
   const [tasks, setTasks] = useState<StoryTaskItem[]>(() => {
-    const firstTitle = messages[0] ?? 'Skip intro';
+    if (messages.length === 0) return [];
+    const firstTitle = messages[0];
     const firstDur = getRandomDuration();
     return [
       {
@@ -171,9 +171,15 @@ export function FlashStory({
   }, [autoPlay, loop, speed, step, tasks, messages, maxItems, onMessageChange]);
 
   const handleReplayStory = () => {
+    if (messages.length === 0) {
+      setIsStoryComplete(!loop && !children);
+      setStep(0);
+      setTasks([]);
+      return;
+    }
     setIsStoryComplete(false);
     setStep(0);
-    const firstTitle = messages[0] ?? 'Skip intro';
+    const firstTitle = messages[0];
     const firstDur = getRandomDuration();
     setTasks([
       {

@@ -680,8 +680,8 @@ export const Womblator: FC<WomblatorProps> = ({
             style={{
               width: 'min(520px, 100%)',
               maxHeight: '82%',
-              background: isDark ? '#0f172a' : '#ffffff',
-              color: fg,
+              background: '#213fd4',
+              color: '#f8fafc',
               border: isDark
                 ? '1px solid rgba(148, 163, 184, 0.25)'
                 : '1px solid rgba(15, 23, 42, 0.12)',
@@ -843,8 +843,8 @@ export const Womblator: FC<WomblatorProps> = ({
             style={{
               width: 'min(520px, 100%)',
               maxHeight: '82%',
-              background: isDark ? '#0f172a' : '#ffffff',
-              color: fg,
+              background: '#213fd4',
+              color: '#f8fafc',
               border: isDark
                 ? '1px solid rgba(148, 163, 184, 0.25)'
                 : '1px solid rgba(15, 23, 42, 0.12)',

@@ -22,13 +22,14 @@ import { Goldlabel } from '../Goldlabel';
 import { Typewriter } from '../Typewriter';
 import { Womblator, WomblatorLogo } from '../Womblator';
 import { GPXRoute, GPXRouteLogo } from '../GPXRoute';
-import { ThreeDDice, ThreeDDiceLogo } from '../ThreeDDice';
+import { InfoDice, InfoDiceLogo } from '../InfoDice';
 import { Govmint } from '../Govmint';
 import { SpriteMC } from '../Sprite';
 import { AgentText } from '../Typography/AgentText';
 import { HomeBtn, SoundOnIcon, SoundOffIcon } from '../../components/HomeBtn';
 import { ShareBtn } from '../../components/ShareBtn';
 import { Button as AppleButton } from '../../themes/apple';
+import { WORDPRESS_PRESET_COLORS } from '../../themes/wordpress';
 import {
   playSproingHover,
   playSproingPress,
@@ -93,25 +94,6 @@ function PingpongStage() {
   );
 }
 
-function ThreeDDiceCardBackground() {
-  return (
-    <div
-      aria-hidden="true"
-      style={{
-        position: 'absolute',
-        inset: 0,
-        width: '100%',
-        height: '100%',
-        pointerEvents: 'none',
-        zIndex: 0,
-        overflow: 'hidden',
-        background:
-          'radial-gradient(ellipse 85% 80% at 30% 50%, rgba(45, 212, 191, 0.2) 0%, rgba(15, 23, 42, 0.94) 65%, #070B14 100%)',
-      }}
-    />
-  );
-}
-
 interface LogoMenuButtonProps {
   label: string;
   selected: boolean;
@@ -119,6 +101,8 @@ interface LogoMenuButtonProps {
   onMouseEnter: () => void;
   onFocusSelect?: () => void;
   background?: ReactNode;
+  href?: string;
+  className?: string;
   children: ReactNode;
 }
 
@@ -129,9 +113,11 @@ function LogoMenuButton({
   onMouseEnter,
   onFocusSelect,
   background,
+  href,
+  className,
   children,
 }: LogoMenuButtonProps) {
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const buttonRef = useRef<HTMLElement | null>(null);
   const prevSelectedRef = useRef<boolean>(selected);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -159,66 +145,68 @@ function LogoMenuButton({
 
   const isHighlighted = selected || isHovered;
 
-  return (
-    <button
-      ref={buttonRef}
-      type="button"
-      className="flash-game-menu-card"
-      aria-label={label}
-      aria-current={selected ? 'true' : undefined}
-      onClick={() => {
-        playSproingActivate(buttonRef.current);
-        onClick();
-      }}
-      onMouseEnter={() => {
-        setIsHovered(true);
-        playSproingHover(buttonRef.current);
-        onMouseEnter();
-      }}
-      onMouseLeave={() => {
-        setIsHovered(false);
-        if (!selected) {
-          playSproingRest(buttonRef.current);
-        }
-      }}
-      onMouseDown={() => {
-        playSproingPress(buttonRef.current);
-      }}
-      onMouseUp={() => {
-        playSproingHover(buttonRef.current);
-      }}
-      onFocus={() => {
-        setIsFocused(true);
-        onFocusSelect?.();
-      }}
-      onBlur={() => setIsFocused(false)}
-      style={{
-        position: 'relative',
-        width: '100%',
-        height: '100%',
-        minHeight: '102px',
-        margin: 0,
-        padding: '16px 20px',
-        boxSizing: 'border-box',
-        border: isHighlighted
-          ? '1.5px solid rgba(252, 255, 32, 0.72)'
-          : '1.5px solid rgba(148, 163, 184, 0.24)',
-        background: isHighlighted
-          ? 'linear-gradient(145deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.98))'
-          : 'linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(2, 6, 23, 0.94))',
-        boxShadow: isHighlighted
-          ? '0 16px 36px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(252, 255, 32, 0.24)'
-          : '0 10px 26px rgba(0, 0, 0, 0.38)',
-        cursor: 'pointer',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        overflow: 'hidden',
-        borderRadius: '18px',
-        outline: isFocused ? '2px solid #FCFF20' : 'none',
-        outlineOffset: '4px',
-      }}
-    >
+  const sharedProps = {
+    className: `flash-game-menu-card ${className ?? ''}`.trim(),
+    'aria-label': label,
+    'aria-current': selected ? ('true' as const) : undefined,
+    onClick: () => {
+      playSproingActivate(buttonRef.current);
+      onClick();
+    },
+    onMouseEnter: () => {
+      setIsHovered(true);
+      playSproingHover(buttonRef.current);
+      onMouseEnter();
+    },
+    onMouseLeave: () => {
+      setIsHovered(false);
+      if (!selected) {
+        playSproingRest(buttonRef.current);
+      }
+    },
+    onMouseDown: () => {
+      playSproingPress(buttonRef.current);
+    },
+    onMouseUp: () => {
+      playSproingHover(buttonRef.current);
+    },
+    onFocus: () => {
+      setIsFocused(true);
+      onFocusSelect?.();
+    },
+    onBlur: () => setIsFocused(false),
+    style: {
+      position: 'relative' as const,
+      width: '100%',
+      height: '100%',
+      minHeight: '102px',
+      margin: 0,
+      padding: '16px 20px',
+      boxSizing: 'border-box' as const,
+      border: isHighlighted
+        ? `1.5px solid ${WORDPRESS_PRESET_COLORS.blueberry3}`
+        : '1.5px solid rgba(199, 209, 255, 0.28)',
+      background: isHighlighted
+        ? `linear-gradient(155deg, ${WORDPRESS_PRESET_COLORS.blueberry1} 0%, ${WORDPRESS_PRESET_COLORS.deepBlueberry} 100%)`
+        : `linear-gradient(155deg, ${WORDPRESS_PRESET_COLORS.deepBlueberry} 0%, ${WORDPRESS_PRESET_COLORS.darkBlueberry} 100%)`,
+      boxShadow: isHighlighted
+        ? '0 16px 36px rgba(8, 40, 187, 0.56), 0 0 0 1px rgba(199, 209, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28)'
+        : '0 10px 26px rgba(8, 40, 187, 0.42), inset 0 1px 0 rgba(239, 242, 255, 0.16)',
+      cursor: 'pointer',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      overflow: 'hidden',
+      borderRadius: '18px',
+      textDecoration: 'none',
+      outline: isFocused ? `2px solid ${WORDPRESS_PRESET_COLORS.blueberry3}` : 'none',
+      outlineOffset: '4px',
+      transition: 'background 180ms ease, border-color 180ms ease, box-shadow 180ms ease',
+    },
+  };
+
+  const innerContent = (
+    <>
       {background}
       <div
         style={{
@@ -232,6 +220,34 @@ function LogoMenuButton({
       >
         {children}
       </div>
+    </>
+  );
+
+  if (href) {
+    return (
+      <a
+        ref={(el) => {
+          buttonRef.current = el;
+        }}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        {...sharedProps}
+      >
+        {innerContent}
+      </a>
+    );
+  }
+
+  return (
+    <button
+      ref={(el) => {
+        buttonRef.current = el;
+      }}
+      type="button"
+      {...sharedProps}
+    >
+      {innerContent}
     </button>
   );
 }
@@ -276,14 +292,6 @@ export function GameMenu({
   // Default menu covering primary games
   const defaultItems: GameMenuItem[] = [
     {
-      id: 'three-d-dice',
-      label: 'Three Dee',
-      description: '3D character die and unrolled card grid',
-      badge: '3D',
-      icon: '🎲',
-      movie: 'three-d-dice',
-    },
-    {
       id: 'gpx-route',
       label: 'GPXRoute',
       description: '3D Cesium GPX route flythrough',
@@ -314,6 +322,14 @@ export function GameMenu({
       badge: 'TIME',
       icon: '⏳',
       movie: 'timemachine',
+    },
+    {
+      id: 'info-dice',
+      label: 'InfoDice',
+      description: 'Interactive 3D InfoDice and unrolled card grid',
+      badge: '3D',
+      icon: '🎲',
+      movie: 'info-dice',
     },
   ];
 
@@ -441,8 +457,8 @@ export function GameMenu({
       activeMovie === 'PokerDice' ||
       activeMovie === 'timemachine' ||
       activeMovie === 'Timemachine' ||
-      activeMovie === 'three-d-dice' ||
-      activeMovie === 'ThreeDDice';
+      activeMovie === 'info-dice' ||
+      activeMovie === 'InfoDice';
     if (isInteractiveMovieActive) {
       return;
     }
@@ -584,9 +600,9 @@ export function GameMenu({
       case 'gpx-route':
       case 'GPXRoute':
         return <GPXRoute shareRightOffset="calc(clamp(12px, 2vw, 24px) + 64px)" />;
-      case 'three-d-dice':
-      case 'ThreeDDice':
-        return <ThreeDDice style={{ width: '100%', height: '100%' }} />;
+      case 'info-dice':
+      case 'InfoDice':
+        return <InfoDice style={{ width: '100%', height: '100%' }} />;
       case 'govmint':
       case 'Govmint':
         return <Govmint />;
@@ -680,8 +696,8 @@ export function GameMenu({
                 activeMovie === 'Womblator' ||
                 activeMovie === 'gpx-route' ||
                 activeMovie === 'GPXRoute' ||
-                activeMovie === 'three-d-dice' ||
-                activeMovie === 'ThreeDDice' ||
+                activeMovie === 'info-dice' ||
+                activeMovie === 'InfoDice' ||
                 activeMovie === 'sound-fx' ||
                 activeMovie === 'soundfx' ||
                 activeMovie === 'SoundFX'
@@ -756,11 +772,11 @@ export function GameMenu({
               flex: 1,
               width: '100%',
               display: 'flex',
-              alignItems: 'center',
+              alignItems: 'flex-start',
               justifyContent: 'center',
-              overflow: 'hidden',
+              overflowX: 'hidden',
               overflowY: 'auto',
-              padding: '8px 8px 80px 8px',
+              padding: '16px 8px 80px 8px',
               boxSizing: 'border-box',
               position: 'relative',
             }}
@@ -769,6 +785,7 @@ export function GameMenu({
               .flash-game-menu-grid {
                 width: 100%;
                 max-width: 400px;
+                margin: auto 0;
                 display: grid;
                 grid-template-columns: 1fr;
                 gap: 12px;
@@ -777,8 +794,12 @@ export function GameMenu({
               .flash-game-menu-row-full {
                 grid-column: 1 / -1;
               }
+              .flash-game-menu-tv-header {
+                height: 102px;
+                padding: 0 !important;
+              }
               .flash-game-menu-ident-scaler {
-                width: 220px;
+                width: 360px;
                 height: 220px;
                 flex-shrink: 0;
                 display: flex;
@@ -808,31 +829,18 @@ export function GameMenu({
             `}</style>
             <div ref={listRef} className="flash-game-menu-grid">
               {navStack.length === 0 && (
-                <header
-                  aria-label="Featured Flash Movie"
+                <LogoMenuButton
+                  label="Modern Flash"
+                  href="https://modern-publishing.pro/books/modern-flash/"
                   className={`flash-game-menu-tv-header${hasOddButtonCount ? '' : ' flash-game-menu-row-full'}`}
-                  style={{
-                    position: 'relative',
-                    width: '100%',
-                    height: '102px',
-                    minHeight: '102px',
-                    margin: 0,
-                    padding: 0,
-                    boxSizing: 'border-box',
-                    border: 'none',
-                    background: 'transparent',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    overflow: 'hidden',
-                    pointerEvents: 'none',
-                    cursor: 'default',
-                  }}
+                  selected={false}
+                  onClick={() => triggerSound('accept')}
+                  onMouseEnter={() => triggerSound('blip')}
                 >
                   <div className="flash-game-menu-ident-scaler">
                     <Ident
                       background="none"
-                      width="220px"
+                      width="360px"
                       height="220px"
                       style={{
                         padding: '12px',
@@ -840,7 +848,7 @@ export function GameMenu({
                       }}
                     />
                   </div>
-                </header>
+                </LogoMenuButton>
               )}
               {navStack.length > 0 && (
                 <HomeBtn
@@ -876,13 +884,12 @@ export function GameMenu({
                   );
                 }
 
-                if (item.id === 'three-d-dice' || item.movie === 'three-d-dice') {
+                if (item.id === 'info-dice' || item.movie === 'info-dice') {
                   return (
                     <LogoMenuButton
                       key={item.id}
-                      label={item.label || 'Three Dee'}
+                      label={item.label || 'InfoDice'}
                       selected={isSelected}
-                      background={<ThreeDDiceCardBackground />}
                       onClick={() => {
                         setSelectedIndex(idx);
                         activateItem(item);
@@ -893,7 +900,7 @@ export function GameMenu({
                       }}
                       onFocusSelect={() => setSelectedIndex(idx)}
                     >
-                      <ThreeDDiceLogo width="100%" height="auto" decorative animated />
+                      <InfoDiceLogo width="100%" height="auto" decorative animated />
                     </LogoMenuButton>
                   );
                 }
@@ -925,7 +932,7 @@ export function GameMenu({
                       key={item.id}
                       label={item.label || 'Time Machine'}
                       selected={isSelected}
-                      background={<TimeMachineCardStarfield />}
+                      background={<TimeMachineCardStarfield background="transparent" />}
                       onClick={() => {
                         setSelectedIndex(idx);
                         activateItem(item);

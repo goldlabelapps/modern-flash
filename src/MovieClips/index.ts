@@ -19,4 +19,5 @@ export * from './Typewriter';
 export * from './Womblator';
 export * from './GPXRoute';
 export * from './ThreeDDice';
+export * from './InfoDice';
 

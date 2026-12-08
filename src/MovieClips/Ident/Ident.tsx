@@ -138,7 +138,7 @@ function renderSplitWords(
  * Modern Flash Ident MovieClip.
  *
  * Brand ident featuring a GSAP sproing-animated lightning bolt and split
- * wordmark arranged in a unified square lockup with layered kinetic character elements.
+ * wordmark arranged in a horizontal lockup with layered kinetic character elements.
  */
 export function Ident({
   width = '100%',
@@ -398,7 +398,7 @@ export function Ident({
       ref={sectionRef}
       aria-label="Modern Flash Ident"
       data-movieclip="ident"
-      data-ident-layout="square"
+      data-ident-layout="horizontal"
       className={`flash-ident ${className ?? ''}`.trim()}
       style={{
         position: 'relative',
@@ -434,15 +434,15 @@ export function Ident({
       <h1 style={SR_ONLY_STYLE}>{headline}</h1>
 
       <div
-        data-ident-lockup="square"
+        data-ident-lockup="horizontal"
         style={{
           position: 'relative',
-          width: 'min(92cqw, 92cqh)',
-          height: 'min(92cqw, 92cqh)',
-          aspectRatio: '1 / 1',
-          containerType: 'size',
-          display: 'grid',
-          placeItems: 'center',
+          width: 'min(92cqw, 100%)',
+          height: 'min(92cqh, 100%)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 'clamp(14px, 3.5cqw, 40px)',
         }}
       >
         <button
@@ -455,9 +455,7 @@ export function Ident({
           onPointerLeave={handleBoltLeave}
           onClick={handleBoltClick}
           style={{
-            gridArea: '1 / 1',
-            alignSelf: 'center',
-            justifySelf: 'center',
+            flexShrink: 0,
             appearance: 'none',
             background: 'transparent',
             border: 0,
@@ -481,7 +479,7 @@ export function Ident({
             aria-hidden="true"
             style={{
               display: 'block',
-              height: 'clamp(140px, 84cqw, 720px)',
+              height: 'clamp(88px, 48cqmin, 440px)',
               width: 'auto',
               pointerEvents: 'none',
               filter: 'drop-shadow(0 0 24px rgba(252, 255, 32, 0.22))',
@@ -493,15 +491,11 @@ export function Ident({
           aria-hidden="true"
           data-ident-wordmark="true"
           style={{
-            gridArea: '1 / 1',
-            alignSelf: 'center',
-            justifySelf: 'center',
             display: 'flex',
             flexDirection: 'column',
-            alignItems: 'center',
+            alignItems: 'flex-start',
             justifyContent: 'center',
-            gap: 'clamp(4px, 1.6cqw, 12px)',
-            transform: 'translateY(calc(clamp(140px, 84cqw, 720px) * 0.155))',
+            gap: 'clamp(4px, 1.4cqmin, 14px)',
             pointerEvents: 'none',
             zIndex: 2,
           }}
@@ -513,7 +507,7 @@ export function Ident({
                 display: 'flex',
                 flexWrap: 'nowrap',
                 gap: '0.18em',
-                fontSize: 'clamp(23px, 10cqw, 76px)',
+                fontSize: 'clamp(20px, 7.5cqw, 68px)',
                 fontWeight: 700,
                 lineHeight: 1,
                 letterSpacing: '0.04em',
@@ -534,7 +528,7 @@ export function Ident({
               display: 'flex',
               flexWrap: 'nowrap',
               gap: '0.18em',
-              fontSize: 'clamp(26px, 11.5cqw, 88px)',
+              fontSize: 'clamp(23px, 8.8cqw, 80px)',
               fontWeight: 700,
               lineHeight: 1,
               letterSpacing: '0.04em',

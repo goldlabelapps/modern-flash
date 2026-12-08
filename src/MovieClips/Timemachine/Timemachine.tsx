@@ -511,10 +511,19 @@ export function Timemachine({
     }
   }, []);
 
+  const startGameRef = useRef<(initialControls?: Partial<ControlState>) => void>(() => {});
+
   const handleStagePointerDown = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (physicsRef.current.status !== 'flying') return;
+      if (physicsRef.current.status === 'ready') {
+        if (!interactive) return;
+        const target = e.target as HTMLElement | null;
+        if (target?.closest('button, a')) return;
+        startGameRef.current();
+      } else if (physicsRef.current.status !== 'flying') {
+        return;
+      }
       e.preventDefault();
       stagePointerRef.current.active = true;
       stagePointerRef.current.pointerId = e.pointerId;
@@ -525,7 +534,7 @@ export function Timemachine({
       }
       updateStagePointerPosition(e.clientX, e.clientY);
     },
-    [updateStagePointerPosition]
+    [interactive, updateStagePointerPosition]
   );
 
   const handleStagePointerMove = useCallback(
@@ -1069,53 +1078,64 @@ export function Timemachine({
     setGameSessionId((prev) => prev + 1);
   }, [initialFuel, clearStagePointer]);
 
-  const startGame = useCallback(() => {
-    if (physicsRef.current.status !== 'ready') return;
+  const startGame = useCallback(
+    (initialControls?: Partial<ControlState>) => {
+      if (physicsRef.current.status !== 'ready') return;
 
-    const stage = stageRef.current;
-    const width = stage ? stage.clientWidth : 800;
-    const height = stage ? stage.clientHeight : 600;
-    const groundY = getLunarSurfaceGroundY(width, height);
-    const startY = height * 0.32;
+      const stage = stageRef.current;
+      const width = stage ? stage.clientWidth : 800;
+      const height = stage ? stage.clientHeight : 600;
+      const groundY = getLunarSurfaceGroundY(width, height);
+      const startY = height * 0.32;
+      const nextControls: ControlState = {
+        left: Boolean(initialControls?.left),
+        right: Boolean(initialControls?.right),
+        thrust: Boolean(initialControls?.thrust),
+        up: Boolean(initialControls?.up ?? initialControls?.thrust),
+        down: false,
+      };
 
-    physicsRef.current.shipX = width * 0.5;
-    physicsRef.current.shipY = startY;
-    physicsRef.current.sideVelocity = 0;
-    physicsRef.current.verticalVelocity = 0;
-    physicsRef.current.worldScrollX = 0;
-    physicsRef.current.fuel = initialFuel;
-    physicsRef.current.status = 'flying';
-    physicsRef.current.controls = { left: false, right: false, thrust: false };
-    physicsRef.current.stageWidth = width;
-    physicsRef.current.stageHeight = height;
-    physicsRef.current.initialized = true;
-    physicsRef.current.tumbling = false;
-    physicsRef.current.tumbleAngle = 0;
-    physicsRef.current.tumbleDirection = 1;
-    wasNearFloatingPadRef.current = true;
+      physicsRef.current.shipX = width * 0.5;
+      physicsRef.current.shipY = startY;
+      physicsRef.current.sideVelocity = 0;
+      physicsRef.current.verticalVelocity = 0;
+      physicsRef.current.worldScrollX = 0;
+      physicsRef.current.fuel = initialFuel;
+      physicsRef.current.status = 'flying';
+      physicsRef.current.controls = nextControls;
+      physicsRef.current.stageWidth = width;
+      physicsRef.current.stageHeight = height;
+      physicsRef.current.initialized = true;
+      physicsRef.current.tumbling = false;
+      physicsRef.current.tumbleAngle = 0;
+      physicsRef.current.tumbleDirection = 1;
+      wasNearFloatingPadRef.current = true;
 
-    setControls({ left: false, right: false, thrust: false });
-    clearStagePointer();
+      setControls(nextControls);
+      clearStagePointer();
 
-    setHudState((prev) => ({
-      ...prev,
-      sideVelocity: 0,
-      verticalVelocity: 0,
-      altitude: Math.max(0, Math.round(groundY - startY)),
-      fuel: initialFuel,
-      status: 'flying',
-      worldScrollX: 0,
-      isThrusting: false,
-      isSteeringLeft: false,
-      isSteeringRight: false,
-      isZoomingLeft: false,
-      isZoomingRight: false,
-      shipLeft: 50,
-      shipTop: 32,
-      rotation: 0,
-    }));
-    setGameSessionId((prev) => prev + 1);
-  }, [initialFuel, clearStagePointer]);
+      setHudState((prev) => ({
+        ...prev,
+        sideVelocity: 0,
+        verticalVelocity: 0,
+        altitude: Math.max(0, Math.round(groundY - startY)),
+        fuel: initialFuel,
+        status: 'flying',
+        worldScrollX: 0,
+        isThrusting: nextControls.thrust,
+        isSteeringLeft: nextControls.left,
+        isSteeringRight: nextControls.right,
+        isZoomingLeft: false,
+        isZoomingRight: false,
+        shipLeft: 50,
+        shipTop: 32,
+        rotation: 0,
+      }));
+      setGameSessionId((prev) => prev + 1);
+    },
+    [initialFuel, clearStagePointer]
+  );
+  startGameRef.current = startGame;
 
   // Reset menu selection to primary button whenever ready, won, or crashed modal opens
   useEffect(() => {
@@ -1172,6 +1192,34 @@ export function Timemachine({
     }
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (hudState.status === 'ready') {
+        const targetTag = (e.target as HTMLElement | null)?.tagName;
+        if (!targetTag || !['INPUT', 'TEXTAREA'].includes(targetTag)) {
+          if (
+            e.key === ' ' ||
+            e.key === 'Space' ||
+            e.key === 'ArrowUp' ||
+            e.key === 'KeyW' ||
+            e.key === 'w' ||
+            e.key === 'W'
+          ) {
+            e.preventDefault();
+            startGame({ thrust: true, up: true });
+            return;
+          }
+          if (e.key === 'ArrowLeft' || e.key === 'KeyA' || e.key === 'a' || e.key === 'A') {
+            e.preventDefault();
+            startGame({ left: true });
+            return;
+          }
+          if (e.key === 'ArrowRight' || e.key === 'KeyD' || e.key === 'd' || e.key === 'D') {
+            e.preventDefault();
+            startGame({ right: true });
+            return;
+          }
+        }
+      }
+
       if (
         hasExitMenu &&
         (e.key === 'ArrowUp' ||
@@ -1589,7 +1637,13 @@ export function Timemachine({
 
   const fuelPercent = hudState.fuel;
   const isLowFuel = fuelPercent > 0 && fuelPercent < 20;
-  const floatingPadTop = getFloatingPadMetrics(stageSize.width, stageSize.height).containerTop;
+  const floatingPadMetrics = getFloatingPadMetrics(stageSize.width, stageSize.height);
+  const floatingPadTop = floatingPadMetrics.containerTop;
+  const level3SignpostDx = (PAD_0_WORLD_FACTOR - 0.05) * stageSize.width;
+  const level3SignpostBoardY = stageSize.height - 40 - 137;
+  const level3SignpostDy = floatingPadMetrics.deckTopY - level3SignpostBoardY;
+  const level3SignpostAngle =
+    Math.round(Math.atan2(level3SignpostDy, level3SignpostDx) * (180 / Math.PI) * 10) / 10;
 
   return (
     <section
@@ -1664,11 +1718,12 @@ export function Timemachine({
               triggerKey={gameSessionId}
             />
           )}
-          {/* Level 3 Guide Signpost: Pointing right towards Floating Space Pad at 50% */}
+          {/* Level 3 Guide Signpost: Pointing up-right towards Floating Space Pad at 50% */}
           {showSignpost && hudState.level === 3 && (
             <ComedySignpost
               text="Back to base"
               direction="right"
+              boardAngle={level3SignpostAngle}
               left="5%"
               scrollOffset={hudState.worldScrollX}
               playAnimationInTest={playAnimationInTest}
@@ -1907,7 +1962,7 @@ export function Timemachine({
               left: '50%',
               transform: 'translate(-50%, -50%)',
               zIndex: 40,
-              backgroundColor: 'rgba(2, 6, 23, 0.92)',
+              backgroundColor: 'transparent',
               border: 'none',
               borderRadius: '8px',
               padding: '20px 28px',
@@ -1915,7 +1970,6 @@ export function Timemachine({
               flexDirection: 'column',
               alignItems: 'center',
               gap: '12px',
-              boxShadow: '0px 12px 36px rgba(0, 0, 0, 0.8)',
               textAlign: 'center',
             }}
           >
@@ -1925,7 +1979,7 @@ export function Timemachine({
               autoFocus
               data-testid="timemachine-start-message"
               aria-label="Play"
-              onClick={startGame}
+              onClick={() => startGame()}
               onMouseEnter={() => setMenuSelection('primary')}
               onFocus={() => setMenuSelection('primary')}
               style={{
@@ -2052,7 +2106,7 @@ export function Timemachine({
               left: '50%',
               transform: 'translate(-50%, -50%)',
               zIndex: 40,
-              backgroundColor: 'rgba(2, 6, 23, 0.92)',
+              backgroundColor: 'transparent',
               border: 'none',
               borderRadius: '8px',
               padding: '20px 28px',
@@ -2060,7 +2114,6 @@ export function Timemachine({
               flexDirection: 'column',
               alignItems: 'center',
               gap: '12px',
-              boxShadow: '0px 12px 36px rgba(0, 0, 0, 0.8)',
               textAlign: 'center',
             }}
           >

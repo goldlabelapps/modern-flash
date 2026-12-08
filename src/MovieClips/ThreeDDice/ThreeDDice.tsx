@@ -753,8 +753,8 @@ export const ThreeDDice: FC<ThreeDDiceProps> = ({
               style={{
                 width: 'min(440px, 100%)',
                 borderRadius: '18px',
-                backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
-                color: isDark ? '#FFFFFF' : '#0F172A',
+                backgroundColor: '#213fd4',
+                color: '#FFFFFF',
                 border: '2px solid #15868F',
                 boxShadow: '0 22px 48px rgba(0, 0, 0, 0.45)',
                 padding: '26px 24px',

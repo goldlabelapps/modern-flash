@@ -48,6 +48,8 @@ export function InteractiveStage({
     slug === 'gpx-route' || movie === 'gpx-route' || movie === 'GPXRoute';
   const isThreeDDice =
     slug === 'three-d-dice' || movie === 'three-d-dice' || movie === 'ThreeDDice';
+  const isInfoDice =
+    slug === 'info-dice' || movie === 'info-dice' || movie === 'InfoDice';
   const isSoundFx =
     slug === 'sound-fx' ||
     slug === 'soundfx' ||
@@ -55,7 +57,7 @@ export function InteractiveStage({
     movie === 'soundfx' ||
     movie === 'SoundFX';
   const isBottomBar =
-    isTimemachine || isPokerDice || isWomblator || isGpxRoute || isThreeDDice || isSoundFx;
+    isTimemachine || isPokerDice || isWomblator || isGpxRoute || isThreeDDice || isInfoDice || isSoundFx;
   const hasSoundToggle = isTimemachine || isPokerDice || isWomblator || isGpxRoute;
   const controlTone: 'light' | 'dark' = isTimemachine ? 'dark' : 'light';
 

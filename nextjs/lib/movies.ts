@@ -226,6 +226,24 @@ export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
       alt: 'Three Dee on Modern Flash',
     },
   },
+  {
+    slug: 'info-dice',
+    movie: 'InfoDice',
+    title: 'InfoDice',
+    description:
+      'Interactive 3D InfoDice and unrolled card grid on the Modern Flash stage.',
+    keywords: ['Modern Flash', 'InfoDice', '3D Dice', 'SVG', 'GSAP', 'MovieClip'],
+    showHomeButton: true,
+    loop: false,
+    speed: 1,
+    pwa: true,
+    ogImage: {
+      url: '/info-dice-og.png',
+      width: 1200,
+      height: 630,
+      alt: 'InfoDice on Modern Flash',
+    },
+  },
 ] as const;
 
 const MOVIE_ROUTE_MAP = new Map<string, MovieRouteConfig>(

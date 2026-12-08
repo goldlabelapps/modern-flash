@@ -77,7 +77,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         width: '100vw',
         height: '100vh',
         overflow: 'hidden',
-        backgroundColor: '#000000',
+        backgroundColor: '#3858E9',
         color: '#f8fafc',
         boxSizing: 'border-box',
         userSelect: 'none',
@@ -279,6 +279,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
                 { id: 'timemachine', label: 'Time Machine ⏳' },
                 { id: 'poker-dice', label: 'Poker Dice 🎲' },
                 { id: 'three-d-dice', label: '3D Dice 🎲' },
+                { id: 'info-dice', label: 'InfoDice 🎲' },
               ].map((m) => (
                 <button
                   key={m.id}

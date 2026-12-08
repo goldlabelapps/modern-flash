@@ -90,7 +90,9 @@ export type BuiltinMovie =
   | 'gpx-route'
   | 'GPXRoute'
   | 'three-d-dice'
-  | 'ThreeDDice';
+  | 'ThreeDDice'
+  | 'info-dice'
+  | 'InfoDice';
 
 export type { StarWarsProps, StarWarsProps as MacromediaProps } from './MovieClips/StarWars';
 export type { FlashStoryProps } from './MovieClips/FlashStory';
@@ -115,6 +117,13 @@ export type { TypewriterProps, TypewriterMode } from './MovieClips/Typewriter';
 export type { WomblatorProps, WomblatorMode } from './MovieClips/Womblator';
 export type { GPXRouteProps, GPXRouteMode, GpxPoint, GpxRouteData, RouteType } from './MovieClips/GPXRoute';
 export type { ThreeDDiceProps, ThreeDDiceMode, ThreeDDiceState } from './MovieClips/ThreeDDice';
+export type {
+  InfoDiceConfig,
+  InfoDiceFaceConfig,
+  InfoDiceProps,
+  InfoDiceMode,
+  InfoDiceState,
+} from './MovieClips/InfoDice';
 export type { HomeBtnProps } from './components/HomeBtn';
 
 /**

@@ -20,7 +20,7 @@ export const appleTheme: ThemeDefinition = {
     primaryGlow: 'rgba(56, 88, 233, 0.45)',
     secondary: '#FFFFFF',
     secondaryHover: '#f5f5f7',
-    background: '#000000',
+    background: '#3858E9',
     backgroundLight: '#ffffff',
     surface: '#1d1d1f',
     surfaceElevated: '#2d2d2f',

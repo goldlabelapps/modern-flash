@@ -12,6 +12,8 @@ export interface ComedySignpostProps {
   text?: string;
   /** Arrow pointing direction: 'right' | 'left' (default: 'right') */
   direction?: 'right' | 'left';
+  /** Optional rotation angle (in degrees) for the signboard relative to the pole mount. */
+  boardAngle?: number;
   /** Horizontal position across stage (e.g. '72%' or CSS string) */
   left?: string | number;
   /** Horizontal camera scroll offset from stage physics */
@@ -46,6 +48,7 @@ export interface ComedySignpostProps {
 export function ComedySignpost({
   text = 'THIS WAY',
   direction = 'right',
+  boardAngle = 0,
   left = '72%',
   scrollOffset = 0,
   parallaxFactor = 0.8,
@@ -353,7 +356,7 @@ export function ComedySignpost({
           </g>
 
           {/* 4. ARROW SHAPED SIGNBOARD (Pointing Right) */}
-          <g id="signpost-board">
+          <g id="signpost-board" transform={boardAngle ? `rotate(${boardAngle} 82 54)` : undefined}>
             {/* Comic Neo-Brutalist Drop Shadow */}
             <path
               d="M 14,16

@@ -809,7 +809,7 @@ export const PokerDice = forwardRef<PokerDiceHandle, PokerDiceProps>(
                   padding: appleTheme.spacing.md,
                   borderRadius: appleTheme.radii.lg,
                   border: '1px solid rgba(255, 255, 255, 0.16)',
-                  background: 'rgba(29, 29, 31, 0.5)',
+                  background: '#213fd4',
                   backdropFilter: 'blur(24px)',
                   WebkitBackdropFilter: 'blur(24px)',
                   boxShadow: appleTheme.shadows.elevated,
