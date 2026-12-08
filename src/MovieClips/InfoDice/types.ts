@@ -93,6 +93,11 @@ export interface InfoDiceProps {
   config?: InfoDiceConfig;
 
   /**
+   * When true, defers rendering stage content until host fingerprint/config lookup finishes.
+   */
+  isLoading?: boolean;
+
+  /**
    * Optional callback invoked when the user saves an edited InfoDice configuration.
    */
   onConfigSave?: (config: InfoDiceConfig) => Promise<boolean> | boolean;

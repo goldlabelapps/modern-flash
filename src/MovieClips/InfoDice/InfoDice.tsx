@@ -80,8 +80,9 @@ const RestartIcon: FC = () => (
     strokeLinejoin="round"
     aria-hidden="true"
   >
-    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-    <path d="M3 3v5h5" />
+    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+    <path d="M12 9v4" />
+    <path d="M12 17h.01" />
   </svg>
 );
 
@@ -110,6 +111,7 @@ export const InfoDice: FC<InfoDiceProps> = ({
   initialState = 'unrolled',
   speed = 1,
   config,
+  isLoading = false,
   onConfigSave,
   onFaceIconUpload,
   onRestart,
@@ -142,44 +144,63 @@ export const InfoDice: FC<InfoDiceProps> = ({
   const [isRollAnimating, setIsRollAnimating] = useState(false);
   const [isUploadingFace, setIsUploadingFace] = useState(false);
   const [isRestarting, setIsRestarting] = useState(false);
+  const [showRestartConfirm, setShowRestartConfirm] = useState(false);
   const [pendingFaceFile, setPendingFaceFile] = useState<File | null>(null);
   const faceUploadInputRef = useRef<HTMLInputElement | null>(null);
   const [localFingerprint, setLocalFingerprint] = useState<string | null>(
     fingerprint === undefined ? 'resolving...' : null
   );
+  const [localReady, setLocalReady] = useState<boolean>(
+    fingerprint !== undefined
+  );
 
   useEffect(() => {
     if (fingerprint !== undefined) {
+      setLocalReady(true);
       return;
     }
     let cancelled = false;
-    FingerprintJS.load()
-      .then((agent) => agent.get())
-      .then(async (result) => {
+    setLocalReady(false);
+
+    async function initLocal() {
+      try {
+        const agent = await FingerprintJS.load();
+        const result = await agent.get();
         if (cancelled) return;
         const id = result.visitorId;
         setLocalFingerprint(id);
-        if (config !== undefined) return;
-        try {
-          const res = await fetch(`/api/infodice?id=${encodeURIComponent(id)}`);
-          if (!res.ok || cancelled) return;
-          const data = (await res.json()) as { config?: InfoDiceConfig };
-          if (!cancelled && data.config) {
-            setLocalConfig(data.config);
+        if (config === undefined) {
+          try {
+            const res = await fetch(`/api/infodice?id=${encodeURIComponent(id)}`);
+            if (res.ok && !cancelled) {
+              const data = (await res.json()) as { config?: InfoDiceConfig };
+              if (!cancelled && data.config) {
+                setLocalConfig(data.config);
+              }
+            }
+          } catch {
+            // Ignore when hosted without an /api/infodice backend
           }
-        } catch {
-          // Ignore when hosted without an /api/infodice backend
         }
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) {
           setLocalFingerprint('unavailable');
         }
-      });
+      } finally {
+        if (!cancelled) {
+          setLocalReady(true);
+        }
+      }
+    }
+
+    void initLocal();
+
     return () => {
       cancelled = true;
     };
   }, [fingerprint, config]);
+
+  const isReady = localReady && !isLoading;
 
   const resolvedFingerprint =
     fingerprint !== undefined ? fingerprint : localFingerprint;
@@ -480,29 +501,12 @@ export const InfoDice: FC<InfoDiceProps> = ({
     return () => cancelAnimationFrame(rafId);
   }, [stageState]);
 
-  // Animate "Roll again" button entrance once roll completes
+  // Ensure "Roll again" button is always visible when mounted
   useEffect(() => {
-    if (stageState !== 'rolling' || isRollAnimating || !rollAgainRef.current) return;
-    const el = rollAgainRef.current;
-
-    if (prefersReducedMotion()) {
-      gsap.set(el, { opacity: 1, scale: 1, y: 0 });
-      return;
-    }
-
-    gsap.fromTo(
-      el,
-      { opacity: 0, scale: 0.88, y: 10 },
-      {
-        opacity: 1,
-        scale: 1,
-        y: 0,
-        duration: 0.3 / Math.max(0.25, speed),
-        ease: 'back.out(1.4)',
-        clearProps: 'transform',
-      },
-    );
-  }, [stageState, isRollAnimating, speed]);
+    if ((stageState !== 'die' && stageState !== 'rolling') || !rollAgainRef.current) return;
+    gsap.killTweensOf(rollAgainRef.current);
+    gsap.set(rollAgainRef.current, { opacity: 1, scale: 1, y: 0, clearProps: 'transform,opacity' });
+  }, [stageState, isRollAnimating]);
 
   // Open the front die face's info panel
   const handleOpenFromDie = useCallback(() => {
@@ -535,13 +539,9 @@ export const InfoDice: FC<InfoDiceProps> = ({
     dieRef.current?.roll();
   }, [stageState]);
 
-  const handleRollComplete = useCallback(
-    () => {
-      setIsRollAnimating(false);
-      onComplete?.();
-    },
-    [onComplete],
-  );
+  const handleRollComplete = useCallback(() => {
+    setIsRollAnimating(false);
+  }, []);
 
   const handleSaveField = useCallback(
     async (
@@ -683,6 +683,7 @@ export const InfoDice: FC<InfoDiceProps> = ({
       setOpenCardIndex(null);
       setEditingField(null);
       setPendingFaceFile(null);
+      setShowRestartConfirm(false);
       onComplete?.();
     } finally {
       setIsRestarting(false);
@@ -718,7 +719,10 @@ export const InfoDice: FC<InfoDiceProps> = ({
       };
 
       if (event.key === 'Escape') {
-        if (stageState === 'unrolled' && openCardIndex !== null) {
+        if (showRestartConfirm) {
+          event.preventDefault();
+          if (!isRestarting) setShowRestartConfirm(false);
+        } else if (stageState === 'unrolled' && openCardIndex !== null) {
           event.preventDefault();
           handleCloseCard();
         } else if (stageState === 'rolling') {
@@ -797,7 +801,9 @@ export const InfoDice: FC<InfoDiceProps> = ({
     focusedIndex,
     handleCloseCard,
     handleOpenCard,
+    isRestarting,
     openCardIndex,
+    showRestartConfirm,
     stageState,
     switchToUnrolled,
     triggerRoll,
@@ -805,6 +811,25 @@ export const InfoDice: FC<InfoDiceProps> = ({
 
   const bgColour = activeConfig.backgroundColor ?? appleTheme.palette.primary;
   const textColour = '#F8FAFC';
+
+  if (!isReady) {
+    return (
+      <div
+        ref={stageRef}
+        className={className}
+        aria-busy="true"
+        aria-label="InfoDice Interactive Stage"
+        style={{
+          position: 'relative',
+          width,
+          height,
+          overflow: 'hidden',
+          backgroundColor: bgColour,
+          ...style,
+        }}
+      />
+    );
+  }
 
   return (
     <div
@@ -1338,6 +1363,16 @@ export const InfoDice: FC<InfoDiceProps> = ({
           {stageState === 'unrolled' && (
             <>
               <AppleButton
+                variant="primary"
+                size="md"
+                label=""
+                ariaLabel="Delete saved InfoDice and return to game menu"
+                leadingIcon={<RestartIcon />}
+                disabled={isRestarting}
+                style={{ paddingLeft: '14px', paddingRight: '14px', gap: 0 }}
+                onClick={() => setShowRestartConfirm(true)}
+              />
+              <AppleButton
                 ref={actionBtnRef}
                 variant="primary"
                 size="md"
@@ -1346,30 +1381,158 @@ export const InfoDice: FC<InfoDiceProps> = ({
                 leadingIcon={<DiceIcon />}
                 onClick={startWrapToDie}
               />
+            </>
+          )}
+          {(stageState === 'die' || stageState === 'rolling') && (
+            <>
               <AppleButton
                 variant="primary"
                 size="md"
-                label="Restart"
+                label=""
                 ariaLabel="Delete saved InfoDice and return to game menu"
                 leadingIcon={<RestartIcon />}
                 disabled={isRestarting}
-                onClick={() => void handleRestart()}
+                style={{ paddingLeft: '14px', paddingRight: '14px', gap: 0 }}
+                onClick={() => setShowRestartConfirm(true)}
+              />
+              <AppleButton
+                ref={rollAgainRef}
+                variant="primary"
+                size="md"
+                label="Roll again"
+                ariaLabel="Roll the die again"
+                leadingIcon={<DiceIcon />}
+                disabled={isRollAnimating}
+                onClick={triggerRoll}
               />
             </>
           )}
-          {stageState === 'rolling' && !isRollAnimating && (
-            <AppleButton
-              ref={rollAgainRef}
-              variant="primary"
-              size="md"
-              label="Roll again"
-              ariaLabel="Roll the die again"
-              leadingIcon={<DiceIcon />}
-              onClick={triggerRoll}
-            />
-          )}
         </div>
       </main>
+
+      {showRestartConfirm && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="infodice-restart-title"
+          aria-describedby="infodice-restart-desc"
+          onClick={() => {
+            if (!isRestarting) setShowRestartConfirm(false);
+          }}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 50,
+            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: '340px',
+              borderRadius: '16px',
+              backgroundColor: '#FFFFFF',
+              color: '#0F172A',
+              border: '1.5px solid rgba(15, 23, 42, 0.14)',
+              boxShadow: '0 20px 44px rgba(0, 0, 0, 0.32)',
+              padding: '20px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '12px',
+              textAlign: 'center',
+            }}
+          >
+            <div
+              style={{
+                width: '40px',
+                height: '40px',
+                margin: '0 auto',
+                borderRadius: '9999px',
+                backgroundColor: '#FEF2F2',
+                color: '#DC2626',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <RestartIcon />
+            </div>
+            <h3
+              id="infodice-restart-title"
+              style={{
+                margin: 0,
+                fontSize: '16px',
+                fontWeight: 700,
+                color: '#0F172A',
+              }}
+            >
+              Delete customisation?
+            </h3>
+            <p
+              id="infodice-restart-desc"
+              style={{
+                margin: 0,
+                fontSize: '13px',
+                lineHeight: 1.45,
+                color: '#475569',
+              }}
+            >
+              This will delete your saved text and custom dice face images and
+              return to the game menu.
+            </p>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                marginTop: '4px',
+              }}
+            >
+              <button
+                type="button"
+                disabled={isRestarting}
+                onClick={() => setShowRestartConfirm(false)}
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  border: '1px solid rgba(15, 23, 42, 0.16)',
+                  backgroundColor: '#F8FAFC',
+                  color: '#334155',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  cursor: isRestarting ? 'not-allowed' : 'pointer',
+                }}
+              >
+                No
+              </button>
+              <button
+                type="button"
+                disabled={isRestarting}
+                onClick={() => void handleRestart()}
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  backgroundColor: isRestarting ? '#FCA5A5' : '#DC2626',
+                  color: '#FFFFFF',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  cursor: isRestarting ? 'wait' : 'pointer',
+                }}
+              >
+                {isRestarting ? 'Deleting...' : 'Yes'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

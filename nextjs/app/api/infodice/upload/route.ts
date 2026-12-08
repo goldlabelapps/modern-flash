@@ -8,7 +8,7 @@ import {
   updateInfoDice,
 } from '@/lib/infodice';
 
-const MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB cap for 512x512 face PNG
+const MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB cap for 512x512 face WebP
 
 const ALLOWED_MIME_EXT: Record<string, string> = {
   'image/png': 'png',
@@ -88,6 +88,16 @@ export async function POST(request: NextRequest) {
         },
       },
     });
+
+    // Remove any previous format variants for this face so only one file is stored per face
+    const otherExts = Object.values(ALLOWED_MIME_EXT).filter((e) => e !== ext);
+    await Promise.all(
+      otherExts.map((oldExt) =>
+        bucket
+          .file(`${INFODICE_COLLECTION}/${visitorId}/face-${faceNum}.${oldExt}`)
+          .delete({ ignoreNotFound: true }),
+      ),
+    );
 
     const iconUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(objectPath)}?alt=media&token=${downloadToken}`;
 

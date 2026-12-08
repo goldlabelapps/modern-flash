@@ -243,17 +243,26 @@ export const FaceAvatarEditor: FC<FaceAvatarEditorProps> = ({
     const canvas = canvasRef.current;
     if (!canvas || !imageReady || isUploading) return;
     drawPreview();
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob((b) => resolve(b), 'image/png'),
+    let mimeType = 'image/webp';
+    let ext = 'webp';
+    let blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), 'image/webp', 0.85),
     );
     if (!blob) {
-      setLoadError('Failed to render 512px PNG.');
+      mimeType = 'image/png';
+      ext = 'png';
+      blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((b) => resolve(b), 'image/png'),
+      );
+    }
+    if (!blob) {
+      setLoadError('Failed to render 512px image.');
       return;
     }
-    const pngFile = new File([blob], `face-${faceNumber}.png`, {
-      type: 'image/png',
+    const outputFile = new File([blob], `face-${faceNumber}.${ext}`, {
+      type: mimeType,
     });
-    await onConfirm(pngFile);
+    await onConfirm(outputFile);
   };
 
   return (

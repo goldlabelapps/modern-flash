@@ -1,5 +1,5 @@
 import { FieldValue } from 'firebase-admin/firestore';
-import { getAdminDb } from './firebase-admin';
+import { getAdminDb, getAdminStorage } from './firebase-admin';
 import {
   DEFAULT_INFODICE_CONFIG,
   INFODICE_COLLECTION,
@@ -96,12 +96,25 @@ export async function updateInfoDice(
 }
 
 /**
- * Deletes the InfoDice Firestore document for the given visitorId.
+ * Deletes the InfoDice Firestore document and any uploaded face images in
+ * Firebase Storage for the given visitorId.
  */
 export async function deleteInfoDice(visitorId: string): Promise<void> {
   const db = getAdminDb();
   if (!db) {
     throw new Error('Firebase Admin is not configured');
+  }
+
+  const storage = getAdminStorage();
+  if (storage) {
+    try {
+      await storage.bucket().deleteFiles({
+        prefix: `${INFODICE_COLLECTION}/${visitorId}/`,
+        force: true,
+      });
+    } catch (err) {
+      console.warn('[deleteInfoDice] Storage cleanup warning:', err);
+    }
   }
 
   await db.collection(INFODICE_COLLECTION).doc(visitorId).delete();

@@ -165,6 +165,7 @@ export function InteractiveStage({
           width="100%"
           height="100%"
           config={infoDice.config}
+          isLoading={infoDice.isLoading}
           onConfigSave={infoDice.saveConfig}
           onRestart={infoDice.deleteConfig}
           onFaceIconUpload={infoDice.uploadFaceIcon}
