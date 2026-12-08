@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState, type FC, type RefObject } from 'react';
 import { gsap } from 'gsap';
-import { prefersReducedMotion } from '../../themes/apple/sproing';
+import {
+  playSproingActivate,
+  playSproingHover,
+  playSproingPress,
+  playSproingRest,
+  prefersReducedMotion,
+} from '../../themes/apple/sproing';
 import type { WomblatorMode } from './types';
 
 export interface RetroTVProps {
@@ -8,6 +14,7 @@ export interface RetroTVProps {
   videoUrl: string;
   title: string;
   hasStarted: boolean;
+  isPlaying?: boolean;
   isFullscreen?: boolean;
   isMuted?: boolean;
   clipNumber?: number;
@@ -17,6 +24,7 @@ export interface RetroTVProps {
   onToggleFullscreen?: () => void;
   onPlayStateChange: (playing: boolean) => void;
   onEnded: () => void;
+  onPlaqueClick?: () => void;
 }
 
 /**
@@ -27,6 +35,7 @@ export const RetroTV: FC<RetroTVProps> = ({
   videoUrl,
   title,
   hasStarted,
+  isPlaying = false,
   isFullscreen = false,
   isMuted = false,
   clipNumber,
@@ -36,6 +45,7 @@ export const RetroTV: FC<RetroTVProps> = ({
   onToggleFullscreen,
   onPlayStateChange,
   onEnded,
+  onPlaqueClick,
 }) => {
   const [isCompact, setIsCompact] = useState<boolean>(() =>
     typeof window !== 'undefined'
@@ -48,7 +58,22 @@ export const RetroTV: FC<RetroTVProps> = ({
       : false,
   );
   const screenRef = useRef<HTMLButtonElement>(null);
+  const playToggleBtnRef = useRef<HTMLButtonElement>(null);
+  const clipNumberBtnRef = useRef<HTMLButtonElement>(null);
   const nativeFullscreenRef = useRef(false);
+
+  useEffect(() => {
+    const playBtn = playToggleBtnRef.current;
+    const btn = clipNumberBtnRef.current;
+    return () => {
+      if (playBtn) {
+        gsap.killTweensOf(playBtn);
+      }
+      if (btn) {
+        gsap.killTweensOf(btn);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -285,31 +310,6 @@ export const RetroTV: FC<RetroTVProps> = ({
           />
         )}
 
-        {/* Brass corner brackets with slotted screws */}
-        {[
-          { top: 6, left: 6 },
-          { top: 6, right: 6 },
-          { bottom: 6, left: 6 },
-          { bottom: 6, right: 6 },
-        ].map((pos, idx) => (
-          <div
-            key={idx}
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              ...pos,
-              width: 11,
-              height: 11,
-              borderRadius: '50%',
-              background: 'radial-gradient(circle at 35% 35%, #f3d27a 0%, #c08a32 65%, #7c5316 100%)',
-              border: '1.5px solid #2a1b10',
-              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45)',
-              zIndex: 2,
-              pointerEvents: 'none',
-            }}
-          />
-        ))}
-
         {/* Cream 1970s bakelite inner bezel + CRT screen (omitted light bezel on mobile) */}
         <div
           style={{
@@ -330,7 +330,61 @@ export const RetroTV: FC<RetroTVProps> = ({
             minWidth: 0,
           }}
         >
+          {/* Salvaged brass clip title plaque */}
+          {(() => {
+            const displayTitle =
+              clipNumber !== undefined ? `${clipNumber}. ${title}` : title;
+            return (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 8,
+                  width: '100%',
+                  minWidth: 0,
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={onPlaqueClick}
+                  title={displayTitle}
+                  aria-label={
+                    onPlaqueClick
+                      ? `Open playlist (${displayTitle})`
+                      : displayTitle
+                  }
+                  style={{
+                    display: 'block',
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    textAlign: 'center',
+                    padding: '5px clamp(10px, 2.5vw, 16px)',
+                    borderRadius: 4,
+                    background:
+                      'linear-gradient(180deg, #e5bf67 0%, #b8832c 100%)',
+                    border: '1.5px solid #2a1b10',
+                    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45)',
+                    fontFamily: 'Georgia, "Times New Roman", Times, serif',
+                    fontSize: 'clamp(11px, 2.5vw, 15px)',
+                    fontWeight: 700,
+                    letterSpacing: '0.08em',
+                    color: '#2a1b10',
+                    textTransform: 'uppercase',
+                    whiteSpace: 'nowrap',
+                    cursor: onPlaqueClick ? 'pointer' : 'default',
+                  }}
+                >
+                  {displayTitle}
+                </button>
+              </div>
+            );
+          })()}
+
           {/* CRT screen bezel & clickable viewport */}
+          <div style={{ position: 'relative', width: '100%' }}>
           <button
             ref={screenRef}
             type="button"
@@ -488,69 +542,151 @@ export const RetroTV: FC<RetroTVProps> = ({
             />
           )}
 
-          {/* Bottom-left circular clip number indicator */}
-          {!isFullscreen && clipNumber !== undefined && (
-            <span
-              aria-label={`Clip ${clipNumber}`}
-              style={{
-                position: 'absolute',
-                left: 'clamp(6px, 2vw, 12px)',
-                bottom: 'clamp(6px, 2vw, 12px)',
-                width: 'clamp(36px, 10vw, 64px)',
-                height: 'clamp(36px, 10vw, 64px)',
-                borderRadius: '50%',
-                background: 'rgba(15, 23, 42, 0.76)',
-                border: '2.5px solid rgba(255, 250, 235, 0.45)',
-                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.45)',
-                color: '#fffbeb',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-                fontSize: 'clamp(14px, 3.8vw, 24px)',
-                fontWeight: 800,
-                fontVariantNumeric: 'tabular-nums',
-                lineHeight: 1,
-                pointerEvents: 'none',
-                zIndex: 2,
-              }}
-            >
-              {clipNumber}
-            </span>
-          )}
-        </button>
+          </button>
 
-          {/* Salvaged brass burrow nameplate */}
-          <div
-            aria-hidden="true"
-            style={{
-              display: 'flex',
+          {/* Bottom-right play/pause & clip number overlay */}
+          {!isFullscreen && (() => {
+            const circleBtnStyle = {
+              width: 'clamp(36px, 10vw, 64px)',
+              height: 'clamp(36px, 10vw, 64px)',
+              borderRadius: '50%',
+              background: 'rgba(15, 23, 42, 0.76)',
+              border: '2.5px solid rgba(255, 250, 235, 0.45)',
+              boxShadow: '0 2px 6px rgba(0, 0, 0, 0.45)',
+              color: '#fffbeb',
+              display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 8,
-            }}
-          >
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '2px clamp(6px, 2vw, 10px)',
-                borderRadius: 4,
-                background: 'linear-gradient(180deg, #e5bf67 0%, #b8832c 100%)',
-                border: '1.5px solid #2a1b10',
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45)',
-                fontFamily: 'Georgia, "Times New Roman", Times, serif',
-                fontSize: 'clamp(7.5px, 2vw, 10px)',
-                fontWeight: 700,
-                letterSpacing: '0.12em',
-                color: '#2a1b10',
-                textTransform: 'uppercase',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              Wimbledon Common
-            </span>
+              padding: 0,
+              cursor: 'pointer',
+              pointerEvents: 'auto' as const,
+              userSelect: 'none' as const,
+              touchAction: 'manipulation' as const,
+            };
+
+            return (
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: 'clamp(6px, 2vw, 12px)',
+                  right: 'clamp(6px, 2vw, 12px)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'flex-end',
+                  gap: 'clamp(6px, 1.5vw, 10px)',
+                  pointerEvents: 'none',
+                  zIndex: 5,
+                }}
+              >
+                <button
+                  ref={playToggleBtnRef}
+                  type="button"
+                  onClick={(e) => {
+                    playSproingActivate(playToggleBtnRef.current, true);
+                    onTogglePlay();
+                    e.currentTarget.blur();
+                  }}
+                  onMouseEnter={() => {
+                    playSproingHover(playToggleBtnRef.current);
+                  }}
+                  onMouseLeave={() => {
+                    playSproingRest(playToggleBtnRef.current);
+                  }}
+                  onPointerDown={() => {
+                    playSproingPress(playToggleBtnRef.current);
+                  }}
+                  onFocus={() => {
+                    playSproingHover(playToggleBtnRef.current);
+                  }}
+                  onBlur={() => {
+                    playSproingRest(playToggleBtnRef.current);
+                  }}
+                  aria-label={isPlaying ? `Pause ${title}` : `Play ${title}`}
+                  style={circleBtnStyle}
+                >
+                  {isPlaying ? (
+                    <svg
+                      width="44%"
+                      height="44%"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <rect x="6" y="4" width="4" height="16" rx="1" />
+                      <rect x="14" y="4" width="4" height="16" rx="1" />
+                    </svg>
+                  ) : (
+                    <svg
+                      width="44%"
+                      height="44%"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <polygon points="6 4 20 12 6 20 6 4" />
+                    </svg>
+                  )}
+                </button>
+
+                {clipNumber !== undefined && (
+                  <button
+                    ref={clipNumberBtnRef}
+                type="button"
+                onClick={(e) => {
+                  playSproingActivate(clipNumberBtnRef.current, true);
+                  onPlaqueClick?.();
+                  e.currentTarget.blur();
+                }}
+                onMouseEnter={() => {
+                  playSproingHover(clipNumberBtnRef.current);
+                }}
+                onMouseLeave={() => {
+                  playSproingRest(clipNumberBtnRef.current);
+                }}
+                onPointerDown={() => {
+                  playSproingPress(clipNumberBtnRef.current);
+                }}
+                onFocus={() => {
+                  playSproingHover(clipNumberBtnRef.current);
+                }}
+                onBlur={() => {
+                  playSproingRest(clipNumberBtnRef.current);
+                }}
+                aria-label={
+                  onPlaqueClick
+                    ? `Open playlist (Clip ${clipNumber})`
+                    : `Clip ${clipNumber}`
+                }
+                style={{
+                  width: 'clamp(36px, 10vw, 64px)',
+                  height: 'clamp(36px, 10vw, 64px)',
+                  borderRadius: '50%',
+                  background: 'rgba(15, 23, 42, 0.76)',
+                  border: '2.5px solid rgba(255, 250, 235, 0.45)',
+                  boxShadow: '0 2px 6px rgba(0, 0, 0, 0.45)',
+                  color: '#fffbeb',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontFamily:
+                    'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+                  fontSize: 'clamp(14px, 3.8vw, 24px)',
+                  fontWeight: 800,
+                  fontVariantNumeric: 'tabular-nums',
+                  lineHeight: 1,
+                  padding: 0,
+                  cursor: onPlaqueClick ? 'pointer' : 'default',
+                  pointerEvents: 'auto',
+                  userSelect: 'none',
+                  touchAction: 'manipulation',
+                }}
+              >
+                {clipNumber}
+                  </button>
+                )}
+              </div>
+            );
+          })()}
           </div>
         </div>
 
