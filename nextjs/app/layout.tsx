@@ -75,7 +75,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#000000',
+  themeColor: '#3858E9',
   width: 'device-width',
   initialScale: 1,
 };
@@ -102,7 +102,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             padding: 0;
             overflow: hidden;
             overscroll-behavior: none;
-            background-color: #000000;
+            background-color: #3858E9;
             color: #ffffff;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             line-height: 1.5;

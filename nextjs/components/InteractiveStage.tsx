@@ -177,7 +177,7 @@ export function InteractiveStage({
         position: 'relative',
         width: '100vw',
         height: '100dvh',
-        backgroundColor: '#000000',
+        backgroundColor: '#3858E9',
         overflow: 'hidden',
         display: 'flex',
         alignItems: 'center',

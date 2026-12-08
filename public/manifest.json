@@ -1,12 +1,12 @@
 {
-  "name": "Modern Flash for Next.js",
-  "short_name": "Modern Flash",
+  "name": "Modern Flash",
+  "short_name": "Flash",
   "description": "SVG vector animation engine and ActionScript runtime for Next.js and React.",
   "start_url": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "orientation": "any",
+  "background_color": "#3858E9",
+  "theme_color": "#3858E9",
   "scope": "/",
   "icons": [
     {

@@ -7,7 +7,7 @@ export default function NotFound() {
       style={{
         width: '100vw',
         height: '100dvh',
-        backgroundColor: '#000000',
+        backgroundColor: '#3858E9',
         color: '#ffffff',
         display: 'flex',
         flexDirection: 'column',

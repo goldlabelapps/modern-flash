@@ -139,29 +139,32 @@ export const Button = forwardRef<HTMLButtonElement, ThemedButtonProps>(function 
 
   const currentSize = sizeStyles[size] ?? sizeStyles.fat;
 
-  // Primary: #FCFF20, Secondary (rollover / selected): #FFFFFF, Text: #000000 (Black)
+  // Primary: #3858E9, Secondary (rollover / selected): #FFFFFF
   const isHighlighted = selected || isHovered || isActive;
 
-  let background = '#FCFF20';
-  const color = '#000000';
-  let border = '1px solid rgba(0, 0, 0, 0.12)';
+  let background = '#3858E9';
+  let color = '#FFFFFF';
+  let border = '1px solid rgba(255, 255, 255, 0.16)';
   let boxShadow =
-    '0 3px 12px rgba(252, 255, 32, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.5)';
+    '0 3px 12px rgba(56, 88, 233, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.25)';
 
   if (variant === 'primary') {
     if (disabled) {
-      background = 'rgba(252, 255, 32, 0.3)';
-      border = '1px solid rgba(0, 0, 0, 0.08)';
+      background = 'rgba(56, 88, 233, 0.3)';
+      color = 'rgba(255, 255, 255, 0.5)';
+      border = '1px solid rgba(255, 255, 255, 0.08)';
       boxShadow = 'none';
     } else if (isHighlighted) {
       // Secondary colour for rollovers, selected items, and active states
       background = '#FFFFFF';
+      color = '#000000';
       boxShadow =
         '0 4px 18px rgba(255, 255, 255, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.8)';
     } else {
-      background = 'linear-gradient(180deg, #fdfd5e 0%, #FCFF20 100%)';
+      background = 'linear-gradient(180deg, #4f6cf0 0%, #3858E9 100%)';
     }
   } else if (variant === 'secondary') {
+    color = '#000000';
     background = isHighlighted ? '#f5f5f7' : '#FFFFFF';
     border = '1px solid rgba(0, 0, 0, 0.12)';
     boxShadow = isHighlighted
