@@ -31,7 +31,7 @@ export const manifest: FlashMovieManifest = {
   },
   defaultProps: {
     ctaLabel: 'Repository',
-    href: 'https://github.com/goldlabelapps/government-standard',
+    href: 'https://github.com/modern-techstack/government-standard',
     target: '_blank',
     autoPlay: true,
     loop: true,

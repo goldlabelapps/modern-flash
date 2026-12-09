@@ -170,7 +170,7 @@ Run the studio locally using Node 20+ and pnpm:
 
 ```bash
 # Clone the repository
-git clone https://github.com/goldlabelapps/modern-flash.git
+git clone https://github.com/modern-techstack/modern-flash.git
 cd modern-flash
 
 # Install dependencies
@@ -205,7 +205,7 @@ Modern Flash operates directly as a native WordPress plugin. Clone or symlink th
 
 ```bash
 cd wp-content/plugins
-git clone https://github.com/goldlabelapps/modern-flash.git
+git clone https://github.com/modern-techstack/modern-flash.git
 cd modern-flash
 pnpm run build:bundle
 ```
