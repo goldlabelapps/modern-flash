@@ -6,6 +6,7 @@ import {
   Flash,
   GPXRoute,
   HomeBtn,
+  InfoDice,
   PokerDice,
   SoundFX,
   SoundOffIcon,
@@ -17,6 +18,7 @@ import {
   useSound,
   type MovieName,
 } from 'modern-flash';
+import { useInfoDice } from '@/lib/useInfoDice';
 
 export interface InteractiveStageProps {
   movie?: MovieName;
@@ -48,6 +50,9 @@ export function InteractiveStage({
     slug === 'gpx-route' || movie === 'gpx-route' || movie === 'GPXRoute';
   const isThreeDDice =
     slug === 'three-d-dice' || movie === 'three-d-dice' || movie === 'ThreeDDice';
+  const isInfoDice =
+    slug === 'info-dice' || movie === 'info-dice' || movie === 'InfoDice';
+  const infoDice = useInfoDice(isInfoDice);
   const isSoundFx =
     slug === 'sound-fx' ||
     slug === 'soundfx' ||
@@ -55,7 +60,7 @@ export function InteractiveStage({
     movie === 'soundfx' ||
     movie === 'SoundFX';
   const isBottomBar =
-    isTimemachine || isPokerDice || isWomblator || isGpxRoute || isThreeDDice || isSoundFx;
+    isTimemachine || isPokerDice || isWomblator || isGpxRoute || isThreeDDice || isInfoDice || isSoundFx;
   const hasSoundToggle = isTimemachine || isPokerDice || isWomblator || isGpxRoute;
   const controlTone: 'light' | 'dark' = isTimemachine ? 'dark' : 'light';
 
@@ -154,6 +159,22 @@ export function InteractiveStage({
       return <SoundFX onBack={handleReturnToMenu} />;
     }
 
+    if (isInfoDice) {
+      return (
+        <InfoDice
+          width="100%"
+          height="100%"
+          config={infoDice.config}
+          isLoading={infoDice.isLoading}
+          onConfigSave={infoDice.saveConfig}
+          onRestart={infoDice.deleteConfig}
+          onFaceIconUpload={infoDice.uploadFaceIcon}
+          fingerprint={infoDice.visitorId ?? (infoDice.isLoading ? 'resolving...' : 'unavailable')}
+          onComplete={handleReturnToMenu}
+        />
+      );
+    }
+
     return (
       <Flash
         movie={movie}
@@ -177,7 +198,7 @@ export function InteractiveStage({
         position: 'relative',
         width: '100vw',
         height: '100dvh',
-        backgroundColor: '#000000',
+        backgroundColor: '#3858E9',
         overflow: 'hidden',
         display: 'flex',
         alignItems: 'center',

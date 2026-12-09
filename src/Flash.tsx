@@ -22,6 +22,7 @@ import { Typewriter } from './MovieClips/Typewriter';
 import { Womblator } from './MovieClips/Womblator';
 import { GPXRoute } from './MovieClips/GPXRoute';
 import { ThreeDDice } from './MovieClips/ThreeDDice';
+import { InfoDice } from './MovieClips/InfoDice';
 import { getActionScript, corkScrew } from './ActionScript';
 import type { FlashHandle, FlashProps, PromptSceneElement } from './types';
 
@@ -399,6 +400,18 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
       case 'ThreeDDice':
         return (
           <ThreeDDice
+            loop={loop}
+            autoPlay={autoPlay}
+            speed={speed}
+            mode={mode}
+            theme={theme as any}
+            onComplete={onComplete}
+          />
+        );
+      case 'info-dice':
+      case 'InfoDice':
+        return (
+          <InfoDice
             loop={loop}
             autoPlay={autoPlay}
             speed={speed}

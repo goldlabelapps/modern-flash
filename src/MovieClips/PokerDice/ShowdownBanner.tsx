@@ -92,7 +92,7 @@ export function ShowdownBanner({
         justifyContent: 'center',
         padding: '20px 28px',
         borderRadius: appleTheme.radii.lg,
-        background: 'rgba(14, 14, 18, 0.92)',
+        background: '#213fd4',
         border: `2px solid ${borderColor}`,
         boxShadow: `0 0 32px ${bgColor}, 0 20px 40px rgba(0, 0, 0, 0.85)`,
         backdropFilter: 'blur(24px)',

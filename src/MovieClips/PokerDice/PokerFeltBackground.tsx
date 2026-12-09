@@ -1,9 +1,11 @@
+import { WORDPRESS_PRESET_COLORS } from '../../themes/wordpress';
+
 /**
- * Classic Casino Baize Poker Table Felt Background
+ * Blueberry Baize Poker Table Felt Background
  *
- * Implements a rich, tightly-fitted casino baize with:
- * - Deep radial spotlight illumination (rich emerald center fading to dark forest edge)
- * - Padded leather/mahogany rail rim with layered inset drop shadows
+ * Implements a rich, tightly-fitted baize using the Modern WordPress Blueberry palette:
+ * - Radial spotlight illumination (Primary Blueberry fading to Deep & Dark Blueberry)
+ * - Inset rail rim with layered Dark Blueberry shadows
  * - Micro-turbulent baize wool weave texture via SVG filter
  * - Zero markings as requested
  */
@@ -22,9 +24,9 @@ export function PokerFeltBackground() {
         pointerEvents: 'none',
         zIndex: 0,
         overflow: 'hidden',
-        background: 'radial-gradient(ellipse 95% 90% at 50% 50%, #156239 0%, #0d4426 42%, #072a17 80%, #03140a 100%)',
+        background: `radial-gradient(ellipse 95% 90% at 50% 50%, ${WORDPRESS_PRESET_COLORS.blueberry1} 0%, ${WORDPRESS_PRESET_COLORS.deepBlueberry} 48%, ${WORDPRESS_PRESET_COLORS.darkBlueberry} 100%)`,
         boxShadow:
-          'inset 0 0 120px rgba(0, 0, 0, 0.85), inset 0 0 40px rgba(0, 0, 0, 0.95), inset 0 0 0 4px #1c130c, inset 0 0 0 6px rgba(0, 0, 0, 0.6)',
+          'inset 0 0 120px rgba(8, 40, 187, 0.72), inset 0 0 40px rgba(8, 40, 187, 0.85), inset 0 0 0 4px rgba(8, 40, 187, 0.9), inset 0 0 0 6px rgba(199, 209, 255, 0.16)',
       }}
     >
       {/* Subtle Wool / Baize Weave SVG Texture */}
@@ -47,13 +49,13 @@ export function PokerFeltBackground() {
           />
           <feColorMatrix
             type="matrix"
-            values="0 0 0 0 0.1   0 0 0 0 0.5   0 0 0 0 0.2   0 0 0 0.6 0"
+            values="0 0 0 0 0.22   0 0 0 0 0.35   0 0 0 0 0.91   0 0 0 0.6 0"
           />
         </filter>
         <rect width="100%" height="100%" filter="url(#pokerBaizeNoise)" />
       </svg>
 
-      {/* Overhead Casino Chandelier Spotlight Glow */}
+      {/* Overhead Chandelier Spotlight Glow */}
       <div
         style={{
           position: 'absolute',
@@ -62,7 +64,8 @@ export function PokerFeltBackground() {
           transform: 'translate(-50%, -50%)',
           width: '80%',
           height: '65%',
-          background: 'radial-gradient(ellipse at center, rgba(34, 197, 94, 0.15) 0%, rgba(21, 98, 57, 0.05) 55%, transparent 75%)',
+          background:
+            'radial-gradient(ellipse at center, rgba(199, 209, 255, 0.22) 0%, rgba(56, 88, 233, 0.12) 55%, transparent 75%)',
           filter: 'blur(32px)',
         }}
       />

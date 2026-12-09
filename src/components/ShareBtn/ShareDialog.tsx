@@ -376,7 +376,7 @@ export function ShareDialog({
           width: 100%;
           max-width: 720px;
           max-height: min(88dvh, 720px);
-          background: #0f172a;
+          background: #213fd4;
           color: #f8fafc;
           border: 1px solid rgba(148, 163, 184, 0.25);
           border-radius: 20px;

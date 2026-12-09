@@ -22,6 +22,7 @@ export default defineConfig({
         'react/jsx-dev-runtime',
         'gsap',
         'react-share',
+        '@fingerprintjs/fingerprintjs',
         /^react($|\/)/,
         /^react-dom($|\/)/,
       ],

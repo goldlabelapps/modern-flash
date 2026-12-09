@@ -14,7 +14,7 @@ const THUMBNAIL_MODULES = import.meta.glob<string>('./assets/jpg/thumbs/**/*.jpg
   import: 'default',
 });
 
-function resolveThumbnailUrl(thumbnailPath: string): string {
+export function resolveThumbnailUrl(thumbnailPath: string): string {
   const normalized = thumbnailPath.startsWith('./')
     ? thumbnailPath
     : `./${thumbnailPath}`;

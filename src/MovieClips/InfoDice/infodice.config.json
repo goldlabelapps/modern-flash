@@ -1,0 +1,53 @@
+{
+  "appName": "InfoDice",
+  "faces": [
+    {
+      "id": "face-1",
+      "face": 1,
+      "chipLabel": "ChipLabel1",
+      "title": "Title1",
+      "subtitle": "Subtitle1: Short summary for face 1.",
+      "body": "Body1: Replace this copy with the main details for face 1."
+    },
+    {
+      "id": "face-2",
+      "face": 2,
+      "chipLabel": "ChipLabel2",
+      "title": "Title2",
+      "subtitle": "Subtitle2: Short summary for face 2.",
+      "body": "Body2: Replace this copy with the main details for face 2."
+    },
+    {
+      "id": "face-3",
+      "face": 3,
+      "chipLabel": "ChipLabel3",
+      "title": "Title3",
+      "subtitle": "Subtitle3: Short summary for face 3.",
+      "body": "Body3: Replace this copy with the main details for face 3."
+    },
+    {
+      "id": "face-4",
+      "face": 4,
+      "chipLabel": "ChipLabel4",
+      "title": "Title4",
+      "subtitle": "Subtitle4: Short summary for face 4.",
+      "body": "Body4: Replace this copy with the main details for face 4."
+    },
+    {
+      "id": "face-5",
+      "face": 5,
+      "chipLabel": "ChipLabel5",
+      "title": "Title5",
+      "subtitle": "Subtitle5: Short summary for face 5.",
+      "body": "Body5: Replace this copy with the main details for face 5."
+    },
+    {
+      "id": "face-6",
+      "face": 6,
+      "chipLabel": "ChipLabel6",
+      "title": "Title6",
+      "subtitle": "Subtitle6: Short summary for face 6.",
+      "body": "Body6: Replace this copy with the main details for face 6."
+    }
+  ]
+}

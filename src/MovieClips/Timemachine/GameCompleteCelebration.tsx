@@ -437,7 +437,7 @@ export function GameCompleteCelebration({
           position: 'relative',
           zIndex: 2,
           width: 'min(440px, 100%)',
-          backgroundColor: 'rgba(2, 6, 23, 0.94)',
+          backgroundColor: '#213fd4',
           border: '3px solid #FCFF20',
           borderRadius: '14px',
           padding: '24px 22px',

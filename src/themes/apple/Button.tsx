@@ -139,43 +139,42 @@ export const Button = forwardRef<HTMLButtonElement, ThemedButtonProps>(function 
 
   const currentSize = sizeStyles[size] ?? sizeStyles.fat;
 
-  // Primary: #FCFF20, Secondary (rollover / selected): #FFFFFF, Text: #000000 (Black)
+  // Primary and secondary palette tokens from appleTheme
+  const { palette, shadows } = appleTheme;
   const isHighlighted = selected || isHovered || isActive;
 
-  let background = '#FCFF20';
-  const color = '#000000';
-  let border = '1px solid rgba(0, 0, 0, 0.12)';
-  let boxShadow =
-    '0 3px 12px rgba(252, 255, 32, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.5)';
+  let background: string = palette.primary;
+  let color: string = palette.secondary;
+  let border = '1px solid rgba(255, 255, 255, 0.16)';
+  let boxShadow = `0 3px 12px ${palette.primaryGlow}, ${shadows.insetBevel}`;
 
   if (variant === 'primary') {
     if (disabled) {
-      background = 'rgba(252, 255, 32, 0.3)';
-      border = '1px solid rgba(0, 0, 0, 0.08)';
+      background = 'rgba(56, 88, 233, 0.3)';
+      color = 'rgba(255, 255, 255, 0.5)';
+      border = '1px solid rgba(255, 255, 255, 0.08)';
       boxShadow = 'none';
     } else if (isHighlighted) {
       // Secondary colour for rollovers, selected items, and active states
-      background = '#FFFFFF';
-      boxShadow =
-        '0 4px 18px rgba(255, 255, 255, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.8)';
+      background = palette.secondary;
+      color = palette.textPrimary;
+      boxShadow = `${shadows.glow}, ${shadows.insetBevel}`;
     } else {
-      background = 'linear-gradient(180deg, #fdfd5e 0%, #FCFF20 100%)';
+      background = `linear-gradient(180deg, ${palette.primaryHover} 0%, ${palette.primary} 100%)`;
     }
   } else if (variant === 'secondary') {
-    background = isHighlighted ? '#f5f5f7' : '#FFFFFF';
-    border = '1px solid rgba(0, 0, 0, 0.12)';
-    boxShadow = isHighlighted
-      ? '0 4px 16px rgba(255, 255, 255, 0.5)'
-      : '0 2px 8px rgba(0, 0, 0, 0.1)';
+    color = palette.textPrimary;
+    background = isHighlighted ? palette.secondaryHover : palette.secondary;
+    border = `1px solid ${palette.borderLight}`;
+    boxShadow = isHighlighted ? shadows.glow : shadows.subtle;
   } else if (variant === 'frosted') {
-    background = isHighlighted
-      ? 'rgba(255, 255, 255, 0.45)'
-      : 'rgba(252, 255, 32, 0.25)';
-    border = '1px solid rgba(0, 0, 0, 0.15)';
-    boxShadow = '0 4px 20px rgba(0, 0, 0, 0.2)';
+    background = isHighlighted ? 'rgba(255, 255, 255, 0.24)' : palette.surfaceFrosted;
+    border = `1px solid ${palette.border}`;
+    boxShadow = shadows.elevated;
   } else if (variant === 'outline') {
-    background = isHighlighted ? '#FFFFFF' : 'transparent';
-    border = '2px solid #FCFF20';
+    background = isHighlighted ? palette.secondary : 'transparent';
+    color = isHighlighted ? palette.textPrimary : palette.secondary;
+    border = `2px solid ${palette.primary}`;
     boxShadow = 'none';
   }
 
@@ -197,7 +196,7 @@ export const Button = forwardRef<HTMLButtonElement, ThemedButtonProps>(function 
     fontWeight: currentSize.fontWeight,
     letterSpacing: currentSize.letterSpacing,
     lineHeight: 1.2,
-    color: disabled ? 'rgba(0, 0, 0, 0.35)' : color,
+    color: disabled && variant !== 'primary' ? 'rgba(0, 0, 0, 0.35)' : color,
     background,
     border,
     boxShadow,

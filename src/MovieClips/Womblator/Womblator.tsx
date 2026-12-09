@@ -2,14 +2,13 @@
 import { useEffect, useRef, useState, type FC } from 'react';
 import { gsap } from 'gsap';
 import { prefersReducedMotion } from '../../themes/apple/sproing';
-import { AppleButton } from '../../themes';
+import { AppleButton, VintageButton } from '../../themes';
 import { ShareBtn } from '../../components/ShareBtn';
 import { useSound } from '../../Sound';
 import clipsData from './assets/json/clips.json';
 import { ClipListCard } from './ClipListCard';
 import { IconButton } from './IconButton';
 import { RetroTV } from './RetroTV';
-import { WomblatorLogo } from './WomblatorLogo';
 import type {
   WomblatorClip,
   WomblatorMode,
@@ -115,6 +114,7 @@ export const Womblator: FC<WomblatorProps> = ({
   const [activeWomble, setActiveWomble] = useState<string | null>(null);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [pickerWomble, setPickerWomble] = useState<string | null>(null);
+  const [isPlaylistOpen, setIsPlaylistOpen] = useState(false);
   const [shareFeedback, setShareFeedback] = useState(false);
   const [isWide, setIsWide] = useState<boolean>(() =>
     typeof window !== 'undefined'
@@ -129,6 +129,7 @@ export const Womblator: FC<WomblatorProps> = ({
   const stageRef = useRef<HTMLDivElement>(null);
   const tvRef = useRef<HTMLDivElement>(null);
   const clipListRef = useRef<HTMLDivElement>(null);
+  const selectedPlaylistItemRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const shouldAutoPlayRef = useRef<boolean>(autoPlay);
@@ -292,16 +293,25 @@ export const Womblator: FC<WomblatorProps> = ({
   }, [clip.id]);
 
   useEffect(() => {
-    if (!isPickerOpen || typeof window === 'undefined') return;
+    if ((!isPickerOpen && !isPlaylistOpen) || typeof window === 'undefined') return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsPickerOpen(false);
         setPickerWomble(null);
+        setIsPlaylistOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isPickerOpen]);
+  }, [isPickerOpen, isPlaylistOpen]);
+
+  useEffect(() => {
+    if (!isPlaylistOpen) return;
+    selectedPlaylistItemRef.current?.scrollIntoView({
+      block: 'center',
+      behavior: 'auto',
+    });
+  }, [isPlaylistOpen]);
 
   const playFromStart = () => {
     const video = videoRef.current;
@@ -338,6 +348,7 @@ export const Womblator: FC<WomblatorProps> = ({
       video.pause();
     }
     setIsPlaying(false);
+    setIsPlaylistOpen(false);
     setPickerWomble(null);
     setIsPickerOpen(true);
   };
@@ -345,6 +356,27 @@ export const Womblator: FC<WomblatorProps> = ({
   const handleClosePicker = () => {
     setIsPickerOpen(false);
     setPickerWomble(null);
+  };
+
+  const handleOpenPlaylist = () => {
+    shouldAutoPlayRef.current = false;
+    const video = videoRef.current;
+    if (video && !video.paused) {
+      video.pause();
+    }
+    setIsPlaying(false);
+    setIsPickerOpen(false);
+    setPickerWomble(null);
+    setIsPlaylistOpen(true);
+  };
+
+  const handleClosePlaylist = () => {
+    setIsPlaylistOpen(false);
+  };
+
+  const handleSelectPlaylistClip = (selectedClip: WomblatorClip) => {
+    setIsPlaylistOpen(false);
+    startClip(selectedClip);
   };
 
   const handlePlayWombleList = (womble: string, initialClip?: WomblatorClip) => {
@@ -360,27 +392,9 @@ export const Womblator: FC<WomblatorProps> = ({
     if (ALL_CLIPS.length === 0) return;
     setActiveWomble(null);
     setIsPickerOpen(false);
+    setIsPlaylistOpen(false);
     setPickerWomble(null);
     startClip(ALL_CLIPS[0]);
-  };
-
-  const handleStepClip = (direction: -1 | 1) => {
-    if (playbackClips.length === 0) return;
-    shouldAutoPlayRef.current = true;
-    const nextIndex =
-      (activeIndex + direction + playbackClips.length) % playbackClips.length;
-    setClip(playbackClips[nextIndex]);
-  };
-
-  const handleRestartClips = () => {
-    if (playbackClips.length === 0) return;
-    shouldAutoPlayRef.current = true;
-    const firstClip = playbackClips[0];
-    if (clip.id === firstClip.id) {
-      playFromStart();
-      return;
-    }
-    setClip(firstClip);
   };
 
   const handleSelectListClip = (nextClip: WomblatorClip) => {
@@ -532,27 +546,12 @@ export const Womblator: FC<WomblatorProps> = ({
         }}
       >
 
-      <header
-        data-testid="womblator-logo-header"
-        style={{
-          position: 'relative',
-          zIndex: 1,
-          marginTop: isCompact ? 'clamp(8px, 2vh, 18px)' : 'clamp(16px, 3.5vh, 36px)',
-          display: 'flex',
-          justifyContent: 'center',
-          width: isWide ? 'min(1220px, 94vw)' : 'min(1000px, 92vw)',
-        }}
-      >
-        <WomblatorLogo mode={currentMode} width="min(340px, 82vw)" />
-      </header>
-
       <div
         style={{
           position: 'relative',
           zIndex: 1,
-          marginTop: isCompact
-            ? 'calc(clamp(10px, 2.5vh, 24px) - 25px)'
-            : 'calc(clamp(24px, 5vh, 56px) - 25px)',
+          marginTop: 'auto',
+          marginBottom: 'auto',
           display: 'flex',
           flexDirection: isWide && SHOW_CLIP_LIST ? 'row-reverse' : 'column',
           alignItems: isWide && SHOW_CLIP_LIST ? 'flex-start' : 'center',
@@ -574,6 +573,7 @@ export const Womblator: FC<WomblatorProps> = ({
             videoUrl={videoUrl}
             title={clip.title}
             hasStarted={true}
+            isPlaying={isPlaying}
             isFullscreen={isFullscreen}
             isMuted={isMuted}
             clipNumber={activeIndex + 1}
@@ -582,6 +582,7 @@ export const Womblator: FC<WomblatorProps> = ({
             onToggleFullscreen={handleToggleFullscreen}
             onPlayStateChange={setIsPlaying}
             onEnded={handleVideoEnded}
+            onPlaqueClick={handleOpenPlaylist}
           />
 
           {SHOW_SEND_TO_FRIEND && (
@@ -611,6 +612,7 @@ export const Womblator: FC<WomblatorProps> = ({
           )}
         </div>
 
+        {SHOW_CLIP_LIST && orderedClips.length > 0 && (
         <div
           style={{
             display: 'flex',
@@ -623,122 +625,6 @@ export const Womblator: FC<WomblatorProps> = ({
             flexShrink: isWide && SHOW_CLIP_LIST ? 0 : undefined,
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexWrap: 'wrap',
-              gap: 14,
-              width: '100%',
-            }}
-          >
-            <IconButton
-              label="Previous clip"
-              mode={currentMode}
-              size={60}
-              onClick={() => handleStepClip(-1)}
-              icon={
-                <svg
-                  width="26"
-                  height="26"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <polyline points="15 18 9 12 15 6" />
-                </svg>
-              }
-            />
-            <IconButton
-              label={isPlaying ? `Pause ${clip.title}` : `Play ${clip.title}`}
-              mode={currentMode}
-              size={60}
-              onClick={handleToggleVideo}
-              icon={
-                isPlaying ? (
-                  <svg
-                    width="26"
-                    height="26"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <rect x="6" y="4" width="4" height="16" rx="1" />
-                    <rect x="14" y="4" width="4" height="16" rx="1" />
-                  </svg>
-                ) : (
-                  <svg
-                    width="26"
-                    height="26"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <polygon points="6 4 20 12 6 20 6 4" />
-                  </svg>
-                )
-              }
-            />
-            <IconButton
-              label="Restart from clip 1"
-              mode={currentMode}
-              size={60}
-              onClick={handleRestartClips}
-              icon={
-                <svg
-                  width="26"
-                  height="26"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                  <polyline points="3 3 3 8 8 8" />
-                </svg>
-              }
-            />
-            <IconButton
-              label="Next clip"
-              mode={currentMode}
-              size={60}
-              onClick={() => handleStepClip(1)}
-              icon={
-                <svg
-                  width="26"
-                  height="26"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <polyline points="9 18 15 12 9 6" />
-                </svg>
-              }
-            />
-            <IconButton
-              label={
-                activeWomble ? `Pick a Womble (${activeWomble})` : 'Pick a Womble'
-              }
-              text={activeWomble ?? 'Pick a Womble'}
-              mode={currentMode}
-              size={60}
-              onClick={handleOpenPicker}
-            />
-          </div>
-
-          {SHOW_CLIP_LIST && orderedClips.length > 0 && (
             <div
               ref={clipListRef}
               style={{
@@ -758,14 +644,15 @@ export const Womblator: FC<WomblatorProps> = ({
                 <ClipListCard
                   key={item.id}
                   clip={item}
+                  clipNumber={playbackClips.findIndex((c) => c.id === item.id) + 1}
                   mode={currentMode}
                   selected={item.id === clip.id}
                   onSelect={handleSelectListClip}
                 />
               ))}
             </div>
-          )}
         </div>
+        )}
       </div>
       </div>
 
@@ -793,8 +680,8 @@ export const Womblator: FC<WomblatorProps> = ({
             style={{
               width: 'min(520px, 100%)',
               maxHeight: '82%',
-              background: isDark ? '#0f172a' : '#ffffff',
-              color: fg,
+              background: '#213fd4',
+              color: '#f8fafc',
               border: isDark
                 ? '1px solid rgba(148, 163, 184, 0.25)'
                 : '1px solid rgba(15, 23, 42, 0.12)',
@@ -862,7 +749,7 @@ export const Womblator: FC<WomblatorProps> = ({
                 }}
               >
                 {ALL_WOMBLES.map((womble) => (
-                  <AppleButton
+                  <VintageButton
                     key={womble}
                     variant={activeWomble === womble ? 'primary' : 'secondary'}
                     size="md"
@@ -872,7 +759,7 @@ export const Womblator: FC<WomblatorProps> = ({
                   />
                 ))}
                 {activeWomble !== null && (
-                  <AppleButton
+                  <VintageButton
                     variant="secondary"
                     size="md"
                     label="All clips"
@@ -891,16 +778,16 @@ export const Womblator: FC<WomblatorProps> = ({
                     flexWrap: 'wrap',
                   }}
                 >
-                  <AppleButton
+                  <VintageButton
                     variant="secondary"
                     size="sm"
-                    label="Back"
-                    onClick={() => setPickerWomble(null)}
+                    label="Clear"
+                    onClick={handlePlayAllClips}
                   />
-                  <AppleButton
+                  <VintageButton
                     variant="primary"
                     size="sm"
-                    label="Play list"
+                    label="Play All"
                     onClick={() => handlePlayWombleList(pickerWomble)}
                   />
                 </div>
@@ -914,10 +801,11 @@ export const Womblator: FC<WomblatorProps> = ({
                     padding: '2px 4px 4px 2px',
                   }}
                 >
-                  {pickerClips.map((item) => (
+                  {pickerClips.map((item, index) => (
                     <ClipListCard
                       key={item.id}
                       clip={item}
+                      clipNumber={index + 1}
                       mode={currentMode}
                       selected={item.id === clip.id && activeWomble === pickerWomble}
                       onSelect={(selectedClip) =>
@@ -928,6 +816,147 @@ export const Womblator: FC<WomblatorProps> = ({
                 </div>
               </>
             )}
+          </div>
+        </div>
+      )}
+      {isPlaylistOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeWomble ? `${activeWomble} playlist` : 'Playlist'}
+          onClick={handleClosePlaylist}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 40,
+            background: 'rgba(5, 8, 20, 0.72)',
+            backdropFilter: 'blur(6px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+            boxSizing: 'border-box',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: 'min(520px, 100%)',
+              maxHeight: '82%',
+              background: '#213fd4',
+              color: '#f8fafc',
+              border: isDark
+                ? '1px solid rgba(148, 163, 184, 0.25)'
+                : '1px solid rgba(15, 23, 42, 0.12)',
+              borderRadius: 20,
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.35)',
+              padding: 20,
+              boxSizing: 'border-box',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+              }}
+            >
+              <h2
+                style={{
+                  margin: 0,
+                  fontSize: 18,
+                  fontWeight: 700,
+                  lineHeight: 1.25,
+                }}
+              >
+                {activeWomble
+                  ? `${activeWomble} (${playbackClips.length})`
+                  : `All Clips (${playbackClips.length})`}
+              </h2>
+              <IconButton
+                label="Close"
+                mode={currentMode}
+                size={44}
+                onClick={handleClosePlaylist}
+                icon={
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                }
+              />
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+                width: '100%',
+              }}
+            >
+              <VintageButton
+                variant="secondary"
+                size="md"
+                label={
+                  activeWomble
+                    ? `Pick a Womble (${activeWomble})`
+                    : 'Pick a Womble'
+                }
+                onClick={handleOpenPicker}
+                style={{ flex: 1 }}
+              />
+              {activeWomble !== null && (
+                <VintageButton
+                  variant="outline"
+                  size="md"
+                  label="Clear"
+                  onClick={handlePlayAllClips}
+                />
+              )}
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+                overflowY: 'auto',
+                padding: '2px 4px 4px 2px',
+              }}
+            >
+              {playbackClips.map((item, index) => {
+                const isCurrent = item.id === clip.id;
+                return (
+                  <div
+                    key={item.id}
+                    ref={isCurrent ? selectedPlaylistItemRef : undefined}
+                  >
+                    <ClipListCard
+                      clip={item}
+                      clipNumber={index + 1}
+                      mode={currentMode}
+                      selected={isCurrent}
+                      onSelect={handleSelectPlaylistClip}
+                    />
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

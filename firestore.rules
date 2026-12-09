@@ -1,0 +1,37 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: infodice
+// Document ID: {visitorId} (8-64 chars, [a-zA-Z0-9_-])
+// Fields:
+//   - appName: string (required, max 64 chars)
+//   - backgroundColor: string (optional, max 32 chars)
+//   - faces: list of 6 maps (required; id, face 1-6, optional icon URL,
+//            chipLabel, title, subtitle, body)
+//   - createdAt: timestamp (server-managed)
+//   - updatedAt: timestamp (server-managed)
+//
+// Collection: flash_scenes (server-only via firebase-admin; denied to clients)
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // InfoDice configuration documents:
+    // Anyone with a visitorId can read or subscribe to their InfoDice config.
+    // All writes (create, update, delete) are denied to client SDKs and
+    // performed exclusively by Next.js /api/infodice route handlers using
+    // firebase-admin (which bypasses client security rules).
+    match /infodice/{visitorId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Default-deny all other collections and subcollections.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

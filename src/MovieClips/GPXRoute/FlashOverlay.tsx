@@ -373,7 +373,7 @@ export function FlashOverlay({
             <div
               style={{
                 borderRadius: '16px',
-                backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                backgroundColor: '#213fd4',
                 border: '1px solid rgba(16, 185, 129, 0.4)',
                 padding: '12px 16px',
                 boxShadow: '0 20px 40px rgba(0, 0, 0, 0.5)',

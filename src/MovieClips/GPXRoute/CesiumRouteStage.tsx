@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { WORDPRESS_PRESET_COLORS } from '../../themes/wordpress';
 import type * as CesiumType from 'cesium';
 import type { CameraProfile, FlyHandlers, GpxPoint } from './types';
 
@@ -1508,8 +1509,8 @@ export const CesiumRouteStage: React.FC<CesiumRouteStageProps> = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#020617',
-          color: '#94a3b8',
+          backgroundColor: WORDPRESS_PRESET_COLORS.blueberry1,
+          color: WORDPRESS_PRESET_COLORS.white,
           fontSize: '12px',
           fontFamily: 'system-ui, -apple-system, sans-serif',
         }}

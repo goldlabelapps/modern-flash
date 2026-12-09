@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ShareBtn } from '../../components/ShareBtn';
+import { WORDPRESS_PRESET_COLORS } from '../../themes/wordpress';
 import { AdvertOverlay } from './AdvertOverlay';
 import { CesiumRouteStage, sanitizeTrackPoints } from './CesiumRouteStage';
 import { FlashOverlay } from './FlashOverlay';
@@ -234,8 +235,8 @@ export const GPXRoute: React.FC<GPXRouteProps> = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#020617',
-          color: '#94a3b8',
+          backgroundColor: WORDPRESS_PRESET_COLORS.blueberry1,
+          color: WORDPRESS_PRESET_COLORS.white,
           fontSize: '12px',
           fontFamily: 'system-ui, -apple-system, sans-serif',
           ...style,
@@ -259,7 +260,7 @@ export const GPXRoute: React.FC<GPXRouteProps> = ({
         padding: 0,
         borderRadius: 0,
         overflow: 'hidden',
-        backgroundColor: '#020617',
+        backgroundColor: WORDPRESS_PRESET_COLORS.blueberry1,
         ...style,
       }}
     >

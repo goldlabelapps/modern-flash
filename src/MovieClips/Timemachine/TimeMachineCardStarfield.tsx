@@ -2,10 +2,17 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { prefersReducedMotion } from '../../themes/apple/sproing';
 
+export interface TimeMachineCardStarfieldProps {
+  /** Optional CSS background override (defaults to dark space gradient). */
+  background?: string;
+}
+
 /**
  * Drifting emerald/white starfield background for Time Machine menu cards.
  */
-export function TimeMachineCardStarfield() {
+export function TimeMachineCardStarfield({
+  background = 'linear-gradient(180deg, #020408 0%, #060A14 40%, #0B1322 75%, #121C2E 100%)',
+}: TimeMachineCardStarfieldProps = {}) {
   const trackRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -76,8 +83,7 @@ export function TimeMachineCardStarfield() {
         pointerEvents: 'none',
         zIndex: 0,
         overflow: 'hidden',
-        background:
-          'linear-gradient(180deg, #020408 0%, #060A14 40%, #0B1322 75%, #121C2E 100%)',
+        background,
       }}
     >
       <div

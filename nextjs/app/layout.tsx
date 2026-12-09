@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import 'modern-flash/styles.css';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '../lib/movies';
+import { theme, themeCssVariables } from '../lib/theme';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -75,7 +76,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#000000',
+  themeColor: theme.colors.blueberry,
   width: 'device-width',
   initialScale: 1,
 };
@@ -91,6 +92,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           rel="stylesheet"
         />
         <style>{`
+          ${themeCssVariables}
           * {
             box-sizing: border-box;
           }
@@ -102,9 +104,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             padding: 0;
             overflow: hidden;
             overscroll-behavior: none;
-            background-color: #000000;
-            color: #ffffff;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--wp--preset--color--blueberry-1, ${theme.colors.blueberry});
+            color: var(--wp--preset--color--white, ${theme.colors.white});
+            font-family: var(--wp--preset--font-family--inter, ${theme.fonts.body});
             line-height: 1.5;
           }
           .skip-link {
@@ -112,8 +114,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             top: -100px;
             left: 16px;
             padding: 8px 16px;
-            background: #111827;
-            color: #ffffff;
+            background: var(--wp--preset--color--charcoal-1, ${theme.colors.charcoal1});
+            color: var(--wp--preset--color--white, ${theme.colors.white});
             z-index: 100;
             text-decoration: none;
             border-radius: 4px;
