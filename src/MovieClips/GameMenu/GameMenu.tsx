@@ -323,14 +323,6 @@ export function GameMenu({
       icon: '⏳',
       movie: 'timemachine',
     },
-    {
-      id: 'info-dice',
-      label: 'InfoDice',
-      description: 'Interactive 3D InfoDice and unrolled card grid',
-      badge: '3D',
-      icon: '🎲',
-      movie: 'info-dice',
-    },
   ];
 
   const rootItems = customItems ?? defaultItems;
