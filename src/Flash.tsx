@@ -1,30 +1,65 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import { forwardRef, lazy, Suspense, useEffect, useImperativeHandle, useRef } from 'react';
 import { gsap } from 'gsap';
 import { Stage } from './Stage';
-import { Logo } from './MovieClips/Logo';
-import { Pingpongball } from './MovieClips/Pingpongball';
-import { SpriteMC } from './MovieClips/Sprite';
-import { Blackjack } from './MovieClips/Blackjack';
-import { PokerDice } from './MovieClips/PokerDice';
-import { LightningBolt } from './MovieClips/LightningBolt';
 import { Base, Rank, Suit } from './MovieClips/PlayingCards';
 import { TitleText, AgentText } from './MovieClips/Typography';
-import { StarWars } from './MovieClips/StarWars';
 import { FlashStory } from './MovieClips/FlashStory';
 import { GameMenu } from './MovieClips/GameMenu';
-import { SoundFX } from './MovieClips/SoundFX';
-import { Ident } from './MovieClips/Ident';
-import { Govmint } from './MovieClips/Govmint';
-import { Timemachine } from './MovieClips/Timemachine';
-import { Battletank } from './MovieClips/Battletank';
-import { Goldlabel } from './MovieClips/Goldlabel';
-import { Typewriter } from './MovieClips/Typewriter';
-import { Womblator } from './MovieClips/Womblator';
-import { GPXRoute } from './MovieClips/GPXRoute';
-import { ThreeDDice } from './MovieClips/ThreeDDice';
-import { InfoDice } from './MovieClips/InfoDice';
 import { getActionScript, corkScrew } from './ActionScript';
 import type { FlashHandle, FlashProps, PromptSceneElement } from './types';
+
+const Logo = lazy(() => import('./MovieClips/Logo').then((m) => ({ default: m.Logo })));
+const Pingpongball = lazy(() =>
+  import('./MovieClips/Pingpongball').then((m) => ({ default: m.Pingpongball }))
+);
+const SpriteMC = lazy(() =>
+  import('./MovieClips/Sprite').then((m) => ({ default: m.SpriteMC }))
+);
+const Blackjack = lazy(() =>
+  import('./MovieClips/Blackjack').then((m) => ({ default: m.Blackjack }))
+);
+const PokerDice = lazy(() =>
+  import('./MovieClips/PokerDice/PokerDice').then((m) => ({ default: m.PokerDice }))
+);
+const LightningBolt = lazy(() =>
+  import('./MovieClips/LightningBolt').then((m) => ({ default: m.LightningBolt }))
+);
+const StarWars = lazy(() =>
+  import('./MovieClips/StarWars').then((m) => ({ default: m.StarWars }))
+);
+const SoundFX = lazy(() =>
+  import('./MovieClips/SoundFX').then((m) => ({ default: m.SoundFX }))
+);
+const Ident = lazy(() =>
+  import('./MovieClips/Ident').then((m) => ({ default: m.Ident }))
+);
+const Govmint = lazy(() =>
+  import('./MovieClips/Govmint').then((m) => ({ default: m.Govmint }))
+);
+const Timemachine = lazy(() =>
+  import('./MovieClips/Timemachine/Timemachine').then((m) => ({ default: m.Timemachine }))
+);
+const Battletank = lazy(() =>
+  import('./MovieClips/Battletank').then((m) => ({ default: m.Battletank }))
+);
+const Goldlabel = lazy(() =>
+  import('./MovieClips/Goldlabel').then((m) => ({ default: m.Goldlabel }))
+);
+const Typewriter = lazy(() =>
+  import('./MovieClips/Typewriter').then((m) => ({ default: m.Typewriter }))
+);
+const Womblator = lazy(() =>
+  import('./MovieClips/Womblator/Womblator').then((m) => ({ default: m.Womblator }))
+);
+const GPXRoute = lazy(() =>
+  import('./MovieClips/GPXRoute/GPXRoute').then((m) => ({ default: m.GPXRoute }))
+);
+const ThreeDDice = lazy(() =>
+  import('./MovieClips/ThreeDDice/ThreeDDice').then((m) => ({ default: m.ThreeDDice }))
+);
+const InfoDice = lazy(() =>
+  import('./MovieClips/InfoDice/InfoDice').then((m) => ({ default: m.InfoDice }))
+);
 
 export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
   {
@@ -461,7 +496,7 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
       className={className}
       style={style}
     >
-      {renderContent()}
+      <Suspense fallback={null}>{renderContent()}</Suspense>
       {debug && (
         <div
           style={{

@@ -9,6 +9,9 @@
   "homepage": "https://github.com/modern-techstack/modern-flash#readme",
   "license": "MIT",
   "author": "Goldlabel°",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
