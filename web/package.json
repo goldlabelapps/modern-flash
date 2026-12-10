@@ -9,6 +9,7 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
+    "@modern-techstack/theme-mpw": "workspace:*",
     "firebase": "^13.4.0",
     "firebase-admin": "^14.6.0",
     "next": "^15.1.0",

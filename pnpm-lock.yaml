@@ -46,8 +46,32 @@ importers:
         specifier: ^6.0.0
         version: 6.4.6(@types/node@22.20.7)
 
+  packages/theme-mpw:
+    devDependencies:
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.0.0
+        version: 19.3.0(@types/react@19.3.3)
+      next:
+        specifier: ^15.1.0
+        version: 15.5.29(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.3.1(react@19.3.1)
+      typescript:
+        specifier: ^5.7.0
+        version: 5.9.3
+
   web:
     dependencies:
+      '@modern-techstack/theme-mpw':
+        specifier: workspace:*
+        version: link:../packages/theme-mpw
       firebase:
         specifier: ^13.4.0
         version: 13.4.0(@types/react@19.3.3)(next@15.5.29(@babel/core@7.29.13)(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
