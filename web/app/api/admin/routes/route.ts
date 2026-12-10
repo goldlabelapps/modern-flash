@@ -1,8 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { NextResponse, type NextRequest } from 'next/server';
+import { ZodError } from 'zod';
 import { requireAuth } from '@/lib/auth-server';
+import { parseRouteInput } from '@/lib/route-validation';
 import { listRoutes, saveRoute } from '@/lib/routes';
-import type { RouteInput } from '@/lib/route-types';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,8 +18,12 @@ export async function GET(request: NextRequest) {
     const routes = await listRoutes();
     return NextResponse.json({ ok: true, routes });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to list routes';
-    return NextResponse.json({ ok: false, error: message }, { status: 500 });
+    const correlationId = randomUUID();
+    console.error(`[admin/routes GET] ${correlationId}:`, error);
+    return NextResponse.json(
+      { ok: false, error: 'Failed to list routes.', correlationId },
+      { status: 500 },
+    );
   }
 }
 
@@ -28,8 +34,9 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const body = (await request.json()) as RouteInput;
-    const route = await saveRoute(body);
+    const raw = await request.json();
+    const input = parseRouteInput(raw);
+    const route = await saveRoute(input);
 
     revalidatePath('/');
     if (route.slug) {
@@ -38,7 +45,17 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ ok: true, route }, { status: 201 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to create route';
-    return NextResponse.json({ ok: false, error: message }, { status: 400 });
+    if (error instanceof ZodError) {
+      return NextResponse.json(
+        { ok: false, error: error.issues[0]?.message ?? 'Invalid route payload.' },
+        { status: 400 },
+      );
+    }
+    const correlationId = randomUUID();
+    console.error(`[admin/routes POST] ${correlationId}:`, error);
+    return NextResponse.json(
+      { ok: false, error: 'Failed to create route.', correlationId },
+      { status: 400 },
+    );
   }
 }

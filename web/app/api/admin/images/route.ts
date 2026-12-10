@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { requireAuth } from '@/lib/auth-server';
 import { processAndUploadImage } from '@/lib/images';
@@ -33,7 +34,11 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ ok: true, image }, { status: 201 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Image upload failed';
-    return NextResponse.json({ ok: false, error: message }, { status: 400 });
+    const correlationId = randomUUID();
+    console.error(`[admin/images POST] ${correlationId}:`, error);
+    return NextResponse.json(
+      { ok: false, error: 'Image upload failed.', correlationId },
+      { status: 400 },
+    );
   }
 }
