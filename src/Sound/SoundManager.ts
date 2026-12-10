@@ -1,7 +1,7 @@
 /**
  * Modern Flash Sound Manager & Web Audio API Engine
  * Provides sample playback with caching, volume envelopes, stereo panning,
- * procedural Star Wars fighter audio integration, and Macromedia Flash ActionScript
+ * procedural Starfighter audio integration, and Macromedia Flash ActionScript
  * Sound class compatibility.
  */
 

@@ -1,5 +1,7 @@
 /// <reference types="vite/client" />
 import {
+  lazy,
+  Suspense,
   useState,
   useEffect,
   useRef,
@@ -8,23 +10,12 @@ import {
 } from 'react';
 import { gsap } from 'gsap';
 import { playSound, soundManager, useSound } from '../../Sound';
-import { StarWars } from '../StarWars';
-import { LightningBolt } from '../LightningBolt';
-import { Blackjack } from '../Blackjack';
-import { Pingpongball } from '../Pingpongball';
-import { PokerDice, PokerDiceLogo } from '../PokerDice';
-import { Timemachine, TimemachineLogo } from '../Timemachine';
+import { PokerDiceLogo } from '../PokerDice/PokerDiceLogo';
+import { TimemachineLogo } from '../Timemachine/TimemachineLogo';
 import { TimeMachineCardStarfield } from '../Timemachine/TimeMachineCardStarfield';
-import { Battletank } from '../Battletank';
-import { SoundFX } from '../SoundFX';
-import { Ident } from '../Ident';
-import { Goldlabel } from '../Goldlabel';
-import { Typewriter } from '../Typewriter';
-import { Womblator, WomblatorLogo } from '../Womblator';
-import { GPXRoute, GPXRouteLogo } from '../GPXRoute';
-import { InfoDice, InfoDiceLogo } from '../InfoDice';
-import { Govmint } from '../Govmint';
-import { SpriteMC } from '../Sprite';
+import { WomblatorLogo } from '../Womblator/WomblatorLogo';
+import { GPXRouteLogo } from '../GPXRoute/GPXRouteLogo';
+import { InfoDiceLogo } from '../InfoDice/InfoDiceLogo';
 import { AgentText } from '../Typography/AgentText';
 import { HomeBtn, SoundOnIcon, SoundOffIcon } from '../../components/HomeBtn';
 import { ShareBtn } from '../../components/ShareBtn';
@@ -37,6 +28,55 @@ import {
   playSproingRest,
 } from '../../themes/apple/sproing';
 import type { GameMenuItem, GameMenuProps } from './types';
+
+const StarFighter = lazy(() =>
+  import('../StarFighter').then((m) => ({ default: m.StarFighter }))
+);
+const LightningBolt = lazy(() =>
+  import('../LightningBolt').then((m) => ({ default: m.LightningBolt }))
+);
+const Blackjack = lazy(() =>
+  import('../Blackjack').then((m) => ({ default: m.Blackjack }))
+);
+const Pingpongball = lazy(() =>
+  import('../Pingpongball').then((m) => ({ default: m.Pingpongball }))
+);
+const PokerDice = lazy(() =>
+  import('../PokerDice/PokerDice').then((m) => ({ default: m.PokerDice }))
+);
+const Timemachine = lazy(() =>
+  import('../Timemachine/Timemachine').then((m) => ({ default: m.Timemachine }))
+);
+const Battletank = lazy(() =>
+  import('../Battletank').then((m) => ({ default: m.Battletank }))
+);
+const SoundFX = lazy(() =>
+  import('../SoundFX').then((m) => ({ default: m.SoundFX }))
+);
+const Ident = lazy(() =>
+  import('../Ident').then((m) => ({ default: m.Ident }))
+);
+const Goldlabel = lazy(() =>
+  import('../Goldlabel').then((m) => ({ default: m.Goldlabel }))
+);
+const Typewriter = lazy(() =>
+  import('../Typewriter').then((m) => ({ default: m.Typewriter }))
+);
+const Womblator = lazy(() =>
+  import('../Womblator/Womblator').then((m) => ({ default: m.Womblator }))
+);
+const GPXRoute = lazy(() =>
+  import('../GPXRoute/GPXRoute').then((m) => ({ default: m.GPXRoute }))
+);
+const InfoDice = lazy(() =>
+  import('../InfoDice/InfoDice').then((m) => ({ default: m.InfoDice }))
+);
+const Govmint = lazy(() =>
+  import('../Govmint').then((m) => ({ default: m.Govmint }))
+);
+const SpriteMC = lazy(() =>
+  import('../Sprite').then((m) => ({ default: m.SpriteMC }))
+);
 
 function PingpongStage() {
   const ballRef = useRef<HTMLDivElement>(null);
@@ -323,14 +363,6 @@ export function GameMenu({
       icon: '⏳',
       movie: 'timemachine',
     },
-    {
-      id: 'info-dice',
-      label: 'InfoDice',
-      description: 'Interactive 3D InfoDice and unrolled card grid',
-      badge: '3D',
-      icon: '🎲',
-      movie: 'info-dice',
-    },
   ];
 
   const rootItems = customItems ?? defaultItems;
@@ -536,9 +568,9 @@ export function GameMenu({
   // Render movie demo preview when selected
   const renderActiveMovie = () => {
     switch (activeMovie) {
-      case 'starwars':
+      case 'starfighter':
       case 'macromedia':
-        return <StarWars color="#E5252A" />;
+        return <StarFighter color="#E5252A" />;
       case 'lightning':
         return <LightningBolt width="160px" height="260px" color="#FCFF20" />;
       case 'blackjack':
@@ -762,7 +794,7 @@ export function GameMenu({
                 justifyContent: 'center',
               }}
             >
-              {renderActiveMovie()}
+              <Suspense fallback={null}>{renderActiveMovie()}</Suspense>
             </div>
           </div>
         ) : (

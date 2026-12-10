@@ -1,24 +1,44 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import {
   Flash,
-  GPXRoute,
   HomeBtn,
-  InfoDice,
-  PokerDice,
-  SoundFX,
   SoundOffIcon,
   SoundOnIcon,
-  Timemachine,
-  Womblator,
   playSound,
   soundManager,
   useSound,
   type MovieName,
 } from 'modern-flash';
 import { useInfoDice } from '@/lib/useInfoDice';
+
+const PokerDice = dynamic(
+  () => import('modern-flash').then((m) => m.PokerDice),
+  { ssr: false, loading: () => null }
+);
+const Timemachine = dynamic(
+  () => import('modern-flash').then((m) => m.Timemachine),
+  { ssr: false, loading: () => null }
+);
+const Womblator = dynamic(
+  () => import('modern-flash').then((m) => m.Womblator),
+  { ssr: false, loading: () => null }
+);
+const GPXRoute = dynamic(
+  () => import('modern-flash').then((m) => m.GPXRoute),
+  { ssr: false, loading: () => null }
+);
+const SoundFX = dynamic(
+  () => import('modern-flash').then((m) => m.SoundFX),
+  { ssr: false, loading: () => null }
+);
+const InfoDice = dynamic(
+  () => import('modern-flash').then((m) => m.InfoDice),
+  { ssr: false, loading: () => null }
+);
 
 export interface InteractiveStageProps {
   movie?: MovieName;
@@ -110,10 +130,6 @@ export function InteractiveStage({
   }, [showHomeButton, slug, handleReturnToMenu]);
 
   const renderStageContent = () => {
-    if (!mounted) {
-      return null;
-    }
-
     if (slug === 'poker-dice') {
       return (
         <PokerDice

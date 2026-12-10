@@ -1,8 +1,23 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { Press_Start_2P, Silkscreen } from 'next/font/google';
 import 'modern-flash/styles.css';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '../lib/movies';
 import { theme, themeCssVariables } from '../lib/theme';
+
+const pressStart2P = Press_Start_2P({
+  weight: '400',
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-press-start-2p',
+});
+
+const silkscreen = Silkscreen({
+  weight: ['400', '700'],
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-silkscreen',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -83,14 +98,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-GB">
+    <html lang="en-GB" className={`${pressStart2P.variable} ${silkscreen.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
-          rel="stylesheet"
-        />
         <style>{`
           ${themeCssVariables}
           * {

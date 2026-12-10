@@ -1,5 +1,5 @@
 /**
- * Star Wars Fighter Cockpit Sound Synthesizer
+ * Starfighter Cockpit Sound Synthesizer
  * Built using the Web Audio API for zero-dependency, authentic procedural audio.
  * Synthesizes:
  * 1. Twin-Ion / Sublight fighter zoom flyby (resonant bandpass noise + doppler frequency sweep + stereo pan)

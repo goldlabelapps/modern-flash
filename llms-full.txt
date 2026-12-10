@@ -101,7 +101,7 @@ Run the studio locally using Node 20+ and pnpm:
 
 ```bash
 # Clone the repository
-git clone https://github.com/goldlabelapps/modern-flash.git
+git clone https://github.com/modern-techstack/modern-flash.git
 cd modern-flash
 
 # Install dependencies
@@ -136,7 +136,7 @@ Modern Flash operates directly as a native WordPress plugin. Clone or symlink th
 
 ```bash
 cd wp-content/plugins
-git clone https://github.com/goldlabelapps/modern-flash.git
+git clone https://github.com/modern-techstack/modern-flash.git
 cd modern-flash
 pnpm run build:bundle
 ```
@@ -220,7 +220,7 @@ export function InteractiveCard() {
     <div>
       <Flash
         ref={flashRef}
-        movie="starwars"
+        movie="starfighter"
         autoPlay={false}
         loop={false}
         width="100%"
@@ -311,7 +311,7 @@ MovieClips are modular vector components rendered inside the `<Stage />`:
 | :--- | :--- |
 | `PlayingCards` | Comprehensive standard card deck with vector suits, ranks, face art, and card backs. |
 | `Blackjack` | Complete felt table layout with dealer tray, shoe, and betting circles. |
-| `StarWars` | Star Wars fighter cockpit HUD telemetry, laser fire, and starfield. |
+| `StarFighter` | Starfighter cockpit HUD telemetry, laser fire, and starfield. |
 | `LightningBolt` | Multi-node procedural electric arcs with SVG glow filters. |
 | `Logo` | Scalable Goldlabel brand mark with animated vector strokes. |
 | `Pingpongball` | Vector ball with motion trail and squash-and-stretch geometry. |
@@ -330,7 +330,7 @@ ActionScripts are GreenSock timeline choreographies registered in the engine:
 | `lightning` | High-frequency discharge with opacity flickering and filter displacement. |
 | `loading` | Authentic Flash progress bar with percentage counter and spinning loader. |
 | `logo` | Elastic scale entrance with spring damping. |
-| `starwars` | Star Wars cockpit HUD telemetry and flight dynamic choreography. |
+| `starfighter` | Starfighter cockpit HUD telemetry and flight dynamic choreography. |
 | `pingpong` | High-speed ball bounce with elastic wall collisions. |
 | `sprite` | Frame-by-frame sprite sheet stepper and walk cycles. |
 | `twist` | Elastic coordinate shearing and 2D bounce oscillation. |
@@ -1258,7 +1258,7 @@ Clone or symlink the repository directly into your local WordPress plugin direct
 
 ```bash
 cd wp-content/plugins
-git clone https://github.com/goldlabelapps/modern-flash.git
+git clone https://github.com/modern-techstack/modern-flash.git
 cd modern-flash
 pnpm run build:bundle
 ```

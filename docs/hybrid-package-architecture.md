@@ -104,7 +104,7 @@ Clone or symlink the repository directly into your local WordPress plugin direct
 
 ```bash
 cd wp-content/plugins
-git clone https://github.com/goldlabelapps/modern-flash.git
+git clone https://github.com/modern-techstack/modern-flash.git
 cd modern-flash
 pnpm run build:bundle
 ```

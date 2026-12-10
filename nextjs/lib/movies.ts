@@ -96,9 +96,9 @@ export const MOVIE_ROUTES: readonly MovieRouteConfig[] = [
     speed: 1,
   },
   {
-    slug: 'starwars',
-    movie: 'StarWars',
-    title: 'Star Wars',
+    slug: 'starfighter',
+    movie: 'StarFighter',
+    title: 'Starfighter',
     description:
       'Classic vector starburst emblem and ActionScript timeline showcase.',
     keywords: ['Modern Flash', 'Starburst', 'Vector Graphics', 'ActionScript'],

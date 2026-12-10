@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import type { ActionScriptOptions } from '../types';
 
-export function starWarsActionScript({
+export function starFighterActionScript({
   target,
   loop = true,
   onComplete,
@@ -104,5 +104,5 @@ export function starWarsActionScript({
   return tl;
 }
 
-export const macromediaActionScript = starWarsActionScript;
-export default starWarsActionScript;
+export const macromediaActionScript = starFighterActionScript;
+export default starFighterActionScript;

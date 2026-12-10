@@ -19,7 +19,7 @@ export interface GovmintProps {
   statusText?: string;
   /** Call-to-action button label. Default: 'Repository'. */
   ctaLabel?: string;
-  /** Call-to-action destination URL. Default: 'https://github.com/goldlabelapps/government-standard'. */
+  /** Call-to-action destination URL. Default: 'https://github.com/modern-techstack/government-standard'. */
   href?: string;
   /** Call-to-action link target attribute. Default: '_blank'. */
   target?: '_blank' | '_self' | '_parent' | '_top';

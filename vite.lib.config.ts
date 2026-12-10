@@ -23,10 +23,15 @@ export default defineConfig({
         'gsap',
         'react-share',
         '@fingerprintjs/fingerprintjs',
+        'cesium',
+        /^cesium\//,
         /^react($|\/)/,
         /^react-dom($|\/)/,
       ],
       output: {
+        preserveModules: true,
+        preserveModulesRoot: 'src',
+        entryFileNames: '[name].js',
         globals: {
           react: 'React',
           'react-dom': 'ReactDOM',

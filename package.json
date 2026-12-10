@@ -4,11 +4,14 @@
   "description": "SVG-based Flash animation engine and prompt-driven animation studio for Next.js and WordPress.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/goldlabelapps/modern-flash.git"
+    "url": "https://github.com/modern-techstack/modern-flash.git"
   },
-  "homepage": "https://github.com/goldlabelapps/modern-flash#readme",
+  "homepage": "https://github.com/modern-techstack/modern-flash#readme",
   "license": "MIT",
   "author": "Goldlabel°",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",

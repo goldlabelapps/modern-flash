@@ -1,14 +1,14 @@
 import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import { gsap } from 'gsap';
 import { playLaserShootSound } from '../../Sound/fighterAudio';
-import { STARWARS_FLASH_PATH, FLASH_RAYS } from './constants';
+import { STARFIGHTER_FLASH_PATH, FLASH_RAYS } from './constants';
 import {
   BASE_FAR_STARS,
   BASE_MID_STARS,
   BASE_NEAR_STARS,
 } from './starsData';
 
-export interface StarWarsProps {
+export interface StarFighterProps {
   width?: string | number;
   height?: string | number;
   color?: string;
@@ -17,16 +17,16 @@ export interface StarWarsProps {
   showLogo?: boolean;
 }
 
-export type MacromediaProps = StarWarsProps;
+export type MacromediaProps = StarFighterProps;
 
-export function StarWars({
+export function StarFighter({
   width = '100%',
   height = '100%',
   color = '#4C979C',
   className,
   style,
   showLogo = false,
-}: StarWarsProps) {
+}: StarFighterProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [keys, setKeys] = useState({
     up: false,
@@ -259,7 +259,7 @@ export function StarWars({
     <div
       ref={containerRef}
       className={className}
-      data-movieclip="starwars"
+      data-movieclip="starfighter"
       style={{
         position: 'relative',
         width,
@@ -398,9 +398,9 @@ export function StarWars({
         aria-label="Starfighter Cockpit HUD & Dynamic Telemetry"
       >
         <defs>
-          {/* Clip path for Star Wars Flash burst (when enabled) */}
-          <clipPath id="starWarsLogoClip">
-            <path d={STARWARS_FLASH_PATH} />
+          {/* Clip path for Starfighter Flash burst (when enabled) */}
+          <clipPath id="starFighterLogoClip">
+            <path d={STARFIGHTER_FLASH_PATH} />
           </clipPath>
         </defs>
 
@@ -500,7 +500,7 @@ export function StarWars({
               </g>
             )}
 
-            {/* Star Wars Fighter Targeting Acquisition Brackets */}
+            {/* Starfighter Targeting Acquisition Brackets */}
             <g data-part="target-brackets" stroke={color} strokeWidth="2.8" fill="none" opacity="0.95">
               {/* Left Bracket */}
               <path
@@ -516,7 +516,7 @@ export function StarWars({
           </g>
         </g>
 
-        {/* 3. OPTIONAL STAR WARS FLASH BURST LOGO (HIDDEN BY DEFAULT) */}
+        {/* 3. OPTIONAL STARFIGHTER FLASH BURST LOGO (HIDDEN BY DEFAULT) */}
         {showLogo && (
           <g data-part="emblem" transform="translate(64, 66)">
             {FLASH_RAYS.map((pathD, idx) => (
@@ -530,14 +530,14 @@ export function StarWars({
                 }}
               />
             ))}
-            <g clipPath="url(#starWarsLogoClip)">
+            <g clipPath="url(#starFighterLogoClip)">
               <rect
                 data-part="beam"
                 x="120"
                 y="20"
                 width="80"
                 height="190"
-                fill="url(#starWarsBeamGrad)"
+                fill="url(#starFighterBeamGrad)"
                 transform="skewX(-28)"
                 opacity="0"
               />
@@ -815,5 +815,5 @@ export function StarWars({
   );
 }
 
-export const Macromedia = StarWars;
-export default StarWars;
+export const Macromedia = StarFighter;
+export default StarFighter;

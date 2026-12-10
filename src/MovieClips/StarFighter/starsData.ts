@@ -1,5 +1,5 @@
 /**
- * Procedural deterministic starfield data for Star Wars fighter cockpit HUD.
+ * Procedural deterministic starfield data for Starfighter cockpit HUD.
  * Coordinates span x: [0, 640) and y: [-120, 480) to stretch completely
  * to the top and bottom of the stage under all aspect ratios.
  * Replicated across multiple horizontal tiles of width 640 for seamless looping.

@@ -9,7 +9,7 @@ import {
   useState,
 } from 'react';
 import { gsap } from 'gsap';
-import { MACROMEDIA_FLASH_PATH } from '../StarWars/constants';
+import { MACROMEDIA_FLASH_PATH } from '../StarFighter/constants';
 import {
   appleTheme,
   Button as AppleButton,
