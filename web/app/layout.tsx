@@ -1,6 +1,31 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { EB_Garamond, IBM_Plex_Mono, Inter } from 'next/font/google';
+import '@modern-techstack/theme-mpw/styles.css';
+import { ThemeShell } from '@modern-techstack/theme-mpw';
 import { AuthProvider } from '@/components/AuthProvider';
+import { siteConfig } from '@/lib/theme-config';
+
+const ebGaramond = EB_Garamond({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-eb-garamond',
+  display: 'swap',
+});
+
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-ibm-plex-mono',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Modern Flash',
@@ -9,9 +34,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-GB">
-      <body style={{ margin: 0, padding: 0, overflow: 'hidden', overscrollBehavior: 'none' }}>
-        <AuthProvider>{children}</AuthProvider>
+    <html
+      lang="en-GB"
+      className={`${ebGaramond.variable} ${inter.variable} ${ibmPlexMono.variable}`}
+    >
+      <body>
+        <AuthProvider>
+          <ThemeShell config={siteConfig}>{children}</ThemeShell>
+        </AuthProvider>
       </body>
     </html>
   );
