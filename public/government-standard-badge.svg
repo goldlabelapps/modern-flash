@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="215" height="20" role="img" aria-label="government standard: compliant">
+  <title>government standard: compliant</title>
+  <linearGradient id="s" x2="0" y2="100%">
+    <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
+    <stop offset="1" stop-opacity=".1"/>
+  </linearGradient>
+  <clipPath id="r">
+    <rect width="215" height="20" rx="3" fill="#fff"/>
+  </clipPath>
+  <g clip-path="url(#r)">
+    <rect width="148" height="20" fill="#555"/>
+    <rect x="148" width="67" height="20" fill="#1D70B8"/>
+    <rect width="215" height="20" fill="url(#s)"/>
+  </g>
+  <g transform="translate(5, 3)">
+    <path d="M7,0.5 L12.5,2.2 L12.5,6.8 C12.5,10.2 10.1,13.0 7,14.2 C3.9,13.0 1.5,10.2 1.5,6.8 L1.5,2.2 Z" fill="#fff"/>
+    <path d="M4.2,7.1 L5.1,6.2 L6.3,7.4 L9.3,4.4 L10.2,5.3 L6.3,9.2 Z" fill="#555"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">
+    <text aria-hidden="true" x="855" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="1180">government standard</text>
+    <text x="855" y="140" transform="scale(.1)" fill="#fff" textLength="1180">government standard</text>
+    <text aria-hidden="true" x="1815" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="550">compliant</text>
+    <text x="1815" y="140" transform="scale(.1)" fill="#fff" textLength="550">compliant</text>
+  </g>
+</svg>

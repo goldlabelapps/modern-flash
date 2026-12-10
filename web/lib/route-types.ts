@@ -9,6 +9,7 @@ export interface RouteDoc {
   featuredImage: string;
   featuredImageAlt: string;
   status: RouteStatus;
+  order: number | null;
   createdAt: string;
   updatedAt: string;
   extraFields: Record<string, unknown>;
@@ -22,6 +23,7 @@ export interface RouteInput {
   featuredImage?: string;
   featuredImageAlt?: string;
   status?: RouteStatus;
+  order?: number | null;
   extraFields?: Record<string, unknown>;
 }
 
@@ -34,6 +36,7 @@ export const RESERVED_ROUTE_FIELDS = new Set([
   'featuredImage',
   'featuredImageAlt',
   'status',
+  'order',
   'createdAt',
   'updatedAt',
 ]);

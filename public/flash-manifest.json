@@ -1,6 +1,8 @@
 {
   "flash-player.js": "de61c76cccdd",
   "flash-player.min.js": "54a0bd6b39f5",
+  "movies/budbuddies.swf.iife.js": "9d1bbe198e41",
+  "movies/budbuddies.swf.js": "ce97963d7e36",
   "movies/goldlabel.swf.iife.js": "0a38b0570d1a",
   "movies/goldlabel.swf.js": "64975dcdcbd7",
   "movies/govmint.swf.iife.js": "7a1e3472055e",
@@ -11,7 +13,7 @@
   "movies/ident.swf.js": "a4abf6ab75cc",
   "movies/infodice.swf.iife.js": "19b80b8ba403",
   "movies/infodice.swf.js": "50c5b48ee275",
-  "movies/poker-dice.swf.iife.js": "12a009251c2b",
+  "movies/poker-dice.swf.iife.js": "3befd2ca0ef9",
   "movies/poker-dice.swf.js": "1e42056c3172",
   "movies/typewriter.swf.iife.js": "e1166207f868",
   "movies/typewriter.swf.js": "9f2ea1c6ed23",

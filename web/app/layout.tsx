@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { EB_Garamond, IBM_Plex_Mono, Inter } from 'next/font/google';
 import '@modern-techstack/theme-mpw/styles.css';
+import './globals.css';
 import { ThemeShell } from '@modern-techstack/theme-mpw';
 import { AuthProvider } from '@/components/AuthProvider';
 import { siteConfig } from '@/lib/theme-config';
@@ -30,6 +31,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: 'Modern Flash',
   description: 'Modern Flash web application.',
+  icons: {
+    icon: '/favicon.svg',
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

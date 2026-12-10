@@ -2,7 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import type { RouteDoc, RouteStatus } from '@/lib/route-types';
 
@@ -64,6 +65,9 @@ function parseCustomFieldRows(rows: CustomFieldRow[]): Record<string, unknown> {
 
 export function AdminRoutesApp() {
   const { user, loading, authError, signInWithGoogle, signOut, fetchWithAuth } = useAuth();
+  const searchParams = useSearchParams();
+  const requestedId = searchParams.get('id');
+  const appliedQueryIdRef = useRef<string | null>(null);
 
   const [routes, setRoutes] = useState<RouteDoc[]>([]);
   const [fetching, setFetching] = useState(false);
@@ -77,6 +81,7 @@ export function AdminRoutesApp() {
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
   const [status, setStatus] = useState<RouteStatus>('draft');
+  const [order, setOrder] = useState('');
   const [excerpt, setExcerpt] = useState('');
   const [featuredImage, setFeaturedImage] = useState('');
   const [featuredImageAlt, setFeaturedImageAlt] = useState('');
@@ -88,6 +93,7 @@ export function AdminRoutesApp() {
     setTitle('');
     setSlug('');
     setStatus('draft');
+    setOrder('');
     setExcerpt('');
     setFeaturedImage('');
     setFeaturedImageAlt('');
@@ -101,6 +107,7 @@ export function AdminRoutesApp() {
     setTitle(route.title);
     setSlug(route.slug);
     setStatus(route.status);
+    setOrder(typeof route.order === 'number' ? String(route.order) : '');
     setExcerpt(route.excerpt);
     setFeaturedImage(route.featuredImage);
     setFeaturedImageAlt(route.featuredImageAlt);
@@ -130,10 +137,25 @@ export function AdminRoutesApp() {
     if (user) {
       void loadRoutes();
     } else {
+      appliedQueryIdRef.current = null;
       setRoutes([]);
       resetForm();
     }
   }, [user, loadRoutes, resetForm]);
+
+  useEffect(() => {
+    if (!requestedId || routes.length === 0) {
+      return;
+    }
+    if (appliedQueryIdRef.current === requestedId) {
+      return;
+    }
+    const target = routes.find((route) => route.id === requestedId);
+    if (target) {
+      appliedQueryIdRef.current = requestedId;
+      populateForm(target);
+    }
+  }, [requestedId, routes, populateForm]);
 
   const handleImageUpload = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -193,10 +215,20 @@ export function AdminRoutesApp() {
 
     try {
       const extraFields = parseCustomFieldRows(customFields);
+      const trimmedOrder = order.trim();
+      let parsedOrder: number | null = null;
+      if (trimmedOrder !== '') {
+        const numericOrder = Number(trimmedOrder);
+        if (!Number.isFinite(numericOrder)) {
+          throw new Error('Order must be a valid number.');
+        }
+        parsedOrder = numericOrder;
+      }
       const payload = {
         title,
         slug,
         status,
+        order: parsedOrder,
         excerpt,
         featuredImage,
         featuredImageAlt,
@@ -390,6 +422,7 @@ export function AdminRoutesApp() {
                         </div>
                         <div style={{ fontSize: '0.8rem', color: '#a3a3a3' }}>
                           /{route.slug} · {route.status}
+                          {typeof route.order === 'number' ? ` · order ${route.order}` : ''}
                         </div>
                       </div>
                     </button>
@@ -421,7 +454,7 @@ export function AdminRoutesApp() {
             </div>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 140px', gap: '0.75rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 140px 100px', gap: '0.75rem' }}>
             <label style={labelStyle}>
               <span>Title</span>
               <input
@@ -453,6 +486,17 @@ export function AdminRoutesApp() {
                 <option value="draft">draft</option>
                 <option value="published">published</option>
               </select>
+            </label>
+            <label style={labelStyle}>
+              <span>Order</span>
+              <input
+                type="number"
+                step="any"
+                value={order}
+                onChange={(e) => setOrder(e.target.value)}
+                placeholder="0"
+                style={inputStyle}
+              />
             </label>
           </div>
 

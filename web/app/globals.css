@@ -1,0 +1,54 @@
+/* Application Header: primary colour background */
+.mpw-site-header {
+  background-color: var(--mpw-color-blueberry-1);
+  color: var(--mpw-color-white);
+  border-bottom: 1px solid var(--mpw-color-deep-blueberry);
+}
+
+.mpw-site-header .mpw-brand-link,
+.mpw-site-header .mpw-brand-link:hover {
+  color: var(--mpw-color-white);
+}
+
+.mpw-site-header .mpw-nav-link {
+  color: var(--mpw-color-white);
+}
+
+.mpw-site-header .mpw-nav-link:hover,
+.mpw-site-header .mpw-nav-link[aria-current="page"] {
+  color: var(--mpw-color-white);
+  background-color: var(--mpw-color-deep-blueberry);
+}
+
+.mpw-site-header .mpw-nav-search {
+  color: var(--mpw-color-white);
+}
+
+.mpw-site-header .mpw-nav-search:hover {
+  color: var(--mpw-color-white);
+  background-color: var(--mpw-color-deep-blueberry);
+}
+
+.mpw-site-header .mpw-nav-cta {
+  background-color: var(--mpw-color-white);
+  color: var(--mpw-color-blueberry-1);
+}
+
+.mpw-site-header .mpw-nav-cta:hover {
+  background-color: var(--mpw-color-blueberry-4);
+  color: var(--mpw-color-dark-blueberry);
+}
+
+.mpw-site-header .mpw-mobile-menu-toggle {
+  color: var(--mpw-color-white);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.mpw-site-header .mpw-mobile-menu-toggle:hover {
+  color: var(--mpw-color-white);
+  background-color: var(--mpw-color-deep-blueberry);
+}
+
+.mpw-site-header :focus-visible {
+  outline-color: var(--mpw-color-white);
+}

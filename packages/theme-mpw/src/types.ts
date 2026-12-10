@@ -30,7 +30,7 @@ export interface ThemeSiteConfig {
   footerColumns: FooterColumn[];
   footerTagline?: string;
   conformanceHref?: string;
-  conformanceLabel?: string;
+  conformanceLabel?: ReactNode;
 }
 
 export interface ThemeShellProps {

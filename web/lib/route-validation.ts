@@ -21,6 +21,7 @@ export const routeInputSchema = z
       .regex(/^[a-z0-9/-]*$/i, 'Slug may only contain letters, numbers, hyphens, and slashes')
       .optional(),
     status: z.enum(['draft', 'published']).optional(),
+    order: z.number().finite().nullable().optional(),
     excerpt: z.string().max(1000).optional(),
     featuredImage: safeUrlOrPath.optional(),
     featuredImageAlt: z.string().max(300).optional(),

@@ -74,6 +74,7 @@ function deserialiseRoute(id: string, data: Record<string, unknown>): RouteDoc {
     featuredImage: typeof data.featuredImage === 'string' ? data.featuredImage : '',
     featuredImageAlt: typeof data.featuredImageAlt === 'string' ? data.featuredImageAlt : '',
     status: data.status === 'published' ? 'published' : 'draft',
+    order: typeof data.order === 'number' && Number.isFinite(data.order) ? data.order : null,
     createdAt: toIsoString(data.createdAt),
     updatedAt: toIsoString(data.updatedAt),
     extraFields,
@@ -87,7 +88,19 @@ export async function listRoutes(options?: { status?: RouteStatus }): Promise<Ro
     : await col.get();
 
   const routes = snapshot.docs.map((doc) => deserialiseRoute(doc.id, doc.data()));
-  routes.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  routes.sort((a, b) => {
+    const aHasOrder = typeof a.order === 'number';
+    const bHasOrder = typeof b.order === 'number';
+    if (aHasOrder && bHasOrder) {
+      if (a.order !== b.order) {
+        return (a.order as number) - (b.order as number);
+      }
+      return b.updatedAt.localeCompare(a.updatedAt);
+    }
+    if (aHasOrder) return -1;
+    if (bHasOrder) return 1;
+    return b.updatedAt.localeCompare(a.updatedAt);
+  });
   return routes;
 }
 
@@ -176,6 +189,8 @@ export async function saveRoute(input: RouteInput, existingId?: string): Promise
 
   const extra = sanitiseExtraFields(input.extraFields);
 
+  const order = typeof input.order === 'number' && Number.isFinite(input.order) ? input.order : null;
+
   const payload: Record<string, unknown> = {
     ...extra,
     slug,
@@ -185,6 +200,7 @@ export async function saveRoute(input: RouteInput, existingId?: string): Promise
     featuredImage: typeof input.featuredImage === 'string' ? input.featuredImage.trim() : '',
     featuredImageAlt: typeof input.featuredImageAlt === 'string' ? input.featuredImageAlt.trim() : '',
     status: input.status === 'published' ? 'published' : 'draft',
+    ...(order !== null ? { order } : {}),
     createdAt: existingCreatedAt,
     updatedAt: now,
   };

@@ -1,4 +1,5 @@
 import { ArticleLayout, type ArticleField } from '@modern-techstack/theme-mpw';
+import { EditRouteButton } from '@/components/EditRouteButton';
 import type { RouteDoc } from '@/lib/route-types';
 
 function isRenderableImageSrc(src: string): boolean {
@@ -16,26 +17,29 @@ export function RouteView({ route }: { route: RouteDoc }) {
   }));
 
   return (
-    <ArticleLayout
-      breadcrumbs={[
-        { label: 'Home', href: '/' },
-        { label: route.title },
-      ]}
-      badge="Published"
-      title={route.title}
-      excerpt={route.excerpt || undefined}
-      featuredImage={
-        isRenderableImageSrc(route.featuredImage)
-          ? {
-              src: route.featuredImage,
-              alt: route.featuredImageAlt || route.title,
-            }
-          : undefined
-      }
-      fields={fields}
-      backLink={{ label: 'Back to Home', href: '/' }}
-    >
-      {route.body || null}
-    </ArticleLayout>
+    <>
+      <EditRouteButton routeId={route.id} />
+      <ArticleLayout
+        breadcrumbs={[
+          { label: 'Home', href: '/' },
+          { label: route.title },
+        ]}
+        badge="Published"
+        title={route.title}
+        excerpt={route.excerpt || undefined}
+        featuredImage={
+          isRenderableImageSrc(route.featuredImage)
+            ? {
+                src: route.featuredImage,
+                alt: route.featuredImageAlt || route.title,
+              }
+            : undefined
+        }
+        fields={fields}
+        backLink={{ label: 'Back to Home', href: '/' }}
+      >
+        {route.body || null}
+      </ArticleLayout>
+    </>
   );
 }
