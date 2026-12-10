@@ -4,7 +4,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useAuth } from '@/components/AuthProvider';
-import { ALLOWED_ADMIN_EMAIL } from '@/lib/auth-config';
 import type { RouteDoc, RouteStatus } from '@/lib/route-types';
 
 type CustomFieldType = 'string' | 'number' | 'boolean' | 'json';
@@ -277,7 +276,7 @@ export function AdminRoutesApp() {
         <div style={{ maxWidth: 420, margin: '4rem auto', padding: '1.5rem', border: '1px solid #333', borderRadius: 8 }}>
           <h1 style={{ marginTop: 0, fontSize: '1.25rem' }}>CMS Admin</h1>
           <p style={{ color: '#a3a3a3', fontSize: '0.9rem' }}>
-            Google Sign-In only. Access is restricted to <code>{ALLOWED_ADMIN_EMAIL}</code>.
+            Google Sign-In only. Access is restricted to authorised administrators.
           </p>
           {authError && (
             <p style={{ color: '#f87171', fontSize: '0.9rem' }} role="alert">
@@ -537,6 +536,7 @@ export function AdminRoutesApp() {
                 <div key={index} style={{ display: 'grid', gridTemplateColumns: '1fr 110px 1.5fr auto', gap: '0.5rem', alignItems: 'center' }}>
                   <input
                     type="text"
+                    aria-label={`Custom field ${index + 1} name`}
                     placeholder="fieldName"
                     value={row.key}
                     onChange={(e) =>
@@ -547,6 +547,7 @@ export function AdminRoutesApp() {
                     style={inputStyle}
                   />
                   <select
+                    aria-label={`Custom field ${index + 1} type`}
                     value={row.type}
                     onChange={(e) => {
                       const nextType = e.target.value as CustomFieldType;
@@ -571,6 +572,7 @@ export function AdminRoutesApp() {
                   </select>
                   {row.type === 'boolean' ? (
                     <select
+                      aria-label={`Custom field ${index + 1} boolean value`}
                       value={row.value}
                       onChange={(e) =>
                         setCustomFields((prev) =>
@@ -585,6 +587,7 @@ export function AdminRoutesApp() {
                   ) : (
                     <input
                       type="text"
+                      aria-label={`Custom field ${index + 1} value`}
                       placeholder={row.type === 'json' ? '{"key":"value"}' : 'value'}
                       value={row.value}
                       onChange={(e) =>
@@ -686,12 +689,14 @@ const secondaryButtonStyle: React.CSSProperties = {
 };
 
 const smallButtonStyle: React.CSSProperties = {
-  padding: '0.35rem 0.65rem',
+  minWidth: 44,
+  minHeight: 44,
+  padding: '0.5rem 0.75rem',
   borderRadius: 5,
   border: '1px solid #333',
   background: '#141414',
   color: '#d4d4d4',
-  fontSize: '0.8rem',
+  fontSize: '0.85rem',
   cursor: 'pointer',
 };
 

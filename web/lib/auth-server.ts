@@ -1,15 +1,32 @@
+import 'server-only';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { DecodedIdToken } from 'firebase-admin/auth';
 import { adminAuth } from '@/lib/firebase-admin';
-import { ALLOWED_ADMIN_EMAIL, isAllowedAdminEmail } from '@/lib/auth-config';
 
 export type AuthResult =
   | { ok: true; user: DecodedIdToken }
   | { ok: false; response: NextResponse };
 
+function getAllowedAdminEmails(): Set<string> {
+  const raw = process.env.ADMIN_EMAILS ?? '';
+  return new Set(
+    raw
+      .split(',')
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean),
+  );
+}
+
+export function isAllowedAdminEmail(email?: string | null): boolean {
+  if (typeof email !== 'string') return false;
+  const allowlist = getAllowedAdminEmails();
+  if (allowlist.size === 0) return false;
+  return allowlist.has(email.trim().toLowerCase());
+}
+
 /**
  * Verify the Firebase ID token from the Authorization Bearer header.
- * Enforces Google sign-in and restricts access to ALLOWED_ADMIN_EMAIL.
+ * Enforces Google sign-in and restricts access to ADMIN_EMAILS.
  */
 export async function requireAuth(request: NextRequest | Request): Promise<AuthResult> {
   const header = request.headers.get('authorization');
@@ -39,7 +56,7 @@ export async function requireAuth(request: NextRequest | Request): Promise<AuthR
       return {
         ok: false,
         response: NextResponse.json(
-          { ok: false, error: `Access restricted to ${ALLOWED_ADMIN_EMAIL} via Google Sign-In` },
+          { ok: false, error: 'Access restricted to authorised administrators.' },
           { status: 403 },
         ),
       };

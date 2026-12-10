@@ -16,7 +16,6 @@ import {
   type User,
 } from 'firebase/auth';
 import { clientAuth, googleProvider } from '@/lib/firebase-client';
-import { ALLOWED_ADMIN_EMAIL, isAllowedAdminEmail } from '@/lib/auth-config';
 
 interface AuthContextValue {
   user: User | null;
@@ -35,8 +34,7 @@ function isGoogleAllowedUser(nextUser: User | null): boolean {
   if (!nextUser) {
     return false;
   }
-  const hasGoogleProvider = nextUser.providerData.some((p) => p.providerId === 'google.com');
-  return hasGoogleProvider && isAllowedAdminEmail(nextUser.email);
+  return nextUser.providerData.some((p) => p.providerId === 'google.com');
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -49,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (nextUser && !isGoogleAllowedUser(nextUser)) {
         await firebaseSignOut(clientAuth);
         setUser(null);
-        setAuthError(`Access restricted to ${ALLOWED_ADMIN_EMAIL} via Google Sign-In.`);
+        setAuthError('Access restricted to authorised Google Sign-In administrators.');
         setLoading(false);
         return;
       }
@@ -69,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!isGoogleAllowedUser(credential.user)) {
       await firebaseSignOut(clientAuth);
       setUser(null);
-      const msg = `Access restricted to ${ALLOWED_ADMIN_EMAIL}. Signed out ${credential.user.email ?? 'unknown account'}.`;
+      const msg = `Access restricted to authorised administrators. Signed out ${credential.user.email ?? 'unknown account'}.`;
       setAuthError(msg);
       throw new Error(msg);
     }

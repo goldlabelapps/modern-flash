@@ -1,8 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { NextResponse, type NextRequest } from 'next/server';
+import { ZodError } from 'zod';
 import { requireAuth } from '@/lib/auth-server';
+import { parseRouteInput } from '@/lib/route-validation';
 import { deleteRoute, getRouteById, saveRoute } from '@/lib/routes';
-import type { RouteInput } from '@/lib/route-types';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,8 +35,9 @@ export async function PUT(request: NextRequest, context: RouteParams) {
   const previous = await getRouteById(id);
 
   try {
-    const body = (await request.json()) as RouteInput;
-    const route = await saveRoute(body, id);
+    const raw = await request.json();
+    const input = parseRouteInput(raw);
+    const route = await saveRoute(input, id);
 
     revalidatePath('/');
     if (previous?.slug) {
@@ -46,9 +49,21 @@ export async function PUT(request: NextRequest, context: RouteParams) {
 
     return NextResponse.json({ ok: true, route });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to update route';
-    const status = message === 'Route not found.' ? 404 : 400;
-    return NextResponse.json({ ok: false, error: message }, { status });
+    if (error instanceof ZodError) {
+      return NextResponse.json(
+        { ok: false, error: error.issues[0]?.message ?? 'Invalid route payload.' },
+        { status: 400 },
+      );
+    }
+    if (error instanceof Error && error.message === 'Route not found.') {
+      return NextResponse.json({ ok: false, error: 'Route not found.' }, { status: 404 });
+    }
+    const correlationId = randomUUID();
+    console.error(`[admin/routes PUT] ${correlationId}:`, error);
+    return NextResponse.json(
+      { ok: false, error: 'Failed to update route.', correlationId },
+      { status: 400 },
+    );
   }
 }
 
@@ -73,7 +88,11 @@ export async function DELETE(request: NextRequest, context: RouteParams) {
 
     return NextResponse.json({ ok: true, deletedId: id });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to delete route';
-    return NextResponse.json({ ok: false, error: message }, { status: 500 });
+    const correlationId = randomUUID();
+    console.error(`[admin/routes DELETE] ${correlationId}:`, error);
+    return NextResponse.json(
+      { ok: false, error: 'Failed to delete route.', correlationId },
+      { status: 500 },
+    );
   }
 }

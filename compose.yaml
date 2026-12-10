@@ -22,6 +22,7 @@ services:
     build:
       context: .
       dockerfile: web/Dockerfile
+      target: dev
     image: modern-flash-nextjs:latest
     container_name: nextjs
     ports:
