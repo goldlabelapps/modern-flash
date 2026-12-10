@@ -47,13 +47,13 @@ fi
 
 if [ "${TARGET}" = "all" ] || [ "${TARGET}" = "nextjs" ] || [ "${TARGET}" = "web" ]; then
   echo "[3/4] [Next.js] Compiling Next.js artifact..."
-  pnpm --filter nextjs build
+  pnpm --filter web build
   echo "[Next.js] Setting remote directory permissions..."
   ${SSH_CMD} "${SSH_TARGET}" "sudo mkdir -p /var/www/modern-flash-nextjs && sudo chown -R ${VM_USER}:www-data /var/www/modern-flash-nextjs"
   echo "[Next.js] Synchronising artifacts and static assets via rsync..."
-  rsync -avz --delete --exclude 'nextjs/public' --exclude 'nextjs/.next/static' -e "${SSH_CMD}" "${ROOT_DIR}/nextjs/.next/standalone/" "${SSH_TARGET}:/var/www/modern-flash-nextjs/"
-  rsync -avz --delete -e "${SSH_CMD}" "${ROOT_DIR}/nextjs/.next/static/" "${SSH_TARGET}:/var/www/modern-flash-nextjs/nextjs/.next/static/"
-  rsync -avz --delete -e "${SSH_CMD}" "${ROOT_DIR}/public/" "${SSH_TARGET}:/var/www/modern-flash-nextjs/nextjs/public/"
+  rsync -avz --delete --exclude 'web/public' --exclude 'web/.next/static' -e "${SSH_CMD}" "${ROOT_DIR}/web/.next/standalone/" "${SSH_TARGET}:/var/www/modern-flash-nextjs/"
+  rsync -avz --delete -e "${SSH_CMD}" "${ROOT_DIR}/web/.next/static/" "${SSH_TARGET}:/var/www/modern-flash-nextjs/web/.next/static/"
+  rsync -avz --delete -e "${SSH_CMD}" "${ROOT_DIR}/public/" "${SSH_TARGET}:/var/www/modern-flash-nextjs/web/public/"
   echo "[Next.js] Restarting systemd service and verifying health..."
   ${SSH_CMD} "${SSH_TARGET}" "sudo systemctl restart modern-flash-nextjs && sleep 2 && sudo systemctl status modern-flash-nextjs --no-pager"
 fi

@@ -55,8 +55,8 @@
     "build:swf": "pnpm run build:movies",
     "build:vite": "vite build --config vite.config.ts",
     "build:studio": "vite build --config vite.config.ts",
-    "build:nextjs": "pnpm --filter nextjs build",
-    "build:web": "pnpm --filter nextjs build",
+    "build:nextjs": "pnpm --filter web build",
+    "build:web": "pnpm --filter web build",
     "build:wp": "bash scripts/sync-flash.sh --bundle-only",
     "compile": "bash scripts/sync-flash.sh",
     "compile:all": "bash scripts/sync-flash.sh all",
@@ -68,8 +68,8 @@
     "test:flash": "python3 scripts/test-flash.py",
     "vite": "vite --port 3800 --host",
     "studio": "vite --port 3800 --host",
-    "nextjs": "pnpm --filter nextjs dev",
-    "web": "pnpm --filter nextjs dev"
+    "nextjs": "pnpm --filter web dev",
+    "web": "pnpm --filter web dev"
   },
   "dependencies": {
     "@fingerprintjs/fingerprintjs": "^5.3.0",

@@ -127,8 +127,8 @@ def main():
         run_stage("WordPress PHP Syntax Lint", cmd)
 
     # 5. Flagship Next.js Application Production Build
-    if (ROOT / "nextjs").exists():
-        run_stage("Flagship Next.js App Build", ["pnpm", "--filter", "nextjs", "build"])
+    if (ROOT / "web").exists():
+        run_stage("Flagship Next.js App Build", ["pnpm", "--filter", "web", "build"])
     elif (ROOT / "apps/web").exists():
         run_stage("Flagship Next.js App Build", ["pnpm", "--filter", "web", "build"])
 
