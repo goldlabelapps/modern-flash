@@ -1,6 +1,6 @@
 packages:
   - '.'
-  - 'nextjs'
+  - 'web'
 
 allowBuilds:
   '@firebase/util': true

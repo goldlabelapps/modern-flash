@@ -55,11 +55,11 @@ case "${TARGET}" in
     publish_image "modern-flash-studio" "Dockerfile"
     ;;
   web)
-    publish_image "modern-flash-web" "nextjs/Dockerfile"
+    publish_image "modern-flash-web" "web/Dockerfile"
     ;;
   all)
     publish_image "modern-flash-studio" "Dockerfile"
-    publish_image "modern-flash-web" "nextjs/Dockerfile"
+    publish_image "modern-flash-web" "web/Dockerfile"
     ;;
   *)
     echo "Unknown target: ${TARGET}. Valid options: studio, web, all" >&2

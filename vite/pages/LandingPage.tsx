@@ -26,7 +26,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
         return pathSlug;
       }
     }
-    return 'starfighter';
+    return 'budbuddies';
   })();
 
   // Studio canvas is dark-themed; mark host document for MovieClip auto-detection
@@ -278,6 +278,7 @@ export function LandingPage({ onNavigate, movie: propMovie }: LandingPageProps) 
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
               {[
+                { id: 'budbuddies', label: 'BudBuddies 🎄' },
                 { id: 'starfighter', label: 'StarFighter 🚀' },
                 { id: 'flash-story', label: 'Flash Story ✨' },
                 { id: '3d-town', label: '3D Town 🏙️' },

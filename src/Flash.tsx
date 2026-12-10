@@ -60,6 +60,9 @@ const ThreeDDice = lazy(() =>
 const InfoDice = lazy(() =>
   import('./MovieClips/InfoDice/InfoDice').then((m) => ({ default: m.InfoDice }))
 );
+const BudBuddies = lazy(() =>
+  import('./MovieClips/BudBuddies/BudBuddies').then((m) => ({ default: m.BudBuddies }))
+);
 
 export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
   {
@@ -447,6 +450,18 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
       case 'InfoDice':
         return (
           <InfoDice
+            loop={loop}
+            autoPlay={autoPlay}
+            speed={speed}
+            mode={mode}
+            theme={theme as any}
+            onComplete={onComplete}
+          />
+        );
+      case 'budbuddies':
+      case 'BudBuddies':
+        return (
+          <BudBuddies
             loop={loop}
             autoPlay={autoPlay}
             speed={speed}

@@ -41,13 +41,13 @@ export default function App() {
     return <ExamplesPage onNavigate={navigate} />;
   }
 
-  // Route-based movie slug or default to StarFighter
+  // Route-based movie slug or default to BudBuddies
   const pathSlug = currentPath.replace(/^\/+|\/+$/g, '');
   const movieFromRoute =
     pathSlug && pathSlug !== 'examples' && pathSlug !== 'sounds' && pathSlug !== 'soundboard'
       ? pathSlug
-      : 'starfighter';
+      : 'budbuddies';
 
-  // Default studio view with StarFighter
+  // Default studio view with BudBuddies
   return <LandingPage onNavigate={navigate} movie={movieFromRoute} />;
 }
