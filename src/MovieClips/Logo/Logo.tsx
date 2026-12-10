@@ -1,5 +1,5 @@
 import type { LogoProps } from '../../types';
-import { STARWARS_FLASH_PATH } from '../StarWars/constants';
+import { STARFIGHTER_FLASH_PATH } from '../StarFighter/constants';
 
 export type { LogoProps } from '../../types';
 
@@ -30,7 +30,7 @@ export function Logo({
         style={{ overflow: 'visible' }}
       >
         <g fill={color} fillRule="nonzero">
-          <path d={STARWARS_FLASH_PATH} id="flashIconBlack" />
+          <path d={STARFIGHTER_FLASH_PATH} id="flashIconBlack" />
         </g>
       </svg>
       {text && text !== 'Flash' && (

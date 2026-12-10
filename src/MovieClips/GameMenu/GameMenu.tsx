@@ -29,8 +29,8 @@ import {
 } from '../../themes/apple/sproing';
 import type { GameMenuItem, GameMenuProps } from './types';
 
-const StarWars = lazy(() =>
-  import('../StarWars').then((m) => ({ default: m.StarWars }))
+const StarFighter = lazy(() =>
+  import('../StarFighter').then((m) => ({ default: m.StarFighter }))
 );
 const LightningBolt = lazy(() =>
   import('../LightningBolt').then((m) => ({ default: m.LightningBolt }))
@@ -568,9 +568,9 @@ export function GameMenu({
   // Render movie demo preview when selected
   const renderActiveMovie = () => {
     switch (activeMovie) {
-      case 'starwars':
+      case 'starfighter':
       case 'macromedia':
-        return <StarWars color="#E5252A" />;
+        return <StarFighter color="#E5252A" />;
       case 'lightning':
         return <LightningBolt width="160px" height="260px" color="#FCFF20" />;
       case 'blackjack':

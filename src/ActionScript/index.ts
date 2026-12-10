@@ -7,7 +7,7 @@ import twistActionScript from './twist';
 import flipInXActionScript from './flip';
 import dealActionScript from './deal';
 import lightningActionScript from './lightning';
-import starWarsActionScript from './starWars';
+import starFighterActionScript from './starFighter';
 import flashStoryActionScript from './flashStory';
 import agentTextActionScript from './agentText';
 import { blackjackActionScript } from '../MovieClips/Blackjack';
@@ -32,7 +32,7 @@ export { flipInXActionScript, flipInX } from './flip';
 export type { FlipInXOptions } from './flip';
 export { dealActionScript } from './deal';
 export { lightningActionScript } from './lightning';
-export { starWarsActionScript, macromediaActionScript } from './starWars';
+export { starFighterActionScript, macromediaActionScript } from './starFighter';
 export { flashStoryActionScript } from './flashStory';
 export { agentTextActionScript } from './agentText';
 
@@ -51,9 +51,9 @@ const builtinRegistry: Record<string, ActionScriptFactory> = {
   flipInX: flipInXActionScript as unknown as ActionScriptFactory,
   deal: dealActionScript,
   lightning: lightningActionScript,
-  starwars: starWarsActionScript,
-  StarWars: starWarsActionScript,
-  macromedia: starWarsActionScript,
+  starfighter: starFighterActionScript,
+  StarFighter: starFighterActionScript,
+  macromedia: starFighterActionScript,
   'flash-story': flashStoryActionScript,
   FlashStory: flashStoryActionScript,
   'agent-text': agentTextActionScript,

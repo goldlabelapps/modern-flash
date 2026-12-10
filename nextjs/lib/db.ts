@@ -36,9 +36,9 @@ const SEED_SCENES: FlashScene[] = [
   },
   {
     id: 'seed-hud-boot',
-    title: 'Star Wars HUD Boot Sequence',
+    title: 'Starfighter HUD Boot Sequence',
     prompt: 'Classic vector telemetry HUD radar sweep',
-    movie: 'starwars',
+    movie: 'starfighter',
     speed: 1.0,
     created_at: new Date().toISOString(),
   },

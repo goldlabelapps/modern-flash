@@ -24,8 +24,8 @@ const PokerDice = lazy(() =>
 const LightningBolt = lazy(() =>
   import('./MovieClips/LightningBolt').then((m) => ({ default: m.LightningBolt }))
 );
-const StarWars = lazy(() =>
-  import('./MovieClips/StarWars').then((m) => ({ default: m.StarWars }))
+const StarFighter = lazy(() =>
+  import('./MovieClips/StarFighter').then((m) => ({ default: m.StarFighter }))
 );
 const SoundFX = lazy(() =>
   import('./MovieClips/SoundFX').then((m) => ({ default: m.SoundFX }))
@@ -239,12 +239,12 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
             <SpriteMC size={(el.props.size as number) || 80} />
           </div>
         );
-      case 'starwars':
-      case 'StarWars':
+      case 'starfighter':
+      case 'StarFighter':
       case 'macromedia':
         return (
           <div key={el.id} data-element-id={el.id} style={commonStyle}>
-            <StarWars color={(el.props.color as string) || '#E5252A'} />
+            <StarFighter color={(el.props.color as string) || '#E5252A'} />
           </div>
         );
       case 'flash-story':
@@ -323,10 +323,10 @@ export const Flash = forwardRef<FlashHandle, FlashProps>(function Flash(
         return <SpriteMC />;
       case 'lightning':
         return <LightningBolt />;
-      case 'starwars':
-      case 'StarWars':
+      case 'starfighter':
+      case 'StarFighter':
       case 'macromedia':
-        return <StarWars />;
+        return <StarFighter />;
       case 'agent-text':
       case 'AgentText':
         return <AgentText />;

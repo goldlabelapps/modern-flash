@@ -6,7 +6,7 @@ export * from './Typography';
 export * from './Sprite';
 export * from './Blackjack';
 export * from './PokerDice';
-export * from './StarWars';
+export * from './StarFighter';
 export * from './FlashStory';
 export * from './GameMenu';
 export * from './SoundFX';

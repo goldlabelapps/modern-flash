@@ -61,8 +61,8 @@ export type BuiltinMovie =
   | 'flipInX'
   | 'deal'
   | 'lightning'
-  | 'starwars'
-  | 'StarWars'
+  | 'starfighter'
+  | 'StarFighter'
   | 'macromedia'
   | 'flash-story'
   | 'FlashStory'
@@ -94,7 +94,7 @@ export type BuiltinMovie =
   | 'info-dice'
   | 'InfoDice';
 
-export type { StarWarsProps, StarWarsProps as MacromediaProps } from './MovieClips/StarWars';
+export type { StarFighterProps, StarFighterProps as MacromediaProps } from './MovieClips/StarFighter';
 export type { FlashStoryProps } from './MovieClips/FlashStory';
 export type { AgentTextProps } from './MovieClips/Typography';
 export type { GameMenuProps, GameMenuItem } from './MovieClips/GameMenu';
@@ -222,8 +222,8 @@ export interface PromptSceneElement {
     | 'title'
     | 'lightning'
     | 'sprite'
-    | 'starwars'
-    | 'StarWars'
+    | 'starfighter'
+    | 'StarFighter'
     | 'macromedia'
     | 'flash-story'
     | 'story'
