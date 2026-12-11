@@ -360,10 +360,6 @@ export const DieStage = forwardRef<DieStageHandle, DieStageProps>(
 
     const frontFaceId = useMemo(() => getFrontMostFace(renderState), [renderState]);
     const frontCard = faceCards[frontFaceId];
-    const hasCustomImages = useMemo(
-      () => Object.values(faceCards).some((c) => Boolean(c.image)),
-      [faceCards],
-    );
 
     return (
       <svg
@@ -395,7 +391,7 @@ export const DieStage = forwardRef<DieStageHandle, DieStageProps>(
           outline: 'none',
         }}
       >
-        {!hasCustomImages && cornerBevels.length > 0 && (
+        {cornerBevels.length > 0 && (
           <g>
             {cornerBevels.map((patch) => {
               const bevelFill = shadeHexColor(
@@ -435,15 +431,16 @@ export const DieStage = forwardRef<DieStageHandle, DieStageProps>(
                         <path d={face.roundedPath} />
                       </clipPath>
                     </defs>
+                    <path d={face.roundedPath} fill="#FFFFFF" />
                     <g clipPath={`url(#${clipId})`}>
                       <g transform={face.svgMatrix}>
                         <image
                           href={card.image}
-                          x={0}
-                          y={0}
-                          width={100}
-                          height={100}
-                          preserveAspectRatio="xMidYMid slice"
+                          x={8}
+                          y={8}
+                          width={84}
+                          height={84}
+                          preserveAspectRatio="xMidYMid meet"
                         />
                       </g>
                     </g>

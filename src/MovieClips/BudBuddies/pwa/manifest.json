@@ -1,0 +1,43 @@
+{
+  "id": "/budbuddies",
+  "name": "BudBuddies | Modern Flash",
+  "short_name": "BudBuddies",
+  "description": "BudBuddies Christmas greeting and autoplaying 3D Info Dice showcasing products and affiliate CTAs.",
+  "start_url": "/budbuddies",
+  "scope": "/budbuddies",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#130819",
+  "theme_color": "#130819",
+  "icons": [
+    {
+      "src": "/pwa/budbuddies/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/pwa/budbuddies/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa/budbuddies/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa/budbuddies/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/pwa/budbuddies/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

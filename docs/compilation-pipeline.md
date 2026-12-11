@@ -54,7 +54,7 @@ Compiled outputs are copied to every active runtime destination with SHA-256 che
 | :--- | :--- | :--- |
 | `dist/` | `index.js`, `*.d.ts`, `flash-bundle.min.js`, `flash-player*.js`, `movies/*.swf.*` | Local NPM consumers and Next.js (`:3830`) |
 | `public/` | `flash-player.js`, `flash-player.min.js`, `movies/*.swf.*` | Vite Studio (`:3800`), `dist-studio/` (`studio.modern-flash.pro`), `test-player.html`, and Next.js (`nextjs/public/`) |
-| `../mwp/plugins/mwp-flash/dist/` | `flash-bundle.min.js`, `flash-player*.js`, `movies/*.swf.*` | WordPress themes (`mwp_baseline`, `mwp_brutalist`, `mwp_govmint`) and containers (`:3880`, `:8080`-`:8083`) |
+| `../themes-plugins/plugins/mwp-flash/dist/` | `flash-bundle.min.js`, `flash-player*.js`, `movies/*.swf.*` | WordPress themes (`mwp_baseline`, `mwp_brutalist`, `mwp_govmint`) and containers (`:3880`, `:8080`-`:8083`) |
 | `../nx-private/apps/goldlabel/public/flash/` | `flash-player.js`, `flash-player.min.js`, `movies/*.swf.*` | Sibling Goldlabel web application (published automatically when present on disk) |
 
 Note that `public/flash-player.js`, `public/flash-player.min.js`, and `public/movies/` are excluded via `.gitignore` so compiled binaries serve cleanly without cluttering git history.

@@ -178,15 +178,15 @@ write_flash_manifest "${PUBLIC_DIR}" "public"
 
 # 2. Clean legacy theme bundles to keep WordPress themes free of duplicated blobs
 for THEME in "${WP_THEMES[@]}"; do
-  LEGACY_BUNDLE="${TRILOGY_ROOT}/mwp/themes/${THEME}/assets/js/flash-bundle.min.js"
+  LEGACY_BUNDLE="${TRILOGY_ROOT}/themes-plugins/themes/${THEME}/assets/js/flash-bundle.min.js"
   if [ -f "${LEGACY_BUNDLE}" ]; then
     rm -f "${LEGACY_BUNDLE}"
     echo "[*] Purged legacy standalone bundle from ${THEME} (runtime provided by mwp-flash plugin)."
   fi
 done
 
-# 3. Publish to mwp-flash WordPress plugin (mwp/plugins/mwp-flash/dist/)
-PLUGIN_DIR="${TRILOGY_ROOT}/mwp/plugins/mwp-flash"
+# 3. Publish to mwp-flash WordPress plugin (themes-plugins/plugins/mwp-flash/dist/)
+PLUGIN_DIR="${TRILOGY_ROOT}/themes-plugins/plugins/mwp-flash"
 if [ -d "${PLUGIN_DIR}" ]; then
   PLUGIN_DIST_DIR="${PLUGIN_DIR}/dist"
   mkdir -p "${PLUGIN_DIST_DIR}"
@@ -194,8 +194,8 @@ if [ -d "${PLUGIN_DIR}" ]; then
   cp "${SRC_BUNDLE}" "${PLUGIN_BUNDLE_DEST}"
   cp "${FLASH_DIR}/dist/flash-player.min.js" "${PLUGIN_DIST_DIR}/flash-player.min.js"
   cp "${FLASH_DIR}/dist/flash-player.js" "${PLUGIN_DIST_DIR}/flash-player.js"
-  verify_sha256 "${SRC_BUNDLE}" "${PLUGIN_BUNDLE_DEST}" "mwp/plugins/mwp-flash/dist/flash-bundle.min.js"
-  publish_movies_to_dir "${PLUGIN_DIST_DIR}/movies" "mwp/plugins/mwp-flash/dist"
+  verify_sha256 "${SRC_BUNDLE}" "${PLUGIN_BUNDLE_DEST}" "themes-plugins/plugins/mwp-flash/dist/flash-bundle.min.js"
+  publish_movies_to_dir "${PLUGIN_DIST_DIR}/movies" "themes-plugins/plugins/mwp-flash/dist"
 else
   echo "[-] Error: WordPress plugin directory not found at ${PLUGIN_DIR}." >&2
   exit 1
@@ -223,10 +223,6 @@ if [ -n "${GOLDLABEL_FLASH_DIR:-}" ]; then
   write_flash_manifest "${GOLDLABEL_FLASH_DIR}" "goldlabel-custom"
   PUBLISHED_GOLDLABEL=true
 else
-  if [ -d "${TRILOGY_ROOT}/modern-nx/apps/goldlabel/public" ]; then
-    publish_goldlabel_target "${TRILOGY_ROOT}/modern-nx/apps/goldlabel/public" "modern-nx/apps/goldlabel/public"
-    PUBLISHED_GOLDLABEL=true
-  fi
   if [ -d "${GITHUB_ROOT}/nx-private/apps/goldlabel/public" ]; then
     publish_goldlabel_target "${GITHUB_ROOT}/nx-private/apps/goldlabel/public" "nx-private/apps/goldlabel/public"
     PUBLISHED_GOLDLABEL=true

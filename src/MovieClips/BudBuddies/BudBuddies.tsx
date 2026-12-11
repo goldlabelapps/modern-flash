@@ -9,15 +9,11 @@ import {
 import { gsap } from 'gsap';
 import { CleverText } from '../Typography/CleverText';
 import { DieStage, type DieStageHandle } from '../InfoDice/DieStage';
-import type { InfoDiceCardItem } from '../InfoDice/characters';
 import AppleButton from '../../themes/apple/Button';
 import { prefersReducedMotion } from '../../themes/apple/sproing';
 import logoSvgUrl from './assets/logo-footer-optimised.svg';
-import illustrationUrl from './assets/illustration.webp';
 import { BUDBUDDIES_PRODUCTS, type BudBuddiesProductCard } from './products';
 import type { BudBuddiesProps } from './types';
-
-type BudBuddiesScene = 'intro' | 'dice';
 
 interface SnowFlake {
   id: number;
@@ -27,29 +23,6 @@ interface SnowFlake {
   opacity: number;
   duration: number;
   delay: number;
-}
-
-function DiceIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="3" width="18" height="18" rx="4" />
-      <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none" />
-      <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
-      <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
-      <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
-    </svg>
-  );
 }
 
 function ExternalLinkIcon() {
@@ -72,25 +45,6 @@ function ExternalLinkIcon() {
   );
 }
 
-function ReplayIcon() {
-  return (
-    <svg
-      width="15"
-      height="15"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-      <path d="M3 3v5h5" />
-    </svg>
-  );
-}
-
 export const BudBuddies: FC<BudBuddiesProps> = ({
   width = '100%',
   height = '100%',
@@ -100,19 +54,14 @@ export const BudBuddies: FC<BudBuddiesProps> = ({
   className = '',
   style,
 }) => {
-  const [scene, setScene] = useState<BudBuddiesScene>('intro');
-  const [introKey, setIntroKey] = useState(0);
-  const [introTextDone, setIntroTextDone] = useState(false);
   const [isRolling, setIsRolling] = useState(false);
-  const [hasRolledOnce, setHasRolledOnce] = useState(false);
+  const [hasRolled, setHasRolled] = useState(false);
   const [activeProduct, setActiveProduct] = useState<BudBuddiesProductCard | null>(null);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const introRef = useRef<HTMLDivElement | null>(null);
   const diceSceneRef = useRef<HTMLDivElement | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
   const dieRef = useRef<DieStageHandle | null>(null);
-  const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const snowflakes = useMemo<readonly SnowFlake[]>(() => {
     const flakes: SnowFlake[] = [];
@@ -130,58 +79,8 @@ export const BudBuddies: FC<BudBuddiesProps> = ({
     return flakes;
   }, []);
 
-  const clearTransitionTimer = useCallback(() => {
-    if (transitionTimerRef.current) {
-      clearTimeout(transitionTimerRef.current);
-      transitionTimerRef.current = null;
-    }
-  }, []);
-
-  const transitionToDice = useCallback(() => {
-    clearTransitionTimer();
-    const introEl = introRef.current;
-    if (!introEl || prefersReducedMotion()) {
-      setScene('dice');
-      onComplete?.();
-      return;
-    }
-
-    gsap.killTweensOf(introEl);
-    gsap.to(introEl, {
-      opacity: 0,
-      scale: 0.96,
-      duration: 0.45 / Math.max(0.25, speed),
-      ease: 'power2.inOut',
-      onComplete: () => {
-        setScene('dice');
-        onComplete?.();
-      },
-    });
-  }, [clearTransitionTimer, onComplete, speed]);
-
-  // Animate intro entrance
+  // Animate stage entrance
   useEffect(() => {
-    if (scene !== 'intro') return;
-    const introEl = introRef.current;
-    if (!introEl || prefersReducedMotion()) return;
-
-    gsap.killTweensOf(introEl);
-    gsap.fromTo(
-      introEl,
-      { opacity: 0, y: 14, scale: 0.97 },
-      {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        duration: 0.65 / Math.max(0.25, speed),
-        ease: 'power3.out',
-      },
-    );
-  }, [scene, introKey, speed]);
-
-  // Animate dice stage entrance
-  useEffect(() => {
-    if (scene !== 'dice') return;
     const diceEl = diceSceneRef.current;
     if (!diceEl || prefersReducedMotion()) return;
 
@@ -196,7 +95,7 @@ export const BudBuddies: FC<BudBuddiesProps> = ({
         ease: 'power3.out',
       },
     );
-  }, [scene, speed]);
+  }, [speed]);
 
   // Animate modal entrance
   useEffect(() => {
@@ -230,57 +129,17 @@ export const BudBuddies: FC<BudBuddiesProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeProduct]);
 
-  useEffect(() => {
-    return () => {
-      clearTransitionTimer();
-    };
-  }, [clearTransitionTimer]);
-
-  const handleIntroFinish = useCallback(() => {
-    setIntroTextDone(true);
-    clearTransitionTimer();
-    transitionTimerRef.current = setTimeout(() => {
-      transitionToDice();
-    }, 1500 / Math.max(0.25, speed));
-  }, [clearTransitionTimer, speed, transitionToDice]);
-
-  const handleReplayIntro = useCallback(() => {
-    clearTransitionTimer();
-    setActiveProduct(null);
-    setIsRolling(false);
-    setIntroTextDone(false);
-    setIntroKey((prev) => prev + 1);
-    setScene('intro');
-  }, [clearTransitionTimer]);
-
-  const findProductByCard = useCallback(
-    (card: InfoDiceCardItem): BudBuddiesProductCard =>
-      BUDBUDDIES_PRODUCTS.find((p) => p.id === card.id) ?? BUDBUDDIES_PRODUCTS[0],
-    [],
-  );
-
-  const handleOpenFrontProduct = useCallback(() => {
-    if (isRolling) return;
-    const frontCard = dieRef.current?.getFrontCard();
-    if (!frontCard) return;
-    setActiveProduct(findProductByCard(frontCard));
-  }, [findProductByCard, isRolling]);
-
-  const handleTriggerRoll = useCallback(() => {
+  const handleDieClick = useCallback(() => {
     if (isRolling) return;
     setActiveProduct(null);
+    setHasRolled(true);
     setIsRolling(true);
-    setHasRolledOnce(true);
     dieRef.current?.roll();
   }, [isRolling]);
 
-  const handleRollComplete = useCallback(
-    (landedCard: InfoDiceCardItem) => {
-      setIsRolling(false);
-      setActiveProduct(findProductByCard(landedCard));
-    },
-    [findProductByCard],
-  );
+  const handleRollComplete = useCallback(() => {
+    setIsRolling(false);
+  }, []);
 
   const handleBuyNow = useCallback((url: string) => {
     window.open(url, '_blank', 'noopener,noreferrer');
@@ -366,237 +225,101 @@ export const BudBuddies: FC<BudBuddiesProps> = ({
         ))}
       </svg>
 
-      {/* Scene 1: Christmas Greeting Intro */}
-      {scene === 'intro' && (
-        <div
-          ref={introRef}
+      {/* Autoplaying 3D Info Dice + CleverText */}
+      <div
+        ref={diceSceneRef}
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 'clamp(8px, 1.5vh, 14px)',
+        }}
+      >
+        {/* Subtle header */}
+        <header
           style={{
-            position: 'relative',
-            zIndex: 2,
             display: 'flex',
-            flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            textAlign: 'center',
-            gap: 'clamp(16px, 3vh, 26px)',
-            maxWidth: 'min(640px, 92vw)',
+            gap: '12px',
+            paddingTop: '4px',
+            flexShrink: 0,
           }}
         >
-          {/* Subtle BudBuddies crest */}
           <img
             src={logoSvgUrl}
             alt="BudBuddies"
             style={{
-              height: 'clamp(42px, 7vh, 56px)',
+              height: '90px',
               width: 'auto',
               objectFit: 'contain',
-              filter: 'drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35))',
             }}
           />
+        </header>
 
-          {/* Festive illustration medallion */}
-          <div
-            style={{
-              width: 'clamp(140px, 26vh, 210px)',
-              height: 'clamp(140px, 26vh, 210px)',
-              borderRadius: '28px',
-              padding: '6px',
-              background:
-                'linear-gradient(135deg, rgba(255, 203, 7, 0.72), rgba(138, 106, 173, 0.45))',
-              boxShadow: '0 20px 50px rgba(0, 0, 0, 0.45)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <img
-              src={illustrationUrl}
-              alt="BudBuddies festive illustration"
-              style={{
-                width: '100%',
-                height: '100%',
-                borderRadius: '22px',
-                objectFit: 'cover',
-                display: 'block',
-                backgroundColor: '#24122D',
-              }}
-            />
-          </div>
-
-          {/* CleverText greeting */}
-          <div
-            style={{
-              minHeight: 'clamp(56px, 9vh, 80px)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <CleverText
-              key={introKey}
-              text="BudBuddies wish you a Merry Christmas"
-              speed={Math.round(42 / Math.max(0.25, speed))}
-              cursor="|"
-              active={autoPlay}
-              onFinish={handleIntroFinish}
-              style={{
-                fontFamily:
-                  '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif',
-                fontSize: 'clamp(22px, 4vw, 38px)',
-                fontWeight: 700,
-                letterSpacing: '-0.02em',
-                lineHeight: 1.22,
-                color: '#F8ECC3',
-                textShadow: '0 2px 18px rgba(0, 0, 0, 0.45)',
-              }}
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={transitionToDice}
-            style={{
-              background: 'rgba(248, 236, 195, 0.1)',
-              border: '1px solid rgba(255, 203, 7, 0.35)',
-              color: '#F8ECC3',
-              borderRadius: '999px',
-              padding: '8px 18px',
-              fontSize: '12px',
-              fontWeight: 600,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              cursor: 'pointer',
-              opacity: introTextDone ? 1 : 0.72,
-              transition: 'opacity 180ms ease, background 180ms ease',
-            }}
-          >
-            Open Gift
-          </button>
-        </div>
-      )}
-
-      {/* Scene 2: Autoplaying 3D Info Dice */}
-      {scene === 'dice' && (
+        {/* 3D Info Dice */}
         <div
-          ref={diceSceneRef}
           style={{
-            position: 'relative',
-            zIndex: 2,
+            flex: 1,
+            minHeight: 0,
             width: '100%',
-            height: '100%',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 'clamp(8px, 1.8vh, 16px)',
+            justifyContent: 'center',
+            gap: '8px',
           }}
         >
-          {/* Subtle header */}
-          <header
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '12px',
-              paddingTop: '4px',
-              flexShrink: 0,
-            }}
-          >
-            <img
-              src={logoSvgUrl}
-              alt="BudBuddies"
-              style={{
-                height: '30px',
-                width: 'auto',
-                objectFit: 'contain',
-              }}
-            />
-            <span
-              style={{
-                padding: '4px 12px',
-                borderRadius: '999px',
-                fontSize: '11px',
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                backgroundColor: 'rgba(255, 203, 7, 0.14)',
-                border: '1px solid rgba(255, 203, 7, 0.35)',
-                color: '#F8ECC3',
-              }}
-            >
-              Merry Christmas
-            </span>
-          </header>
-
-          {/* 3D Info Dice */}
-          <div
-            style={{
-              flex: 1,
-              minHeight: 0,
-              width: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-            }}
-          >
-            <DieStage
-              ref={dieRef}
-              mode="dark"
-              autoSpin={!isRolling && activeProduct === null}
-              isRolling={isRolling}
-              speed={speed}
-              size="min(340px, 70vw, 52dvh)"
-              cards={BUDBUDDIES_PRODUCTS}
-              onDieClick={handleOpenFrontProduct}
-              onRollComplete={handleRollComplete}
-            />
-            <p
-              style={{
-                margin: 0,
-                fontSize: '12px',
-                color: 'rgba(248, 236, 195, 0.72)',
-                letterSpacing: '0.02em',
-                textAlign: 'center',
-              }}
-            >
-              Drag to spin · Tap a face for product details · Roll to pick
-            </p>
-          </div>
-
-          {/* Controls */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '10px',
-              paddingBottom: '4px',
-              flexShrink: 0,
-            }}
-          >
-            <AppleButton
-              variant="secondary"
-              size="md"
-              label=""
-              ariaLabel="Replay Christmas intro"
-              leadingIcon={<ReplayIcon />}
-              style={{ paddingLeft: '14px', paddingRight: '14px', gap: 0 }}
-              onClick={handleReplayIntro}
-            />
-            <AppleButton
-              variant="primary"
-              size="md"
-              label={hasRolledOnce ? 'Roll again' : 'Roll'}
-              ariaLabel="Roll the BudBuddies 3D die"
-              leadingIcon={<DiceIcon />}
-              disabled={isRolling}
-              onClick={handleTriggerRoll}
-            />
-          </div>
+          <DieStage
+            ref={dieRef}
+            mode="dark"
+            autoSpin={!isRolling && !hasRolled && activeProduct === null}
+            isRolling={isRolling}
+            speed={speed}
+            size="min(320px, 66vw, 48dvh)"
+            cards={BUDBUDDIES_PRODUCTS}
+            onDieClick={handleDieClick}
+            onRollComplete={handleRollComplete}
+          />
         </div>
-      )}
+
+        {/* CleverText greeting underneath the die */}
+        <div
+          style={{
+            flexShrink: 0,
+            minHeight: 'clamp(48px, 8vh, 72px)',
+            paddingBottom: 'clamp(10px, 2.5vh, 22px)',
+            maxWidth: 'min(640px, 92vw)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+          }}
+        >
+          <CleverText
+            text="BudBuddies wish you a Merry Christmas"
+            speed={Math.round(42 / Math.max(0.25, speed))}
+            cursor="|"
+            active={autoPlay}
+            onFinish={onComplete}
+            style={{
+              fontFamily:
+                '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif',
+              fontSize: 'clamp(20px, 3.6vw, 34px)',
+              fontWeight: 700,
+              letterSpacing: '-0.02em',
+              lineHeight: 1.22,
+              color: '#F8ECC3',
+              textShadow: '0 2px 18px rgba(0, 0, 0, 0.45)',
+            }}
+          />
+        </div>
+      </div>
 
       {/* Product Detail & Affiliate CTA Modal */}
       {activeProduct && (

@@ -116,7 +116,7 @@ def main():
 
     # 4. WordPress PHP Runtime Syntax Linting
     php_files = [
-        "../mwp/plugins/mwp-flash/mwp-flash.php",
+        "../themes-plugins/plugins/mwp-flash/mwp-flash.php",
         "php/Plugin.php",
         "php/Shortcode.php",
         "php/Admin/SettingsController.php",
