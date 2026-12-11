@@ -24,6 +24,7 @@ export const routeInputSchema = z
     order: z.number().finite().nullable().optional(),
     excerpt: z.string().max(1000).optional(),
     featuredImage: safeUrlOrPath.optional(),
+    featuredImageDark: safeUrlOrPath.optional(),
     featuredImageAlt: z.string().max(300).optional(),
     body: z.string().max(200_000).optional(),
     extraFields: z

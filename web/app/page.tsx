@@ -31,14 +31,9 @@ export default async function HomePage() {
       <SectionBand
         id="routes"
         variant="light"
-        eyebrow="Published Routes"
-        title="Routes from Firestore"
-        lead="Static and dynamic pages published through the Route CMS."
-        headerAction={
-          <Button href="/admin" variant="outline-dark">
-            Admin
-          </Button>
-        }
+        eyebrow="Examples"
+        title="The Flash programming model, rebuilt on open web standards."
+        lead="Infinite-scale SVG MovieClips, deterministic timelines, and self-contained <flash-player> movies."
       >
         {publishedRoutes.length === 0 ? (
           <p style={{ margin: 0, color: 'var(--mpw-color-charcoal-3)' }}>

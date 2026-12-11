@@ -10,6 +10,7 @@ export function ArticleLayout({
   title,
   excerpt,
   featuredImage,
+  featuredMedia,
   children,
   fields,
   backLink,
@@ -36,14 +37,18 @@ export function ArticleLayout({
 
       <div className="mpw-article-body">
         <div className="mpw-container--narrow">
-          {featuredImage && (
-            <div className="mpw-article-featured-media">
-              <img
-                src={featuredImage.src}
-                alt={featuredImage.alt}
-                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-              />
-            </div>
+          {featuredMedia ? (
+            <div className="mpw-article-featured-media">{featuredMedia}</div>
+          ) : (
+            featuredImage && (
+              <div className="mpw-article-featured-media">
+                <img
+                  src={featuredImage.src}
+                  alt={featuredImage.alt}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
+              </div>
+            )
           )}
 
           {children && <div className="mpw-prose">{children}</div>}

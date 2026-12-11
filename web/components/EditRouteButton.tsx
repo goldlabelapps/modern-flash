@@ -1,26 +1,20 @@
 'use client';
 
-import { Button } from '@modern-techstack/theme-mpw';
-import { useAuth } from '@/components/AuthProvider';
+import { useEffect } from 'react';
+import { useSetEditRouteId } from '@/components/WebThemeShell';
 
 /**
- * Renders an Edit button linking to the Admin CMS for a specific route when
- * an administrator is signed in.
+ * Registers the active route ID so the site header displays an Edit button
+ * in place of the right-hand Admin button when an administrator is signed in.
  */
 export function EditRouteButton({ routeId }: { routeId: string }) {
-  const { user, loading } = useAuth();
+  const setEditRouteId = useSetEditRouteId();
 
-  if (loading || !user) {
-    return null;
-  }
+  useEffect(() => {
+    if (!setEditRouteId) return;
+    setEditRouteId(routeId);
+    return () => setEditRouteId(null);
+  }, [routeId, setEditRouteId]);
 
-  return (
-    <div style={{ backgroundColor: 'var(--mpw-color-light-grey-2)', paddingTop: '1rem' }}>
-      <div className="mpw-container--narrow" style={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <Button href={`/admin?id=${encodeURIComponent(routeId)}`} variant="outline-dark">
-          Edit
-        </Button>
-      </div>
-    </div>
-  );
+  return null;
 }

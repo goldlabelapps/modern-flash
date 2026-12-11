@@ -52,3 +52,8 @@
 .mpw-site-header :focus-visible {
   outline-color: var(--mpw-color-white);
 }
+
+html.is-navigating,
+html.is-navigating * {
+  cursor: wait !important;
+}

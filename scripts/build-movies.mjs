@@ -86,6 +86,7 @@ for (const file of selectedFiles) {
         output: {
           exports: 'named',
           extend: true,
+          inlineDynamicImports: true,
         },
       },
     },

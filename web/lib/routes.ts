@@ -72,6 +72,7 @@ function deserialiseRoute(id: string, data: Record<string, unknown>): RouteDoc {
     body: typeof data.body === 'string' ? data.body : '',
     excerpt: typeof data.excerpt === 'string' ? data.excerpt : '',
     featuredImage: typeof data.featuredImage === 'string' ? data.featuredImage : '',
+    featuredImageDark: typeof data.featuredImageDark === 'string' ? data.featuredImageDark : '',
     featuredImageAlt: typeof data.featuredImageAlt === 'string' ? data.featuredImageAlt : '',
     status: data.status === 'published' ? 'published' : 'draft',
     order: typeof data.order === 'number' && Number.isFinite(data.order) ? data.order : null,
@@ -198,6 +199,8 @@ export async function saveRoute(input: RouteInput, existingId?: string): Promise
     body: typeof input.body === 'string' ? input.body : '',
     excerpt: typeof input.excerpt === 'string' ? input.excerpt : '',
     featuredImage: typeof input.featuredImage === 'string' ? input.featuredImage.trim() : '',
+    featuredImageDark:
+      typeof input.featuredImageDark === 'string' ? input.featuredImageDark.trim() : '',
     featuredImageAlt: typeof input.featuredImageAlt === 'string' ? input.featuredImageAlt.trim() : '',
     status: input.status === 'published' ? 'published' : 'draft',
     ...(order !== null ? { order } : {}),
@@ -228,6 +231,7 @@ export async function deleteRoute(id: string): Promise<RouteDoc | null> {
     deleteImagesForRoute({
       slug: existing.slug,
       featuredImage: existing.featuredImage,
+      featuredImageDark: existing.featuredImageDark,
       extraFields: existing.extraFields,
     }),
     adminDb.collection(ROUTES_COLLECTION).doc(id).delete(),

@@ -1,5 +1,7 @@
 export type RouteStatus = 'draft' | 'published';
 
+export type FeaturedImageTheme = 'light' | 'dark';
+
 export interface RouteDoc {
   id: string;
   slug: string;
@@ -7,6 +9,7 @@ export interface RouteDoc {
   body: string;
   excerpt: string;
   featuredImage: string;
+  featuredImageDark: string;
   featuredImageAlt: string;
   status: RouteStatus;
   order: number | null;
@@ -21,10 +24,33 @@ export interface RouteInput {
   body?: string;
   excerpt?: string;
   featuredImage?: string;
+  featuredImageDark?: string;
   featuredImageAlt?: string;
   status?: RouteStatus;
   order?: number | null;
   extraFields?: Record<string, unknown>;
+}
+
+/**
+ * Resolves the featured image URL for the requested display theme,
+ * falling back to the primary light image when no dark variant is set.
+ */
+export function resolveRouteFeaturedImage(
+  route: Pick<RouteDoc, 'featuredImage' | 'featuredImageDark'>,
+  theme: FeaturedImageTheme = 'light',
+): string {
+  if (theme === 'dark' && route.featuredImageDark.trim()) {
+    return route.featuredImageDark;
+  }
+  return route.featuredImage;
+}
+
+/**
+ * Returns the featured image URL used for social sharing and Open Graph metadata.
+ * Sharing always uses the light version.
+ */
+export function getShareFeaturedImage(route: Pick<RouteDoc, 'featuredImage'>): string {
+  return route.featuredImage.trim() || '/modern-flash-og.png';
 }
 
 export const RESERVED_ROUTE_FIELDS = new Set([
@@ -34,6 +60,7 @@ export const RESERVED_ROUTE_FIELDS = new Set([
   'body',
   'excerpt',
   'featuredImage',
+  'featuredImageDark',
   'featuredImageAlt',
   'status',
   'order',

@@ -84,6 +84,7 @@ export function AdminRoutesApp() {
   const [order, setOrder] = useState('');
   const [excerpt, setExcerpt] = useState('');
   const [featuredImage, setFeaturedImage] = useState('');
+  const [featuredImageDark, setFeaturedImageDark] = useState('');
   const [featuredImageAlt, setFeaturedImageAlt] = useState('');
   const [body, setBody] = useState('');
   const [customFields, setCustomFields] = useState<CustomFieldRow[]>([]);
@@ -96,6 +97,7 @@ export function AdminRoutesApp() {
     setOrder('');
     setExcerpt('');
     setFeaturedImage('');
+    setFeaturedImageDark('');
     setFeaturedImageAlt('');
     setUploadSummary(null);
     setBody('');
@@ -110,6 +112,7 @@ export function AdminRoutesApp() {
     setOrder(typeof route.order === 'number' ? String(route.order) : '');
     setExcerpt(route.excerpt);
     setFeaturedImage(route.featuredImage);
+    setFeaturedImageDark(route.featuredImageDark);
     setFeaturedImageAlt(route.featuredImageAlt);
     setUploadSummary(null);
     setBody(route.body);
@@ -157,7 +160,10 @@ export function AdminRoutesApp() {
     }
   }, [requestedId, routes, populateForm]);
 
-  const handleImageUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (
+    event: ChangeEvent<HTMLInputElement>,
+    theme: 'light' | 'dark' = 'light',
+  ) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) {
@@ -173,6 +179,7 @@ export function AdminRoutesApp() {
       formData.append('file', file);
       formData.append('routeSlug', slug);
       formData.append('alt', featuredImageAlt);
+      formData.append('theme', theme);
 
       const res = await fetchWithAuth('/api/admin/images', {
         method: 'POST',
@@ -196,9 +203,13 @@ export function AdminRoutesApp() {
       }
 
       const { main, thumb } = data.image.variants;
-      setFeaturedImage(main.url);
+      if (theme === 'dark') {
+        setFeaturedImageDark(main.url);
+      } else {
+        setFeaturedImage(main.url);
+      }
       setUploadSummary(
-        `Uploaded WebP: main ${main.width}×${main.height} (${Math.round(main.size / 1024)} KB), thumb ${thumb.width}×${thumb.height} (${Math.round(thumb.size / 1024)} KB).`,
+        `Uploaded ${theme} WebP: main ${main.width}×${main.height} (${Math.round(main.size / 1024)} KB), thumb ${thumb.width}×${thumb.height} (${Math.round(thumb.size / 1024)} KB).`,
       );
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Failed to upload image');
@@ -231,6 +242,7 @@ export function AdminRoutesApp() {
         order: parsedOrder,
         excerpt,
         featuredImage,
+        featuredImageDark,
         featuredImageAlt,
         body,
         extraFields,
@@ -513,7 +525,7 @@ export function AdminRoutesApp() {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
             <label style={labelStyle}>
-              <span>Featured Image URL</span>
+              <span>Featured Image URL (Light / Share Default)</span>
               <input
                 type="text"
                 value={featuredImage}
@@ -523,40 +535,76 @@ export function AdminRoutesApp() {
               />
             </label>
             <label style={labelStyle}>
-              <span>Featured Image Alt</span>
+              <span>Featured Image URL (Dark Mode)</span>
               <input
                 type="text"
-                value={featuredImageAlt}
-                onChange={(e) => setFeaturedImageAlt(e.target.value)}
-                placeholder="Description of featured image"
+                value={featuredImageDark}
+                onChange={(e) => setFeaturedImageDark(e.target.value)}
+                placeholder="https://... or upload below"
                 style={inputStyle}
               />
             </label>
           </div>
 
+          <label style={labelStyle}>
+            <span>Featured Image Alt</span>
+            <input
+              type="text"
+              value={featuredImageAlt}
+              onChange={(e) => setFeaturedImageAlt(e.target.value)}
+              placeholder="Description of featured image"
+              style={inputStyle}
+            />
+          </label>
+
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
             <label style={{ ...secondaryButtonStyle, display: 'inline-block', fontSize: '0.85rem' }}>
-              {uploadingImage ? 'Optimising & uploading...' : 'Upload Featured Image'}
+              {uploadingImage ? 'Optimising & uploading...' : 'Upload Light Featured Image'}
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
                 disabled={uploadingImage}
-                onChange={(e) => void handleImageUpload(e)}
+                onChange={(e) => void handleImageUpload(e, 'light')}
+                style={{ display: 'none' }}
+              />
+            </label>
+            <label style={{ ...secondaryButtonStyle, display: 'inline-block', fontSize: '0.85rem' }}>
+              {uploadingImage ? 'Optimising & uploading...' : 'Upload Dark Featured Image'}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                disabled={uploadingImage}
+                onChange={(e) => void handleImageUpload(e, 'dark')}
                 style={{ display: 'none' }}
               />
             </label>
             {uploadSummary && <span style={{ fontSize: '0.8rem', color: '#a3a3a3' }}>{uploadSummary}</span>}
           </div>
 
-          {isRenderableImageSrc(featuredImage) && (
-            <div style={{ position: 'relative', width: '100%', maxWidth: 420, height: 220, borderRadius: 6, overflow: 'hidden', border: '1px solid #262626' }}>
-              <Image
-                src={featuredImage}
-                alt={featuredImageAlt || title || 'Featured image preview'}
-                fill
-                sizes="420px"
-                style={{ objectFit: 'cover' }}
-              />
+          {(isRenderableImageSrc(featuredImage) || isRenderableImageSrc(featuredImageDark)) && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.75rem' }}>
+              {isRenderableImageSrc(featuredImage) && (
+                <div style={{ position: 'relative', width: '100%', height: 200, borderRadius: 6, overflow: 'hidden', border: '1px solid #d9d9d9', backgroundColor: '#f6f6f6' }}>
+                  <Image
+                    src={featuredImage}
+                    alt={featuredImageAlt || title || 'Light featured image preview'}
+                    fill
+                    sizes="360px"
+                    style={{ objectFit: 'cover' }}
+                  />
+                </div>
+              )}
+              {isRenderableImageSrc(featuredImageDark) && (
+                <div style={{ position: 'relative', width: '100%', height: 200, borderRadius: 6, overflow: 'hidden', border: '1px solid #262626', backgroundColor: '#111318' }}>
+                  <Image
+                    src={featuredImageDark}
+                    alt={featuredImageAlt || title || 'Dark featured image preview'}
+                    fill
+                    sizes="360px"
+                    style={{ objectFit: 'cover' }}
+                  />
+                </div>
+              )}
             </div>
           )}
 

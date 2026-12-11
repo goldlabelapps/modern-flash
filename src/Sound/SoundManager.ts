@@ -67,6 +67,12 @@ class ModernSoundManager {
       };
       window.addEventListener('pointerdown', handleFirstInteraction, { once: true });
       window.addEventListener('keydown', handleFirstInteraction, { once: true });
+      window.addEventListener('modern-flash:mute-change', (event: Event) => {
+        const detail = (event as CustomEvent<{ muted?: boolean }>).detail;
+        if (typeof detail?.muted === 'boolean' && detail.muted !== this.muted) {
+          this.setMuted(detail.muted);
+        }
+      });
     }
   }
 

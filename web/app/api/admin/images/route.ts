@@ -21,6 +21,8 @@ export async function POST(request: NextRequest) {
 
     const routeSlugValue = formData.get('routeSlug');
     const altValue = formData.get('alt');
+    const themeValue = formData.get('theme');
+    const theme = themeValue === 'dark' ? 'dark' : 'light';
     const buffer = Buffer.from(await file.arrayBuffer());
 
     const image = await processAndUploadImage({
@@ -29,6 +31,7 @@ export async function POST(request: NextRequest) {
       mimeType: file.type,
       routeSlug: typeof routeSlugValue === 'string' ? routeSlugValue : null,
       alt: typeof altValue === 'string' ? altValue : '',
+      theme,
       uploadedBy: auth.user.email ?? 'unknown',
     });
 

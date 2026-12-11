@@ -23,6 +23,8 @@ export interface ImageVariantMeta {
   contentType: string;
 }
 
+export type ImageThemeMode = 'light' | 'dark';
+
 export interface UploadedImageMeta {
   id: string;
   originalName: string;
@@ -32,6 +34,7 @@ export interface UploadedImageMeta {
   originalHeight: number | null;
   routeSlug: string | null;
   alt: string;
+  theme: ImageThemeMode;
   bucket: string;
   variants: {
     main: ImageVariantMeta;
@@ -73,9 +76,18 @@ export async function processAndUploadImage(params: {
   mimeType: string;
   routeSlug?: string | null;
   alt?: string;
+  theme?: ImageThemeMode;
   uploadedBy: string;
 }): Promise<UploadedImageMeta> {
-  const { buffer, originalName, mimeType, routeSlug = null, alt = '', uploadedBy } = params;
+  const {
+    buffer,
+    originalName,
+    mimeType,
+    routeSlug = null,
+    alt = '',
+    theme = 'light',
+    uploadedBy,
+  } = params;
 
   if (!ALLOWED_MIME_TYPES.has(mimeType)) {
     throw new Error(`Unsupported image type "${mimeType}". Use JPEG, PNG, WebP, GIF, or AVIF.`);
@@ -153,6 +165,7 @@ export async function processAndUploadImage(params: {
     originalHeight: sourceMeta.height ?? null,
     routeSlug: routeSlug || null,
     alt: alt.trim(),
+    theme,
     bucket: bucketName,
     variants,
     uploadedBy,
@@ -170,6 +183,7 @@ export async function processAndUploadImage(params: {
     originalHeight: sourceMeta.height ?? null,
     routeSlug: routeSlug || null,
     alt: alt.trim(),
+    theme,
     bucket: bucketName,
     variants,
     uploadedBy,
@@ -206,9 +220,10 @@ function extractStorageObjectFromUrl(rawUrl: string): { bucket?: string; objectP
 export async function deleteImagesForRoute(params: {
   slug: string;
   featuredImage?: string;
+  featuredImageDark?: string;
   extraFields?: Record<string, unknown>;
 }): Promise<void> {
-  const { slug, featuredImage, extraFields } = params;
+  const { slug, featuredImage, featuredImageDark, extraFields } = params;
   const defaultBucket = adminStorage.bucket();
 
   const imageDocIds = new Set<string>();
@@ -251,6 +266,9 @@ export async function deleteImagesForRoute(params: {
   const urlCandidates: string[] = [];
   if (typeof featuredImage === 'string' && featuredImage) {
     urlCandidates.push(featuredImage);
+  }
+  if (typeof featuredImageDark === 'string' && featuredImageDark) {
+    urlCandidates.push(featuredImageDark);
   }
   if (extraFields) {
     for (const value of Object.values(extraFields)) {

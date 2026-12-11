@@ -138,6 +138,7 @@ export interface ArticleLayoutProps {
     src: string;
     alt: string;
   };
+  featuredMedia?: ReactNode;
   children?: ReactNode;
   fields?: ArticleField[];
   backLink?: { label: string; href: string };
